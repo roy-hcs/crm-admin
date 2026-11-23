@@ -22,6 +22,7 @@ import { useLogin, useLoginConfig } from '@/api/hooks/users/users';
 import { TFunction } from 'i18next';
 import { RrhButton } from './common/RrhButton';
 import { useUserStore } from '@/store/userStore';
+import { fetchAdminInfo, REQ4_READY } from '@/api/hooks/permissions';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiGetCustom } from '@/api/client';
 import { UserInfoRes } from '@/api/hooks/system/types';
@@ -70,7 +71,7 @@ export const LoginForm = ({
   const { data: loginConfig } = useLoginConfig();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { setUser } = useUserStore();
+  const { setUser, setPermissions } = useUserStore();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginType === 2 ? emailSchema(t) : phoneSchema(t)),
@@ -127,6 +128,13 @@ export const LoginForm = ({
 
           if (userInfoData?.user) {
             setUser(userInfoData.user);
+            if (REQ4_READY) {
+              // P3c REQ-4：/system/user/getInfo 落地后自动接线；失败不阻塞登录，
+              // permissions 保持 null（门控关闭态，见 useHasPerm）
+              fetchAdminInfo()
+                .then(info => setPermissions(info.permissions ?? []))
+                .catch(error => console.error('Failed to fetch permissions:', error));
+            }
           }
 
           navigate('/');

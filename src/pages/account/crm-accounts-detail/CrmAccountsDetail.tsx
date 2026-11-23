@@ -20,7 +20,7 @@ export const CrmAccountsDetail = () => {
           tagProgress={userProfileData?.tagProgress}
           totalRebate={userProfileData.totalRebate || 0}
         />
-        <AgentTabsPage userId={userId || ''} />
+        <AgentTabsPage accountType={crmUser?.accountType} userId={userId || ''} />
       </div>
       <div className="flex w-full flex-col gap-6 md:w-94">
         {crmUser && (

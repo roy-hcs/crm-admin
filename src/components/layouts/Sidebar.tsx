@@ -396,13 +396,14 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
         {
           title: '推广设置',
           children: [
+            // 【P3c 批 2】/settings/promotion/links 页面已补（SpreadLinksPage，复刻旧
+            // /system/spreadLink），与 settingsRoutes.tsx 成对启用。
             {
               title: '推广链接',
               path: '/settings/promotion/links',
-              disabled: true,
             },
             // 【P-3】与 settingsRoutes.tsx 的 /settings/promotion/perm-package 成对，
-            // 命名依据 P3a 卡 §2；上方「推广链接」仍是原 disabled 占位，本轮未动。
+            // 命名依据 P3a 卡 §2。
             {
               title: '权限包管理',
               path: '/settings/promotion/perm-package',

@@ -3390,5 +3390,495 @@
     "codeDuplicate": "Package code already exists",
     "langNameMax": "Localized name allows at most 50 characters",
     "langRemarkMax": "Localized description allows at most 200 characters"
+  },
+  "spreadLinkPage": {
+    "other": {
+      "background": {
+        "form": {
+          "add": "Add",
+          "modify": "Modify"
+        },
+        "menu": {
+          "sz": {
+            "tg": {
+              "qxbgl": "Permission Package Management"
+            }
+          }
+        }
+      },
+      "common": {
+        "CREATOR": "Creator",
+        "DESIGNATED_USER_RANG": "Designated User - Subordinate",
+        "DES_USER_RANG": "User - Subordinate",
+        "DETAIL": "Detail",
+        "PROMOTION_CODE_ALREADY_EXISTS": "Promotion code already exists",
+        "SORT_ALREADY_EXISTS": "Sort already exists.",
+        "TRADING_ACCOUNT": "Trading account",
+        "account": {
+          "type": "Account Type:"
+        },
+        "accountGroup": {
+          "j": "Account group:",
+          "q": "Account range:"
+        },
+        "close": "Close",
+        "gg": {
+          "lever": "Leverage:"
+        },
+        "limit": {
+          "fifty": "Within 50 characters"
+        },
+        "real": "Real",
+        "server": "Server:",
+        "sort": "Sort:",
+        "type": "Type:",
+        "view": "View"
+      },
+      "crm": {
+        "common": {
+          "random": "Random"
+        },
+        "user": {
+          "account": {
+            "operate": {
+              "a": "Account operation"
+            }
+          }
+        },
+        "customer": {
+          "follow": "crm.customer.follow"
+        }
+      },
+      "deal": {
+        "account": {
+          "c": "Subordinate"
+        }
+      },
+      "front": {
+        "delete": "Delete",
+        "edit": "Edit",
+        "id": "ID",
+        "operate": {
+          "label": "Operation",
+          "time": "Operation time:"
+        },
+        "remark": {
+          "clear": "Remark:"
+        },
+        "user": {
+          "direct": {
+            "client": "Direct"
+          },
+          "sub": {
+            "client": "Sub"
+          }
+        }
+      },
+      "js": {
+        "validator": {
+          "a": {
+            "1": "Required."
+          },
+          "s": "The format is incorrect and only 32 characters or less of English and numbers are allowed."
+        }
+      },
+      "sys": {
+        "menu": {
+          "preference": {
+            "setting": "Preferences"
+          }
+        }
+      },
+      "user": {
+        "reabte": {
+          "setting": {
+            "template12": "View details",
+            "template16": "Point",
+            "template17": "Hand",
+            "template18": "Order",
+            "template25": "Contract",
+            "template8": "Please select commission parameters",
+            "template9": "View"
+          }
+        }
+      },
+      "placeholder": {
+        "front": {
+          "promote": {
+            "link": {
+              "c": {
+                "tip": "Please enter the link name"
+              },
+              "d": {
+                "tip": "Please enter the promotion code"
+              },
+              "e": {
+                "tip": "Please enter the channel name"
+              }
+            }
+          }
+        },
+        "link": {
+          "tip": "Please enter link name, within 50 characters"
+        },
+        "rec": {
+          "code": {
+            "tip": "Please enter referral code, within 32 characters, limited to combination of English and numbers"
+          }
+        },
+        "channel": {
+          "tip": "Please enter channel name, within 32 characters"
+        },
+        "sort": {
+          "desc": "Please enter number, the larger the number, the earlier it will be sorted"
+        }
+      },
+      "select2": {
+        "maximum": {
+          "selected": "You can only select up to {0} items"
+        }
+      }
+    },
+    "promoteLink": {
+      "b": "Account Opening Restrictions",
+      "c": "Link Name:",
+      "d": "Promotion Code:",
+      "e": "Channel Name:",
+      "k": "Default Link:",
+      "l": "Accounts that have not been individually set will use this default promotion link.",
+      "m": {
+        "a": "Restricted type",
+        "b": "First restriction",
+        "c": "Global limitation",
+        "label": "Designated Promotion Link for Account Opening"
+      },
+      "n": {
+        "a": "The first restriction: When the invitee opens an account on their own, they are only restricted for the first time. There are no restrictions starting from the second time.<br/>Global restrictions: When an invitee opens an account on their own, they can only do so using the designated server and group。",
+        "label": "Activation: The invitee can only open an account using the server and group specified by the promotion code. If the promotion code is deleted/invalid, the self-selection will be restored.<br/>Closed: No platform or group restrictions, open an account freely.<br/>① Only self-opened accounts are affected. ② Simulated account openings are not affected."
+      },
+      "o": "Trading Commission",
+      "p": "Commission Rebate on Fees",
+      "q": "Commission Rebate on Deposit",
+      "r": "Commission Rebate Tier:",
+      "s": "Commission Rebate Template",
+      "t": "Domain Link:",
+      "u": "Display promotion link on homepage:",
+      "v": "After opening, the homepage of the client will display the promotion link module.",
+      "w": "Client Refer Link(Option):",
+      "x": "IB Refer Link(Option):"
+    },
+    "promoteLinkGroup": {
+      "f": "Promotion Links:"
+    },
+    "belong": {
+      "account": "Owner Account"
+    },
+    "currency": {
+      "placeholder": "Please select (multi)",
+      "label": "Wallet Currency:"
+    },
+    "link": {
+      "type": "Link type",
+      "type1": "Direct client registration invitation",
+      "type2": "Agent registration invitation"
+    },
+    "ownership": "Link Owner:",
+    "personal": {
+      "accountGroup": {
+        "tip": "Used to categorize trading accounts; leave unselected to not restrict account groups",
+        "label": "Account Group (Trading Account)"
+      },
+      "accountType": {
+        "tip": "Select account types individually for each server, and leverage individually for each account type",
+        "label": "Configure Account Opening Resources per Server"
+      },
+      "basic": "Basic Information",
+      "channel": {
+        "placeholder": "e.g. Backend exclusive invitation"
+      },
+      "code": {
+        "random": "Generate Randomly",
+        "tip": "Within 32 characters, letters and digits only, must be unique"
+      },
+      "description": "Created by the agent themselves or by an admin for a specified agent; belongs only to the target agent.",
+      "link": "Agent's personal link",
+      "other": "Other Permissions (Optional)",
+      "owner": {
+        "placeholder": "Search agent (username/ID)",
+        "tip": "ID {0} · Visible and valid only to this agent"
+      },
+      "preview": {
+        "empty": "The account-opening link will be generated once you enter a promotion code",
+        "tip": "Personal links are valid indefinitely; admins can continue to edit or delete them in the list.",
+        "label": "Link Preview"
+      },
+      "remove": {
+        "footer": {
+          "tip": "This action cannot be undone. Please confirm any necessary source migration is complete."
+        },
+        "migrate": {
+          "label": "Select a replacement link",
+          "optional": "Optional",
+          "select": {
+            "none": "No replacement, clear source after deletion"
+          },
+          "title": "Source Migration"
+        },
+        "title": "Delete Promotion Link",
+        "subtitle": "Once confirmed, this link will be removed from personal promotion links.",
+        "warn": {
+          "title": "Deleting may affect users who already opened accounts",
+          "desc": "Users who opened accounts through this promotion link may need a new promotion source; if not adjusted, the promotion source will be cleared after deletion."
+        },
+        "code": "Promotion code {0}"
+      },
+      "resources": {
+        "selectAll": "Select All Available Resources",
+        "tip": "Admins can select from all available resources; selections beyond the link owner's authorized scope will be highlighted in light yellow.",
+        "label": "Account Opening Link Resources"
+      },
+      "server": {
+        "accountType": {
+          "required": "Account type is required for {0}"
+        },
+        "required": "Please select at least one trading server",
+        "tip": "First select the server(s) to be used for account opening",
+        "label": "Trading Server"
+      },
+      "type": {
+        "desc": "Personal links currently only support Direct Client Referral; Agent Invitation is not yet available.",
+        "direct": "Direct Client Referral",
+        "agent": "Agent Invitation",
+        "lever": {
+          "fallback": "Please select at least one leverage",
+          "label": "Leverage"
+        },
+        "label": "Link Type"
+      },
+      "lever": {
+        "tip": "If an account type has no individually selected leverage, this configuration is used by default"
+      },
+      "wallet": "spread.link.personal.wallet",
+      "unauthorized": "Not authorized for the owner",
+      "editSavePending": "Edit recall depends on the detail endpoint (REQ-3); saving is disabled until then to avoid wiping saved opening resources/wallet currencies with empty values.",
+      "role": {
+        "tip": "Single choice; leave unselected to not restrict user role",
+        "placeholder": "No specific user role",
+        "label": "User Role"
+      },
+      "selected": {
+        "count": {
+          "type": "{0} type(s) selected",
+          "label": "{0} selected"
+        }
+      }
+    },
+    "plateform": {
+      "description": "A common promotion link created uniformly by the platform, not belonging to any single agent.",
+      "link": "Platform link"
+    },
+    "type1": "Direct client invitation Link",
+    "type2": "Agent invitation link",
+    "useable": {
+      "range": {
+        "tip": "Only selected users can use this link to create an account/open an account",
+        "label": "Scope of Application"
+      },
+      "range1": "All users",
+      "range2": "Same visible range"
+    },
+    "user": {
+      "default": {
+        "role": "Default role:"
+      }
+    },
+    "visible": {
+      "range": {
+        "role": "User role",
+        "user": "User",
+        "label": "Visible range"
+      },
+      "range1": "All users",
+      "range2": "Specified roles",
+      "range3": "Specified users"
+    },
+    "permPackage": {
+      "name": {
+        "placeholder": "Search permission package name/code"
+      },
+      "wallet": {
+        "currency": {
+          "multi": "Wallet Currency (Multiple Choice)"
+        }
+      }
+    },
+    "pref": {
+      "personal": {
+        "title": "Enable Personal Links",
+        "desc": "Controls the personal link feature in the client Promotion Center"
+      },
+      "on": {
+        "desc": "Permission packages and personal links are displayed. Users can view, create and manage personal links within their authorized scope.",
+        "label": "When enabled"
+      },
+      "off": {
+        "desc": "Only platform links are displayed. Permission packages and personal link entries are hidden. Users cannot view existing personal links or create new ones.",
+        "label": "When disabled"
+      },
+      "applied": {
+        "desc": "After disabling, promotion codes already applied to personal links remain valid. Once re-enabled, existing personal links will be displayed again.",
+        "label": "Applied promotion codes remain valid"
+      }
+    },
+    "platformFormTodo": "Platform direct/agent link forms are implemented in P3c batch 4b (payload semantics fixed in spreadLinkFormTypes.ts).",
+    "openAccountSavePending": "Recalling the current values depends on the getOpenAccountLimit endpoint (REQ-5); saving is disabled until then to avoid overwriting the live config with defaults."
+  },
+  "crmUserSpreadTab": {
+    "userInfo": {
+      "g": "Wallet Account",
+      "h": "Receiving Account",
+      "i": "Commission Settings",
+      "j": "Commission Account",
+      "n": "KYC Information",
+      "p": "Account Activity",
+      "r": "Promotion"
+    },
+    "perm": {
+      "aggregate": {
+        "linkType": "spread.link.promotion.perm.aggregate.linkType",
+        "server": "spread.link.promotion.perm.aggregate.server"
+      },
+      "aggregated": {
+        "subtitle": "Auto-deduplicated after merging active packages",
+        "title": "Merged Permissions"
+      },
+      "bind": {
+        "confirm": "spread.link.promotion.perm.bind.confirm",
+        "success": "spread.link.promotion.perm.bind.success"
+      },
+      "manage": {
+        "title": "Manage Promotion Perm Packages",
+        "add": {
+          "title": "Add Perm Package",
+          "hint": "Search and select a perm package, then confirm to add it to this user",
+          "btn": "Add"
+        },
+        "empty": "No perm package bound yet",
+        "search": {
+          "placeholder": "spread.link.promotion.perm.manage.search.placeholder",
+          "empty": "No matching perm package found"
+        },
+        "unbind": {
+          "confirm": "Confirm to unbind this user from this perm package?",
+          "success": "Unbound successfully",
+          "label": "Unbind"
+        },
+        "existing": {
+          "title": "Existing Perm Packages",
+          "hint": "Manages only {0}'s bindings, does not change the perm package template"
+        },
+        "status": {
+          "normal": "Active"
+        },
+        "indirect": {
+          "hint": "Granted via role/tag/country rule, cannot be unbound here"
+        },
+        "select": {
+          "hint": "Please search and select a perm package to add first"
+        },
+        "bind": {
+          "success": "Added successfully",
+          "by": "Assigned by {0} · {1}"
+        },
+        "subtitle": "{0} currently has {1} perm package(s).",
+        "label": "Manage Perm Packages"
+      },
+      "none": "No available perm package",
+      "other": {
+        "account": {
+          "group": "Account Groups"
+        },
+        "link": {
+          "type": "Link Types"
+        },
+        "role": "Roles"
+      },
+      "package": "Perm Packages",
+      "server": {
+        "label": "Trading Server",
+        "no": {
+          "type": "No authorized account types on this server yet."
+        },
+        "available": {
+          "count": "Available Account Types · {0}"
+        }
+      },
+      "status": {
+        "disabled": "Disabled",
+        "enabled": "Active"
+      },
+      "title": "Promotion Permission",
+      "valid": {
+        "badge": "Active",
+        "count": "{0} active package(s)"
+      },
+      "invalid": {
+        "badge": "Inactive"
+      },
+      "detail": {
+        "title": "Permission Details",
+        "label": "View Details",
+        "subtitle": "{{0}} permission categories · {{1}} available permissions"
+      },
+      "assigned": {
+        "title": "Assigned Perm Packages"
+      },
+      "action": {
+        "title": "Promotion Actions"
+      },
+      "item": {
+        "count": "{0} available permission(s)"
+      },
+      "section": {
+        "account": {
+          "type": "Account Types · {0}"
+        },
+        "lever": "Leverage · {0}",
+        "other": "Other Permissions · {0}"
+      }
+    },
+    "search": {
+      "placeholder": "Enter promotion code or link name"
+    },
+    "stat": {
+      "summary": "Registered/Opened/Deposited"
+    },
+    "title": "Promotion Permissions/Links",
+    "type": {
+      "all": "All Types"
+    },
+    "available": {
+      "perm": "Available Permissions"
+    },
+    "link": {
+      "count": "Promotion Links",
+      "title": "Promotion Links"
+    },
+    "copy": {
+      "label": "Copy Link",
+      "success": "Copied"
+    },
+    "col": {
+      "linkName": "Link Name",
+      "type": "Type",
+      "code": "Promotion Code",
+      "stat": "Registered/Opened/Deposited",
+      "operate": "Operate"
+    },
+    "count": {
+      "package": "{0} pkg(s)",
+      "perm": "{0} item(s)",
+      "link": "{0} link(s)"
+    }
   }
 }

@@ -12,6 +12,7 @@ import { ReceiveAccountsPage } from '@/pages/setting/payment/receive-accounts/Re
 import { WithdrawChannelPage } from '@/pages/setting/payment/withdraw-channel/WithdrawChannelPage';
 import { WithdrawFeePage } from '@/pages/setting/payment/withdraw-fee/WithdrawFeePage';
 import { PermPackagePage } from '@/pages/setting/promotion/perm-package/PermPackagePage';
+import { SpreadLinksPage } from '@/pages/setting/promotion/spread-links/SpreadLinksPage';
 
 const MtServerGroupWrapperPage = () => {
   const [searchParams] = useSearchParams();
@@ -122,6 +123,13 @@ export const settingsRoutes: RouteObject[] = [
   {
     path: '/settings/promotion/perm-package',
     element: <PermPackagePage />,
+  },
+  // 【P3c 批 2】路径 /settings/promotion/links，菜单中文「推广链接」；旧 RuoYi 侧路径是
+  // /system/spreadLink（SPA 前端路由 ≠ 后端 Controller 前缀，排查时别混）。
+  // 与 Sidebar.tsx 的同名菜单项成对修改（本批同时摘除其 disabled 置灰）。
+  {
+    path: '/settings/promotion/links',
+    element: <SpreadLinksPage />,
   },
 
   // TODO: Add more routes as pages are developed

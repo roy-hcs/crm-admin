@@ -535,12 +535,17 @@ export function useMutationUserList() {
 }
 
 /**
- * 获取角色列表
+ * 获取角色列表。后端 /system/role/list 走 startPage()，不传 pageSize 时默认只返回 10 条
+ * （CrmRoleController#list）；需要全量候选（如表单下拉）传 pageSize。
  */
-export function useRoleList() {
+export function useRoleList(options?: { pageSize?: number }) {
   return useQuery({
-    queryKey: ['roleList'],
-    queryFn: () => apiFormPostCustom<RoleListRes>('/system/role/list', {}),
+    queryKey: ['roleList', options?.pageSize],
+    queryFn: () =>
+      apiFormPostCustom<RoleListRes>(
+        '/system/role/list',
+        options?.pageSize ? { pageNum: 1, pageSize: options.pageSize } : {},
+      ),
   });
 }
 

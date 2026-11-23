@@ -3390,5 +3390,495 @@
     "codeDuplicate": "权限包编码已存在",
     "langNameMax": "多语言名称最多 50 个字符",
     "langRemarkMax": "多语言描述最多 200 个字符"
+  },
+  "spreadLinkPage": {
+    "other": {
+      "background": {
+        "form": {
+          "add": "新增",
+          "modify": "修改"
+        },
+        "menu": {
+          "sz": {
+            "tg": {
+              "qxbgl": "权限包管理"
+            }
+          }
+        }
+      },
+      "common": {
+        "CREATOR": "创建者",
+        "DESIGNATED_USER_RANG": "指定用户-下级",
+        "DES_USER_RANG": "用户-下级",
+        "DETAIL": "详情",
+        "PROMOTION_CODE_ALREADY_EXISTS": "推广编码已存在",
+        "SORT_ALREADY_EXISTS": "排序已存在",
+        "TRADING_ACCOUNT": "交易账号",
+        "account": {
+          "type": "账号类型："
+        },
+        "accountGroup": {
+          "j": "账户组：",
+          "q": "账户范围："
+        },
+        "close": "关闭",
+        "gg": {
+          "lever": "杠杆："
+        },
+        "limit": {
+          "fifty": "50个字符以内"
+        },
+        "real": "真实",
+        "server": "服务器：",
+        "sort": "排序：",
+        "type": "类型：",
+        "view": "查看"
+      },
+      "crm": {
+        "common": {
+          "random": "随机生成"
+        },
+        "user": {
+          "account": {
+            "operate": {
+              "a": "账户操作"
+            }
+          }
+        },
+        "customer": {
+          "follow": "crm.customer.follow"
+        }
+      },
+      "deal": {
+        "account": {
+          "c": "下级"
+        }
+      },
+      "front": {
+        "delete": "删除",
+        "edit": "编辑",
+        "id": "序号",
+        "operate": {
+          "label": "操作",
+          "time": "操作时间："
+        },
+        "remark": {
+          "clear": "备注："
+        },
+        "user": {
+          "direct": {
+            "client": "直客"
+          },
+          "sub": {
+            "client": "伞下"
+          }
+        }
+      },
+      "js": {
+        "validator": {
+          "a": {
+            "1": "必填"
+          },
+          "s": "格式错误，仅限32个字符以内英文和数字组合"
+        }
+      },
+      "sys": {
+        "menu": {
+          "preference": {
+            "setting": "偏好设置"
+          }
+        }
+      },
+      "user": {
+        "reabte": {
+          "setting": {
+            "template12": "查看详情",
+            "template16": "点",
+            "template17": "手",
+            "template18": "订单",
+            "template25": "合约",
+            "template8": "请选择佣金参数",
+            "template9": "查看"
+          }
+        }
+      },
+      "placeholder": {
+        "front": {
+          "promote": {
+            "link": {
+              "c": {
+                "tip": "请输入链接名称"
+              },
+              "d": {
+                "tip": "请输入推广编码"
+              },
+              "e": {
+                "tip": "请输入渠道名称"
+              }
+            }
+          }
+        },
+        "link": {
+          "tip": "请输入链接名称，32个字符以内"
+        },
+        "rec": {
+          "code": {
+            "tip": "请输入推荐编码，32个字符以内，限英文和数字的组合"
+          }
+        },
+        "channel": {
+          "tip": "请输入渠道名称，32个字符以内"
+        },
+        "sort": {
+          "desc": "请输入数字，越大越靠前"
+        }
+      },
+      "select2": {
+        "maximum": {
+          "selected": "最多只能选择{0}条"
+        }
+      }
+    },
+    "promoteLink": {
+      "b": "开户限制设置",
+      "c": "链接名称：",
+      "d": "推广编码：",
+      "e": "渠道名称：",
+      "k": "默认链接：",
+      "l": "未单独设置的账户将默认使用该默认推广链接。",
+      "m": {
+        "a": "限制类型",
+        "b": "首次限制",
+        "c": "全局限制",
+        "label": "指定推广链接开户"
+      },
+      "n": {
+        "a": "首次限制：被邀请人自行开户时，仅首次受限。第二次开始不受限制；<br/>全局限制：被邀请人自行开户时，仅能使用指定的服务器及组别开户。",
+        "label": "开启：被邀请人仅能使用推广码指定的服务器及组别开户；若该推广码被删除/无效，则恢复自主选择；<br/>关闭：不限平台与组别，自由开户；<br/>①仅影响自主开户②模拟账号开户不受影响。"
+      },
+      "o": "交易返佣",
+      "p": "手续费返佣",
+      "q": "入金返佣",
+      "r": "返佣层级：",
+      "s": "返佣模板",
+      "t": "域名链接：",
+      "u": "首页显示推广链接:",
+      "v": "开启后，客户端-》首页，将会显示推广链接模块。",
+      "w": "客户推荐链接信息：",
+      "x": "代理推荐链接信息："
+    },
+    "promoteLinkGroup": {
+      "f": "推广链接："
+    },
+    "belong": {
+      "account": "归属账户"
+    },
+    "currency": {
+      "placeholder": "请选择（多选）",
+      "label": "钱包币种："
+    },
+    "link": {
+      "type": "链接类型",
+      "type1": "直客注册邀请",
+      "type2": "代理注册邀请"
+    },
+    "ownership": "链接归属人：",
+    "personal": {
+      "accountGroup": {
+        "tip": "用于归类交易账号；不选则不限制账户组",
+        "label": "账户组（交易账号）"
+      },
+      "accountType": {
+        "tip": "每台服务器单独选择账号类型，并可为每个账号类型单独选择杠杆",
+        "label": "按服务器配置开户资源"
+      },
+      "basic": "基础信息",
+      "channel": {
+        "placeholder": "例如：后台专属邀约"
+      },
+      "code": {
+        "random": "随机生成",
+        "tip": "32个字符以内，仅支持英文字母和数字，不可重复"
+      },
+      "description": "代理自行创建或管理员为指定代理创建，只归属于目标代理。",
+      "link": "代理个人链接",
+      "other": "其他权限（选填）",
+      "owner": {
+        "placeholder": "搜索代理（用户名/ID）",
+        "tip": "ID {0} · 仅该代理可见及有效"
+      },
+      "preview": {
+        "empty": "输入推广编码后生成开户链接",
+        "tip": "个人链接长期有效，管理员可在列表中继续编辑或删除。",
+        "label": "链接预览"
+      },
+      "remove": {
+        "footer": {
+          "tip": "此操作无法恢复，请确认已完成必要的来源迁移。"
+        },
+        "migrate": {
+          "label": "选择替代开户链接",
+          "optional": "可选",
+          "select": {
+            "none": "不更换，删除后清空来源"
+          },
+          "title": "来源迁移"
+        },
+        "title": "删除推广链接",
+        "subtitle": "确认后，该链接将从个人推广链接中移除。",
+        "warn": {
+          "title": "删除后可能会影响已开户用户",
+          "desc": "原本通过这个推广链接开户的用户，可能需要更换推广链接来源；如果未调整，删除后推广来源将被清空。"
+        },
+        "code": "推广码 {0}"
+      },
+      "resources": {
+        "selectAll": "全选可用资源",
+        "tip": "管理员可选择全部可用资源；超出链接归属人权限的选择会以浅黄色提示。",
+        "label": "开户链接资源"
+      },
+      "server": {
+        "accountType": {
+          "required": "{0} 的账号类型必填"
+        },
+        "required": "请至少选择一个交易服务器",
+        "tip": "先选择用于开户的服务器",
+        "label": "交易服务器"
+      },
+      "type": {
+        "desc": "当前个人链接仅开放直客邀请，代理邀请暂不可用。",
+        "direct": "直客邀请",
+        "agent": "代理邀请",
+        "lever": {
+          "fallback": "请选择至少一项杠杆",
+          "label": "杠杆"
+        },
+        "label": "链接类型"
+      },
+      "lever": {
+        "tip": "账号类型未单独选择杠杆时，默认采用这里的配置"
+      },
+      "wallet": "spread.link.personal.wallet",
+      "unauthorized": "归属人未授权",
+      "editSavePending": "编辑回显依赖后端 detail 端点（REQ-3），落地前暂不开放保存，避免以空值清空已保存的开户资源/钱包币种",
+      "role": {
+        "tip": "单选；不选则不限制用户角色",
+        "placeholder": "不指定用户角色",
+        "label": "用户角色"
+      },
+      "selected": {
+        "count": {
+          "type": "已选 {0} 种",
+          "label": "已选 {0} 项"
+        }
+      }
+    },
+    "plateform": {
+      "description": "平台统一创建的通用推广链接，不归属于单个代理。",
+      "link": "平台链接"
+    },
+    "type1": "直客链接",
+    "type2": "代理链接",
+    "useable": {
+      "range": {
+        "tip": "被选择的用户才可以使用本链接创建账户/开户",
+        "label": "适用范围"
+      },
+      "range1": "所有用户",
+      "range2": "同可见范围"
+    },
+    "user": {
+      "default": {
+        "role": "默认角色："
+      }
+    },
+    "visible": {
+      "range": {
+        "role": "用户角色",
+        "user": "用户",
+        "label": "可见范围"
+      },
+      "range1": "所有用户",
+      "range2": "指定角色",
+      "range3": "指定用户"
+    },
+    "permPackage": {
+      "name": {
+        "placeholder": "搜索权限包名称/编码"
+      },
+      "wallet": {
+        "currency": {
+          "multi": "钱包币种(多选)"
+        }
+      }
+    },
+    "pref": {
+      "personal": {
+        "title": "启用个人链接",
+        "desc": "控制用户端推广中心的个人链接功能"
+      },
+      "on": {
+        "desc": "展示权限包和个人链接，用户可在权限范围内查看、创建及管理个人链接。",
+        "label": "开启后"
+      },
+      "off": {
+        "desc": "仅展示平台链接，隐藏权限包及个人链接相关入口。用户将无法查看原本已创建的个人链接，也无法创建新的个人链接。",
+        "label": "关闭后"
+      },
+      "applied": {
+        "desc": "关闭后，原本已应用的个人链接推广码仍然有效可用。重新开启后，已创建的个人链接将恢复展示。",
+        "label": "已应用的推广码仍然有效"
+      }
+    },
+    "platformFormTodo": "平台直客/代理链接表单在 P3c 批 4b 实现（载荷语义已钉死于 spreadLinkFormTypes.ts，见 docs/P3c 任务卡）",
+    "openAccountSavePending": "当前值回显依赖后端 getOpenAccountLimit 端点（REQ-5），落地前暂不开放保存，避免以默认值覆写现有配置"
+  },
+  "crmUserSpreadTab": {
+    "userInfo": {
+      "g": "钱包账户",
+      "h": "收款账户",
+      "i": "返佣设置",
+      "j": "返佣账户",
+      "n": "KYC信息",
+      "p": "账户活动",
+      "r": "推广"
+    },
+    "perm": {
+      "aggregate": {
+        "linkType": "spread.link.promotion.perm.aggregate.linkType",
+        "server": "spread.link.promotion.perm.aggregate.server"
+      },
+      "aggregated": {
+        "subtitle": "有效权限包合并后自动去重",
+        "title": "汇聚权限"
+      },
+      "bind": {
+        "confirm": "spread.link.promotion.perm.bind.confirm",
+        "success": "spread.link.promotion.perm.bind.success"
+      },
+      "manage": {
+        "title": "管理推广权限包",
+        "add": {
+          "title": "添加权限包",
+          "hint": "搜索并选择权限包，确认后添加到当前用户",
+          "btn": "添加"
+        },
+        "empty": "暂未绑定任何权限包",
+        "search": {
+          "placeholder": "spread.link.promotion.perm.manage.search.placeholder",
+          "empty": "未找到匹配的权限包"
+        },
+        "unbind": {
+          "confirm": "确认解除该用户与此权限包的绑定？",
+          "success": "已解除绑定",
+          "label": "解除绑定"
+        },
+        "existing": {
+          "title": "已有权限包",
+          "hint": "仅管理 {0} 的绑定，不修改权限包模板"
+        },
+        "status": {
+          "normal": "正常"
+        },
+        "indirect": {
+          "hint": "通过角色/标签/国家等条件生效，无法在此解绑"
+        },
+        "select": {
+          "hint": "请先在上方搜索并选择要添加的权限包"
+        },
+        "bind": {
+          "success": "添加成功",
+          "by": "{0} 分配 · {1}"
+        },
+        "subtitle": "{0} 当前拥有 {1} 个权限包。",
+        "label": "权限包管理"
+      },
+      "none": "暂无可用权限包",
+      "other": {
+        "account": {
+          "group": "账户组"
+        },
+        "link": {
+          "type": "链接类型"
+        },
+        "role": "角色"
+      },
+      "package": "权限包",
+      "server": {
+        "label": "交易服务器",
+        "no": {
+          "type": "这个服务器暂无已授权账号类型。"
+        },
+        "available": {
+          "count": "可用账号类型 · {0}"
+        }
+      },
+      "status": {
+        "disabled": "已禁用",
+        "enabled": "已生效"
+      },
+      "title": "推广权限",
+      "valid": {
+        "badge": "权限有效",
+        "count": "{0} 个有效包"
+      },
+      "invalid": {
+        "badge": "权限失效"
+      },
+      "detail": {
+        "title": "权限明细",
+        "label": "查看明细",
+        "subtitle": "{{0}} 类权限范围 · {{1}} 项可用权限"
+      },
+      "assigned": {
+        "title": "已分配权限包"
+      },
+      "action": {
+        "title": "推广操作"
+      },
+      "item": {
+        "count": "{0} 项可用权限"
+      },
+      "section": {
+        "account": {
+          "type": "账号类型 · {0}"
+        },
+        "lever": "杠杆 · {0}",
+        "other": "其他权限 · {0}"
+      }
+    },
+    "search": {
+      "placeholder": "输入推广码或链接名称"
+    },
+    "stat": {
+      "summary": "注册/开户/入金"
+    },
+    "title": "推广权限/链接",
+    "type": {
+      "all": "全部类型"
+    },
+    "available": {
+      "perm": "可用权限"
+    },
+    "link": {
+      "count": "推广链接",
+      "title": "推广链接"
+    },
+    "copy": {
+      "label": "复制链接",
+      "success": "复制成功"
+    },
+    "col": {
+      "linkName": "链接名称",
+      "type": "类型",
+      "code": "推广码",
+      "stat": "注册/开户/入金",
+      "operate": "操作"
+    },
+    "count": {
+      "package": "{0} 个",
+      "perm": "{0} 项",
+      "link": "{0} 条"
+    }
   }
 }

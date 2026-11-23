@@ -1,0 +1,111 @@
+{
+  "batch": "P3b",
+  "_comment": "P3b 人审定稿（2026-11-14 19:4x，使用者放行并转交 flash）。覆盖表/指令/停机条件见 docs/P3b-TASK-CARD.md；判据全集见 docs/TASK-CARD-TEMPLATE.md；红线十三条以 docs/REACT-TEST-INFRA-CHECKLIST.md §0 为准（引用不复制），冲突以清单 + 本 JSON 为准。⚠️ 本文件是放行单，故意不提交：V7 判 head.startsWith(expectedHead)，若把本文件提交进仓 HEAD 会推进、expectedHead 无法自指。flash 不得创建/修改/修正本文件。19:5x 使用者提交两份漂移文档使 develop HEAD 由 3358768 推进为 84d423e，本文件由人审同步刷新 expectedHead 与 baselineStatus（§1 覆盖表、判据值、5 组变异 find/replace 一字未改），放行单 §0/§2/§3 已同步说明。21:5x 使用者放行验收选项①：MUT-B5-reset 的 replace 由 `setQuery({ name, status });` 改为 `setQuery({ name: 'MUT', status: '' });` —— 原注入值依赖 reset=useCallback(...,[]) 的陈旧闭包，name/status 恒为首渲染空串，与原实现任何调用时机等价 ⇒ 变异无效；字面量不依赖闭包，人审已实跑取证（B5 变红 AssertionError expected MUT to be ''，还原 git diff 0 行）。find 锚点、minFailed、§1 覆盖表、断言、实现文件全部未改。⚠️ 放行单 §2 表格 B5 行的 find→replace 为旧值、已作废，一律以本 JSON 为准；不提交放行单修订以免再次推进 HEAD 破坏 expectedHead。23:0x 使用者放行「react-admin 交付物归档」：两个 .test.tsx + 清单 v1.21 + 放行单 §2 B5 旧值订正已提交并 push（0a42e43），develop HEAD 由 84d423e 推进为 0a42e43，本文件由人审刷新 expectedHead；baselineStatus 仍为 1 行 ??|scripts/verify-p3b.json（归档后工作区仅剩本文件）；§1 覆盖表、expected、5 组变异 find/replace、allowedNewStatus 全部未改。放行单 §2 表格 B5 旧值已于本次归档同步订正，历史凭证不再有漂移。23:4x 白名单 #2/#3 根因核查后仅订正 reason 分类（crm-admin f015a9f，已 push），develop HEAD 再推进为 f015a9f，本文件由人审刷新 expectedHead；§1 覆盖表、expected、5 组变异 find/replace、allowedNewStatus 仍全未改。",
+  "expectedHead": "ad0d975",
+  "pnpmVersion": "10.34.5",
+  "expected": {
+    "minTestFiles": 6,
+    "minTests": 63,
+    "lintErrors": 0,
+    "lintWarnings": 49
+  },
+  "assertMaxDistance": 10,
+  "commands": {
+    "test": "pnpm test",
+    "typecheck": "pnpm typecheck",
+    "coverage": "pnpm test:coverage",
+    "lint": "pnpm lint",
+    "build": "pnpm build"
+  },
+  "extraCommands": [
+    {
+      "id": "contract",
+      "cmd": "pnpm test:contract",
+      "expectExit": 0
+    }
+  ],
+  "build": true,
+  "baselineStatus": ["??|scripts/verify-p3b.json"],
+  "allowedNewStatus": [
+    "??|src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "??|src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx"
+  ],
+  "mustNotChange": [
+    "src/api/client.ts",
+    "src/test/setup.ts",
+    "src/test/msw/server.ts",
+    "src/test/utils/render.tsx",
+    "vitest.config.ts",
+    "pnpm-lock.yaml",
+    "src/test/contract/admin-paths.json",
+    "src/test/contract/allowlist.ts",
+    "src/test/contract/endpoints.test.ts",
+    "src/components/layouts/Sidebar.tsx",
+    "src/routes/settingsRoutes.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.tsx",
+    "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+    "src/api/hooks/setting/spreadPermPackage.ts",
+    "src/api/hooks/setting/permPackageTypes.ts",
+    "docs/react-feature-drift-analysis.md",
+    "docs/react-migration-gap-analysis.md"
+  ],
+  "newTestFiles": [
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx"
+  ],
+  "implementationFiles": [
+    "src/pages/setting/promotion/perm-package/PermPackagePage.tsx",
+    "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx"
+  ],
+  "forbiddenScanFiles": [
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx"
+  ],
+  "requiredSnippets": {},
+  "forbiddenPatterns": [
+    "vi.mock('fetch')",
+    "vi.mock(\"fetch\")",
+    "vi.spyOn(globalThis",
+    "describe.skip",
+    "it.skip",
+    "test.skip",
+    "expect(true).toBe(true)"
+  ],
+  "mutations": [
+    {
+      "id": "B1-required",
+      "file": "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+      "find": "if (!form.name.trim())",
+      "replace": "if (false)",
+      "minFailed": 1
+    },
+    {
+      "id": "B2-name-length",
+      "file": "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+      "find": "maxLength={32}",
+      "replace": "maxLength={64}",
+      "minFailed": 1
+    },
+    {
+      "id": "B3-remark-length",
+      "file": "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+      "find": "form.remark.length > 200",
+      "replace": "form.remark.length > 400",
+      "minFailed": 1
+    },
+    {
+      "id": "B4-server-linkage",
+      "file": "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+      "find": "enabled: showAccountTypes",
+      "replace": "enabled: false",
+      "minFailed": 1
+    },
+    {
+      "id": "B5-reset",
+      "file": "src/pages/setting/promotion/perm-package/PermPackagePage.tsx",
+      "find": "setQuery({ name: '', status: '' });",
+      "replace": "setQuery({ name: 'MUT', status: '' });",
+      "minFailed": 1
+    }
+  ]
+}
