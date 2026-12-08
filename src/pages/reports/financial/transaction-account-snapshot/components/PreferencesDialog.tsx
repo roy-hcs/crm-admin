@@ -1,4 +1,4 @@
-import { useGetPreferenceSetting, useSavePreferenceSetting } from '@/api/hooks/report/report';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDialog } from '@/components/common/RrhDialog';
 import { FormMultiSelect } from '@/components/form/FormMultiSelect';
@@ -10,23 +10,45 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { getPreferenceSetting, savePreferenceSetting } from '../api';
+import {
+  ACCOUNT_TYPE_OPTIONS,
+  FALLBACK_TRIGGERING_EVENTS,
+  MANDATORY_TRIGGERING_EVENTS,
+  type TriggeringEventOption,
+} from '../types';
 
 type FormValues = {
-  accountType: string;
-  triggeringEvent: string;
+  accountType: string[];
+  triggeringEvent: string[];
 };
+
+const withMandatoryEvents = (values: string[]): string[] =>
+  Array.from(new Set([...MANDATORY_TRIGGERING_EVENTS, ...values]));
+
+const toArray = (value?: string): string[] =>
+  value
+    ? value
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean)
+    : [];
 
 export const PreferencesDialog = ({ onSuccess }: { onSuccess?: () => void }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { mutateAsync: getDetail } = useGetPreferenceSetting();
-
-  const { mutateAsync: save, isPending } = useSavePreferenceSetting();
+  const queryClient = useQueryClient();
+  const { data: setting } = useQuery({
+    queryKey: ['tradingAccountSnapshotPreferenceSetting'],
+    queryFn: getPreferenceSetting,
+    enabled: open,
+  });
+  const { mutateAsync: save, isPending } = useMutation({ mutationFn: savePreferenceSetting });
 
   const form = useForm<FormValues>({
     defaultValues: {
-      accountType: '',
-      triggeringEvent: '',
+      accountType: [],
+      triggeringEvent: [...MANDATORY_TRIGGERING_EVENTS],
     },
   });
 
@@ -34,20 +56,23 @@ export const PreferencesDialog = ({ onSuccess }: { onSuccess?: () => void }) => 
     setOpen(false);
   };
 
-  const onCancel = () => {
-    onClose();
-  };
-
   const onConfirm = async () => {
     try {
       const values = form.getValues();
+      if (!values.accountType?.length) {
+        toast.warning(t('transactionAccountSnapshotPage.accountTypeRequired'));
+        return;
+      }
 
       const res = await save({
-        accountType: values.accountType,
-        triggeringEvent: values.triggeringEvent,
+        accountType: values.accountType.join(','),
+        triggeringEvent: withMandatoryEvents(values.triggeringEvent ?? []).join(','),
       });
       if (res.code === 0) {
         toast.success(t('common.success'));
+        await queryClient.invalidateQueries({
+          queryKey: ['tradingAccountSnapshotPreferenceSetting'],
+        });
         onSuccess?.();
         onClose();
         return;
@@ -60,18 +85,20 @@ export const PreferencesDialog = ({ onSuccess }: { onSuccess?: () => void }) => 
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !setting) return;
+    form.reset({
+      accountType: toArray(setting.accountType),
+      triggeringEvent: withMandatoryEvents(toArray(setting.triggeringEvent)),
+    });
+  }, [open, setting, form]);
 
-    (async () => {
-      const res = await getDetail();
-      if (res.code === 0 && res.data) {
-        form.reset({
-          accountType: res.data.accountType || '',
-          triggeringEvent: res.data.triggeringEvent || '',
-        });
-      }
-    })();
-  }, [open, getDetail, form]);
+  const dictOptions: TriggeringEventOption[] = setting?.crmTriggeringEvents?.length
+    ? setting.crmTriggeringEvents
+    : [...FALLBACK_TRIGGERING_EVENTS];
+  const triggeringEventOptions = dictOptions.map(item => ({
+    value: item.dictValue,
+    label: item.labelKey ? t(item.labelKey) : item.dictLabel,
+  }));
 
   return (
     <RrhDialog
@@ -84,7 +111,7 @@ export const PreferencesDialog = ({ onSuccess }: { onSuccess?: () => void }) => 
       isConfirmDisabled={isPending}
       open={open}
       onOpenChange={setOpen}
-      onCancel={onCancel}
+      onCancel={onClose}
       onConfirm={onConfirm}
       variant="large"
       type="submit"
@@ -101,16 +128,10 @@ export const PreferencesDialog = ({ onSuccess }: { onSuccess?: () => void }) => 
               {t('transactionAccountSnapshotPage.accountTypeDesc')}
             </div>
           }
-          switchItems={[
-            {
-              value: '1',
-              label: t('common.live'),
-            },
-            {
-              value: '2',
-              label: t('common.demo'),
-            },
-          ]}
+          switchItems={ACCOUNT_TYPE_OPTIONS.map(item => ({
+            value: item.value,
+            label: t(item.labelKey),
+          }))}
         />
         <FormMultiSelect
           name="triggeringEvent"
@@ -122,28 +143,16 @@ export const PreferencesDialog = ({ onSuccess }: { onSuccess?: () => void }) => 
           }
           placeholder={t('common.pleaseSelect')}
           showRowValue={false}
-          options={[
-            {
-              value: '1',
-              label: t('transactionAccountSnapshotPage.triggeringEventOptions.1'),
-            },
-            {
-              value: '2',
-              label: t('transactionAccountSnapshotPage.triggeringEventOptions.2'),
-            },
-            {
-              value: '3',
-              label: t('transactionAccountSnapshotPage.triggeringEventOptions.3'),
-            },
-            {
-              value: '4',
-              label: t('transactionAccountSnapshotPage.triggeringEventOptions.4'),
-            },
-            {
-              value: '5',
-              label: t('transactionAccountSnapshotPage.triggeringEventOptions.5'),
-            },
-          ]}
+          options={triggeringEventOptions}
+          onBeforeValueChange={(newValue, _option, operator) => {
+            if (operator !== 'remove') return { valid: true };
+            const missing = MANDATORY_TRIGGERING_EVENTS.filter(item => !newValue.includes(item));
+            if (!missing.length) return { valid: true };
+            return {
+              valid: false,
+              message: t('transactionAccountSnapshotPage.mandatoryEventTip'),
+            };
+          }}
         />
       </RrhForm>
     </RrhDialog>

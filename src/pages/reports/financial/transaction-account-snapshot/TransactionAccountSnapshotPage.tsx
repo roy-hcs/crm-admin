@@ -1,75 +1,77 @@
 import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { Button } from '@/components/ui/button';
-import { TradingAccountSnapshotItem, TradingAccountSnapshotParams } from '@/api/hooks/report';
 import { TransactionAccountSnapshotForm } from './TransactionAccountSnapshotForm';
 import { Funnel, Search, RefreshCcw } from 'lucide-react';
 import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { useTranslation } from 'react-i18next';
 import { PageInfo } from '@/components/common/PageInfo';
-import { CRMColumnDef, DataTable } from '@/components/table';
+import { DataTable } from '@/components/table';
+import type { CRMColumnDef } from '@/components/table';
 import { useColumnVisibility } from '@/hooks/useColumnVisibility';
 import { ColumnVisibilityButton } from '@/components/common/ColumnVisibilityButton';
-import { BasicParams } from '@/api/types';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
-import {
-  useTradingAccountSnapshotExport,
-  useTradingAccountSnapshotList,
-} from '@/api/hooks/report/report';
 import { useDictType, useServerList } from '@/api/hooks/system';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { ValueIndicatorConfigDialog } from './components/ValueIndicatorConfigDialog';
 import { ExportButton } from '@/components/common/ExportButton';
 import { DailySnapshotDialog } from './components/DailySnapshotDialog';
-import { useGetSysConfig } from '@/api/hooks/system/system';
+import { exportSnapshot, fetchSnapshotList, getSnapshotGeneratedTime } from './api';
+import {
+  SNAPSHOT_GENERATED_TIME_KEY,
+  type TradingAccountSnapshotItem,
+  type TradingAccountSnapshotParams,
+} from './types';
+
+type FilterParams = TradingAccountSnapshotParams['params'];
+type CommonParams = Pick<TradingAccountSnapshotParams, 'account'>;
+
+const EMPTY_FILTERS: FilterParams = {
+  servers: '',
+  triggeringEvent: '',
+  createTimeStart: '',
+  createTimeEnd: '',
+  mtTimeStart: '',
+  mtTimeEnd: '',
+};
+
+const EMPTY_COMMON_PARAMS: CommonParams = { account: '' };
 
 export function TransactionAccountSnapshotPage() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [resetKey, setResetKey] = useState(0);
-  const [params, setParams] = useState<TradingAccountSnapshotParams['params']>({
-    createTimeStart: '',
-    createTimeEnd: '',
+  const [params, setParams] = useState<FilterParams>(EMPTY_FILTERS);
+  const [commonParams, setCommonParams] = useState<CommonParams>(EMPTY_COMMON_PARAMS);
+
+  const { data: logGeneratedTime, isLoading: logGeneratedTimeLoading } = useQuery({
+    queryKey: ['GetSysConfig', SNAPSHOT_GENERATED_TIME_KEY],
+    queryFn: getSnapshotGeneratedTime,
   });
-  const [commonParams, setCommonParams] = useState<
-    Omit<TradingAccountSnapshotParams, 'params' | keyof BasicParams>
-  >({
-    snapshotId: '',
-    server: '',
-    account: '',
-    currency: '',
-    triggeringEvent: '',
-  });
-  const { data: logGeneratedTime, isLoading: logGeneratedTimeLoading } = useGetSysConfig(
-    'crm.deal.account.log.generated.time',
-  );
   const { data: server, isLoading: serverLoading } = useServerList();
   const { data: triggeringEventRes, isLoading: triggeringEventLoading } = useDictType(
     'crm_triggering_event',
     { enabled: true },
   );
-  const { data: data, isLoading: loading } = useTradingAccountSnapshotList({
-    params,
-    pageSize,
-    ...commonParams,
-    pageNum: pageNum + 1,
-    isAsc: 'asc',
-    orderByColumn: '',
+  const { data, isLoading: loading } = useQuery({
+    queryKey: ['tradingAccountSnapshotList', params, commonParams, pageNum, pageSize],
+    queryFn: () =>
+      fetchSnapshotList({
+        params,
+        ...commonParams,
+        pageSize,
+        pageNum: pageNum + 1,
+        isAsc: 'asc',
+        orderByColumn: '',
+      }),
   });
 
   const reset = () => {
-    setParams({
-      createTimeStart: '',
-      createTimeEnd: '',
-    });
-    setCommonParams({
-      snapshotId: '',
-      server: '',
-      account: '',
-      currency: '',
-      triggeringEvent: '',
-    });
+    setParams({ ...EMPTY_FILTERS });
+    setCommonParams({ ...EMPTY_COMMON_PARAMS });
     setPageNum(0);
     setResetKey(k => k + 1);
     setPageSize(10);
@@ -90,6 +92,17 @@ export function TransactionAccountSnapshotPage() {
         accessorFn: row => row.id,
       },
       {
+        id: 'snapshotType',
+        header: t('transactionAccountSnapshotPage.snapshotType'),
+        accessorFn: row => {
+          const labels: Record<string, string> = {
+            '1': t('transactionAccountSnapshotPage.snapshotTypeOptions.scheduled'),
+            '2': t('transactionAccountSnapshotPage.snapshotTypeOptions.event'),
+          };
+          return labels[String(row.snapshotType)] ?? '--';
+        },
+      },
+      {
         id: 'serverName',
         header: t('transactionAccountSnapshotPage.serverName'),
         accessorFn: row => row.serverName || '--',
@@ -101,13 +114,11 @@ export function TransactionAccountSnapshotPage() {
       },
       {
         id: 'currency',
-        accessorKey: 'currency',
         header: t('transactionAccountSnapshotPage.currency'),
         accessorFn: row => row.currency || '--',
       },
       {
         id: 'triggeringEvent',
-        accessorKey: 'triggeringEvent',
         header: t('transactionAccountSnapshotPage.event'),
         accessorFn: row => {
           const dictItem = (triggeringEventRes || []).find(
@@ -118,75 +129,88 @@ export function TransactionAccountSnapshotPage() {
       },
       {
         id: 'createTime',
-        accessorKey: 'createTime',
         header: t('transactionAccountSnapshotPage.snapshotTime'),
         accessorFn: row => row.createTime || '--',
       },
       {
+        id: 'mtTime',
+        header: t('transactionAccountSnapshotPage.mtTime'),
+        accessorFn: row => row.mtTime || '--',
+      },
+      {
         id: 'balance',
-        accessorKey: 'balance',
         header: t('transactionAccountSnapshotPage.balance'),
         accessorFn: row => row.balance ?? '--',
       },
       {
         id: 'changeAmount',
-        accessorKey: 'changeAmount',
         header: t('transactionAccountSnapshotPage.changeAmount'),
         accessorFn: row => row.changeAmount ?? '--',
       },
       {
         id: 'equity',
-        accessorKey: 'equity',
         header: t('transactionAccountSnapshotPage.equity'),
         accessorFn: row => row.equity ?? '--',
       },
       {
         id: 'credit',
-        accessorKey: 'credit',
         header: t('transactionAccountSnapshotPage.credit'),
         accessorFn: row => row.credit ?? '--',
       },
       {
         id: 'usedMargin',
-        accessorKey: 'usedMargin',
         header: t('transactionAccountSnapshotPage.usedMargin'),
         accessorFn: row => row.usedMargin ?? '--',
       },
       {
         id: 'freeMargin',
-        accessorKey: 'freeMargin',
         header: t('transactionAccountSnapshotPage.freeMargin'),
         accessorFn: row => row.freeMargin ?? '--',
       },
       {
         id: 'marginLevel',
-        accessorKey: 'marginLevel',
         header: t('transactionAccountSnapshotPage.marginLevel'),
         accessorFn: row => row.marginLevel ?? '--',
       },
       {
         id: 'lever',
-        accessorKey: 'lever',
         header: t('transactionAccountSnapshotPage.leverage'),
         accessorFn: row => row.lever ?? '--',
       },
       {
         id: 'positionOrders',
-        accessorKey: 'positionOrders',
         header: t('transactionAccountSnapshotPage.openOrders'),
         accessorFn: row => row.positionOrders ?? '--',
       },
       {
         id: 'positionLots',
-        accessorKey: 'positionLots',
         header: t('transactionAccountSnapshotPage.openLots'),
         accessorFn: row => row.positionLots ?? '--',
       },
       {
         id: 'floatingPl',
-        accessorKey: 'floatingPl',
         header: t('transactionAccountSnapshotPage.floatingProfitLoss'),
         accessorFn: row => row.floatingPl ?? '--',
+      },
+      {
+        id: 'tradingVolume',
+        header: t('transactionAccountSnapshotPage.tradingVolume'),
+        accessorFn: row => row.tradingVolume ?? '--',
+      },
+      {
+        id: 'profit',
+        header: t('transactionAccountSnapshotPage.profit'),
+        accessorFn: row => row.profit ?? '--',
+      },
+      {
+        id: 'commission',
+        header: t('transactionAccountSnapshotPage.commission'),
+        accessorFn: row => row.commission ?? '--',
+      },
+      {
+        id: 'swaps',
+        header: t('transactionAccountSnapshotPage.swaps'),
+        accessorFn: row => row.swaps ?? '--',
       },
     ],
     [t, triggeringEventRes],
@@ -194,14 +218,15 @@ export function TransactionAccountSnapshotPage() {
   const { visibleColumns, toggleColumn, batchUpdateColumns, columns, tableColumns, columnMeta } =
     useColumnVisibility('transaction-account-snapshot-table', allColumns);
 
-  const { mutateAsync: exportSnapshot, isPending: exportLoading } =
-    useTradingAccountSnapshotExport();
+  const { mutateAsync: exportSnapshotMutate, isPending: exportLoading } = useMutation({
+    mutationFn: exportSnapshot,
+  });
 
   return (
     <div>
       <PageInfo title={t('transactionAccountSnapshotPage.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="w-67 max-w-sm">
             <RrhInputWithIcon
               key={resetKey}
@@ -214,7 +239,7 @@ export function TransactionAccountSnapshotPage() {
               }}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
               <RefreshCcw className="size-3.5" />
             </Button>
@@ -225,7 +250,7 @@ export function TransactionAccountSnapshotPage() {
                   <Funnel className="size-4" />
                 </Button>
               }
-              title="Filter"
+              title={t('common.filter')}
               responsiveDirection={{
                 mobile: 'bottom',
                 desktop: 'right',
@@ -255,11 +280,18 @@ export function TransactionAccountSnapshotPage() {
               onBatchReorder={batchUpdateColumns}
               columns={columns}
             />
-            <DailySnapshotDialog logGeneratedTime={logGeneratedTime || ''} />
+            <DailySnapshotDialog
+              logGeneratedTime={logGeneratedTime || ''}
+              onSuccess={() =>
+                queryClient.invalidateQueries({
+                  queryKey: ['GetSysConfig', SNAPSHOT_GENERATED_TIME_KEY],
+                })
+              }
+            />
             <PreferencesDialog />
             <ValueIndicatorConfigDialog />
             <ExportButton<TradingAccountSnapshotParams>
-              exportFunction={exportSnapshot}
+              exportFunction={exportSnapshotMutate}
               params={{
                 params,
                 ...commonParams,

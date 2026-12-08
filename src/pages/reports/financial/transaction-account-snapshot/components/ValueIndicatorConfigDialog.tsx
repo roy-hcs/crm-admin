@@ -1,4 +1,5 @@
-import { useSaveMeritIndexSetting } from '@/api/hooks/report/report';
+import { useMutation } from '@tanstack/react-query';
+import { saveMeritIndexSetting } from '../api';
 import { useGetSysConfig } from '@/api/hooks/system/system';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDialog } from '@/components/common/RrhDialog';
@@ -102,7 +103,7 @@ export const ValueIndicatorConfigDialog = () => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { mutateAsync: save, isPending } = useSaveMeritIndexSetting();
+  const { mutateAsync: save, isPending } = useMutation({ mutationFn: saveMeritIndexSetting });
 
   const { data: dealAccountStatisticCfg } = useGetSysConfig(
     VALUE_INDICATOR_SHOW_KEYS.dealAccountStatistic,
