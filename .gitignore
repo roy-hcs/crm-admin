@@ -32,3 +32,6 @@ coverage/
 *.sln
 *.sw?
 .vercel
+
+# ZCode personal workspace config (not for the repo)
+.zcode/
