@@ -254,6 +254,11 @@ export type NetBonusRewardStatisticsListParams = BasicParams & {
     endTime?: string;
     agentUserId?: string;
     drirectFlag?: 'a' | 'd';
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
   };
 };
 
@@ -372,6 +377,11 @@ export type NetBonusRewardRecordsListParams = BasicParams & {
     endReviewTime?: string;
     beginBonusTime?: string;
     endBonusTime?: string;
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
   };
 };
 export type RewardRecordsItem = {

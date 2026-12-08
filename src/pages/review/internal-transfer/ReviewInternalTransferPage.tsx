@@ -18,6 +18,7 @@ import { RrhSorter } from '@/components/common/RrhSorter';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
 import { useTabActions } from '@/hooks/useTabActions';
 import { AdvanceScaleSettingDialog } from './components/AdvanceScaleSettingDialog';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 
 export const ReviewInternalTransferPage = () => {
   const { t } = useTranslation();
@@ -39,7 +40,13 @@ export const ReviewInternalTransferPage = () => {
     verifyUserName: '',
     dealTicket: '',
     emailOrPhone: '',
+    accounts: '',
   });
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
 
   const { data: internalTransferList, isLoading: internalTransferListLoading } =
     useInternalTransferList(
@@ -55,20 +62,24 @@ export const ReviewInternalTransferPage = () => {
       },
       { enabled: true },
     );
-  const reset = () => {
-    setParams({
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
       fuzzyStartTime: '',
       fuzzyEndTime: '',
       fuzzyOutAccount: '',
       fuzzyInAccount: '',
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
       userId: '',
       status: '',
       verifyUserName: '',
       dealTicket: '',
       emailOrPhone: '',
-    });
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
   };
@@ -279,25 +290,28 @@ export const ReviewInternalTransferPage = () => {
     <div>
       <PageInfo title={t('internalTransferReview.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
-            <RrhInputWithIcon
-              key={resetKey}
-              placeholder={t('common.pleaseInput', { field: t('table.fullName') })}
-              className="h-9"
-              leftIcon={<Search className="size-4" />}
-              onLeftIconClick={value => {
-                setOtherParams(prev => ({ ...prev, userId: value }));
-                setPageNum(0);
-              }}
-            />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
+            <div className="w-67 max-w-sm">
+              <RrhInputWithIcon
+                key={resetKey}
+                placeholder={t('common.pleaseInput', { field: t('table.fullName') })}
+                className="h-9"
+                leftIcon={<Search className="size-4" />}
+                onLeftIconClick={value => {
+                  setOtherParams(prev => ({ ...prev, userId: value }));
+                  setPageNum(0);
+                }}
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <RrhButton variant="outline" onClick={() => setAdvanceScaleOpen(true)}>
               {t('internalTransferAdvanceScale.entryButton')}
             </RrhButton>
             <RrhButton variant="outline">{t('table.export')}</RrhButton>
-            <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <Button variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </Button>
             <RrhDrawer

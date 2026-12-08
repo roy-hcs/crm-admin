@@ -199,6 +199,12 @@ export type WalletAccountsListParams = BasicParams & {
     threeCons?: string;
     regStartTime?: string;
     regEndTime?: string;
+    drirectFlag?: string;
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
   };
 };
 
@@ -707,6 +713,11 @@ export type CrmUserVipUserListParams = BasicParams & {
   params: {
     accounts?: string;
     drirectFlag?: string;
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
   };
 };
 
