@@ -28,6 +28,15 @@
  * 2026-11-15T11-14-10-915Z → 重生 admin-paths.json（951→952，仅 +1 双参 route、
  * 零删除、零新 MISS）→ C5 stale 断言按设计判红（仅 #3 一条）→ 删本条目收口。
  * 断言、调用点、其余白名单一字未动；当前白名单 2 条（#1 11-27 / #2 12-05）。
+ *
+ * 2026-12-08 人审复核（使用者放行「后端无新增则延期」）：#1/#2 到期判红后双双延期至
+ * 2026-12-22。CRM 仓只读复查（origin/test cc57ddbaa2 / origin/release 14e0643cd5，均为
+ * 当日 tip）：#1 /logout 仍不在 crm-admin 模块任何 Controller 映射（crm-client 的
+ * CrmUserController 有 GET /logout，但属客户端服务、非同一部署单元，atlas 不扫）；
+ * #2 RebateSettingPageData 双分支仍 0 命中，CrmUserRebateTemplateController 两个 GET
+ * 仍为 String+ModelMap 视图，快照仅收录其 2 个 POST 写接口。断言、调用点、path、owner
+ * 均未动。另注：C4 当日另有 10 处 MISS，均系 P3c 批（aba21af）接口位调用点（REQ-1/2/3/5/6
+ * 等，后端未落地），与白名单无关，按 P3c 惯例待端点落地后随周更收进快照。
  */
 export interface AllowlistEntry {
   /** 调用点归一化 method（GET/POST/PUT/DELETE） */
@@ -51,18 +60,18 @@ export const ALLOWLIST: AllowlistEntry[] = [
     method: 'GET',
     path: '/logout',
     reason:
-      '非 Controller 层（atlas 范围缺口）：登出不在 crm-admin 后端任何 Controller 映射里（全 java 目录仅业务侧 forceLogout 命中），属网关/认证层处理（KB url-map 已知同边界）；React 侧 GET /logout 语义为登出，端点存在但契约快照无此 path',
+      '非 Controller 层（atlas 范围缺口）：登出不在 crm-admin 后端任何 Controller 映射里（全 java 目录仅业务侧 forceLogout 命中），属网关/认证层处理（KB url-map 已知同边界）；React 侧 GET /logout 语义为登出，端点存在但契约快照无此 path。2026-12-08 人审复核延期至 2026-12-22：CRM 仓只读复查（test cc57ddbaa2 / release 14e0643cd5）仍无 crm-admin 模块 /logout Controller 映射（仅 crm-client 客户端服务有，非同一部署单元）',
     date: '2026-11-13',
-    expires: '2026-11-27',
+    expires: '2026-12-22',
     owner: 'atlas-owner',
   },
   {
     method: 'GET',
     path: '/system/crmUserRebateTemplate/oneUserTemplateInfo/{param}/{param}',
     reason:
-      '结构性范围缺口（非 atlas 版本差）：双参端点 GET /system/crmUserRebateTemplate/oneUserTemplateInfo/{rebateType}/{id} 是 Thymeleaf 视图端点（CrmUserRebateTemplateController.java:91 返回 String + ModelMap），atlas src/exports.mjs:82 按设计跳过 response.kind=view，usage-driven 路线 A 下任何周更都不会收进 exports。React 侧 agent.ts:329 却用 apiGet 当 JSON 读取该视图端点，源码 :322 TODO 已注明需与后端确认对应的 JSON REST 接口——属调用点侧待确认疑点，未经人审不得改调用点（C5）。11-14 23:4x 根因核查订正；11-14 人审延期至 2026-12-05：CRM 只读核查（release 分支）确认该 Controller 下没有任何返回 RebateSettingPageData 的 JSON GET——只有 2 个视图 GET、3 个带 @ResponseBody 的 POST 写接口，以及 /getRebateAccount/{userId}（返回账户钱包列表 + 用户信息，语义不同，不能替代）。React 侧实际拿到的是 manage_template.html，需后端立项补 JSON REST 接口；C5 下不改调用点、不改断言。详见 P2-TASK-CARD.md §9.10。',
+      '结构性范围缺口（非 atlas 版本差）：双参端点 GET /system/crmUserRebateTemplate/oneUserTemplateInfo/{rebateType}/{id} 是 Thymeleaf 视图端点（CrmUserRebateTemplateController.java:91 返回 String + ModelMap），atlas src/exports.mjs:82 按设计跳过 response.kind=view，usage-driven 路线 A 下任何周更都不会收进 exports。React 侧 agent.ts:329 却用 apiGet 当 JSON 读取该视图端点，源码 :322 TODO 已注明需与后端确认对应的 JSON REST 接口——属调用点侧待确认疑点，未经人审不得改调用点（C5）。11-14 23:4x 根因核查订正；11-14 人审延期至 2026-12-05：CRM 只读核查（release 分支）确认该 Controller 下没有任何返回 RebateSettingPageData 的 JSON GET——只有 2 个视图 GET、3 个带 @ResponseBody 的 POST 写接口，以及 /getRebateAccount/{userId}（返回账户钱包列表 + 用户信息，语义不同，不能替代）。React 侧实际拿到的是 manage_template.html，需后端立项补 JSON REST 接口；C5 下不改调用点、不改断言。详见 P2-TASK-CARD.md §9.10。2026-12-08 人审复核延期至 2026-12-22：CRM 仓双分支复查（test cc57ddbaa2 / release 14e0643cd5）RebateSettingPageData 仍 0 命中，两个 GET 仍为视图端点，快照仅含其 2 个 POST 写接口（edit / editSaveModel2），JSON REST 接口仍未立项。',
     date: '2026-11-13',
-    expires: '2026-12-05',
+    expires: '2026-12-22',
     owner: 'kb-sync',
   },
   // 2026-11-15 收口：原 #3（GET /system/crmInfoVerify/viewDetailInfo/{param}/{param}）
