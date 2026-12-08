@@ -775,8 +775,9 @@ export const RebateSettingPage = ({ userId }: { userId: string }) => {
   const [rebateType, setRebateType] = useState<number>(1);
 
   /**
-   * TODO: 初始页面数据（model/commissionType/paramFillType/rebateLevelSetting）
-   * 原为 Thymeleaf 服务端渲染控制器注入，需与后端确认对应 REST 接口返回结构
+   * 初始页面数据（model/commissionType/paramFillType/rebateLevelSetting）已接入
+   * useGetRebateSettingPageData；返回结构待后端确认（原为 Thymeleaf 服务端渲染
+   * 控制器注入），疑点详见 api/hooks/agent/agent.ts 与 api/hooks/agent/types.ts
    */
   const { data: pageDataRes, refetch } = useGetRebateSettingPageData(userId, rebateType);
   const pageData = pageDataRes?.data;

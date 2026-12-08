@@ -23,16 +23,22 @@ const CommissionSettingsPageWrapper = () => {
  * Rebate Management routes - corresponds to "返佣管理" menu item
  *
  * Routes:
- * - /rebate/basic-settings   - 基础设置 (Basic Settings)
- * - /rebate/product-groups   - 品种组设置 (Product Group Settings)
- * - /rebate/pip-value        - 点值设置 (Pip Value Settings)
- * - /rebate/level-settings   - 返佣层级设置 (Rebate Level Settings)
- * - /rebate/trading-settings - 交易返佣设置 (Trading Rebate Settings)
- * - /rebate/fee-settings     - 手续费返佣设置 (Fee Rebate Settings)
- * - /rebate/deposit-settings - 入金返佣设置 (Deposit Rebate Settings)
+ * - /rebate/basic-settings              - 基础设置 (Basic Settings)
+ * - /rebate/product-groups              - 品种组设置 (Product Group Settings)
+ * - /rebate/pip-value                   - 点值设置 (Pip Value Settings)
+ * - /rebate/level-settings              - 返佣层级设置 (Rebate Level Settings)
+ * - /rebate/trading-settings            - 交易返佣设置 (Trading Rebate Settings)
+ * - /rebate/trading-settings-history    - 交易返佣设置历史 (Trading Rebate Settings History)
+ * - /rebate/trading-settings-template   - 交易返佣设置模板 (Trading Rebate Settings Template)
+ * - /rebate/fee-settings                - 手续费返佣设置 (Fee Rebate Settings)
+ * - /rebate/fee-settings-history        - 手续费返佣设置历史 (Fee Rebate Settings History)
+ * - /rebate/fee-settings-template       - 手续费返佣设置模板 (Fee Rebate Settings Template)
+ * - /rebate/deposit-settings            - 入金返佣设置 (Deposit Rebate Settings)
+ * - /rebate/deposit-settings-history    - 入金返佣设置历史 (Deposit Rebate Settings History)
+ * - /rebate/deposit-settings-template   - 入金返佣设置模板 (Deposit Rebate Settings Template)
+ * - /rebate/commission-settings         - 提成设置 (Commission Settings)
  */
 export const rebateRoutes: RouteObject[] = [
-  // TODO: Add routes as pages are developed
   {
     path: '/rebate/pip-value',
     element: <PipValuePage />,

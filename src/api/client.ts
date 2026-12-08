@@ -13,17 +13,12 @@ export async function fetchWithAuth<T>(
   options: RequestInit = {},
   showErrorToast = true,
 ) {
-  // TODO: this system does not use token to authenticate, it uses session cookie, need to remove it later
-  const token = localStorage.getItem('authToken');
-
   const isFormData = options.body instanceof FormData;
 
-  // Add authorization header if token exists
   const headers = {
     // For JSON and x-www-form-urlencoded we set content-type explicitly;
     // for FormData we let the browser set the correct multipart boundary.
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 
@@ -45,13 +40,6 @@ export async function fetchWithAuth<T>(
   }
 
   if (!response.ok) {
-    // Handle unauthorized
-    // TODO: the current BE seems does not return 401, remove this check after confirming with BE team
-    if (response.status === 401) {
-      localStorage.removeItem('authToken');
-      window.location.href = '/login';
-    }
-
     // Parse error message if available
     let errorMessage;
     try {

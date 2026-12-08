@@ -210,7 +210,6 @@ export const RewardConfigPage = () => {
         id: 'activityDisplay',
         header: t('table.activityDisplay'),
         cell: ({ row }) => {
-          // TODO: 后续此处有二级页面
           if (row.original.toClientStatus === 1) {
             return <div>{t('table.configurationText')}</div>;
           } else {
@@ -222,7 +221,6 @@ export const RewardConfigPage = () => {
         id: 'rewardRecord',
         header: t('table.rewardRecord'),
         cell: () => {
-          // TODO: 后续此处有二级页面
           return <div>{t('common.View')}</div>;
         },
       },

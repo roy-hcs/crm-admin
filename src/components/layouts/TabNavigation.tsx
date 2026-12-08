@@ -10,7 +10,6 @@ export function TabNavigation() {
   const { tabs, activeTab, removeTab, setActiveTab } = useTabStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  // const [showDropdown, setShowDropdown] = useState(false);
 
   useEffect(() => {
     const activeTabElement = tabRefs.current.get(activeTab);
@@ -55,16 +54,6 @@ export function TabNavigation() {
     removeTab(key);
   };
 
-  // const handleTabActions = (action: 'closeAll' | 'closeOthers') => {
-  //   if (action === 'closeAll') {
-  //     closeAllTabs();
-  //     navigate('/');
-  //   } else if (action === 'closeOthers') {
-  //     closeOtherTabs(activeTab);
-  //   }
-  //   setShowDropdown(false);
-  // };
-
   return (
     <div className="bg-sidebar border-border relative flex w-full items-center border-b px-3 md:px-6">
       <RrhButton variant="outline" className="size-8 !px-2" onClick={() => handleScroll('left')}>
@@ -106,35 +95,6 @@ export function TabNavigation() {
       <RrhButton variant="outline" className="size-8 !px-2" onClick={() => handleScroll('right')}>
         <ChevronRight className="size-4" />
       </RrhButton>
-      {/* TODO: not sure whether keep it or not */}
-      {/* <div className="relative px-2">
-        <RrhButton
-          variant="ghost"
-          onClick={() => setShowDropdown(!showDropdown)}
-          className="!px-2 !py-1"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </RrhButton>
-
-        {showDropdown && (
-          <div className="bg-popover absolute right-0 z-10 mt-2 w-48 rounded-md border shadow-lg">
-            <div className="py-1">
-              <button
-                onClick={() => handleTabActions('closeOthers')}
-                className="hover:bg-accent w-full px-4 py-2 text-left text-sm"
-              >
-                Close Other Tabs
-              </button>
-              <button
-                onClick={() => handleTabActions('closeAll')}
-                className="hover:bg-accent w-full px-4 py-2 text-left text-sm"
-              >
-                Close All Tabs
-              </button>
-            </div>
-          </div>
-        )}
-      </div> */}
     </div>
   );
 }
