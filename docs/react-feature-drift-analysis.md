@@ -568,7 +568,7 @@
 > 口径：`git diff 1c0b9a94a2 0b54ceab01 -- crm-admin/src/main/resources/templates`
 > = 29 文件（2026-11-14 ~
 > 11-22，test 线），逐提交分诊（纪律同 §1.4）；「是否已发布」按工单号在 release
-> log 检索（2026-11-23）：CAP-31939/31994/31938/32014 已进 release，CAP-31887/31975/25046/31715/31580/31739/31948 未发布。未迁移页面模板变更不列行（黑名单 edit、邮件集成 integrate、手续费减免 commissionReduceRule、用户标签 userTags*、积分商城 points*setting（i18n）、统计报表 statistic_rebate**（CAP-25046，页面未迁移））；include.html/protocol_dialog为片段/弹窗不列。
+> log 检索（2026-11-23）：CAP-31939/31994/31938/32014 已进 release，CAP-31887/31975/25046/31715/31580/31739/31948 未发布。未迁移页面模板变更不列行（黑名单 edit、邮件集成 integrate、手续费减免 commissionReduceRule、用户标签 userTags*、积分商城 points*setting（i18n）、统计报表 statistic_rebate\*\*（CAP-25046，页面未迁移））；include.html/protocol_dialog为片段/弹窗不列。
 
 | React 页面                                                                                                                                                             | 旧版变更（test）                                                                                                                                                  | React 是否更新 | 缺失功能                                                                                                                                                                                                                                           |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -577,3 +577,59 @@
 | 权限包管理（spreadPermPackage add/edit）+ 推广用户管理（`CrmUserSpreadPage`，旧 manage_spread）                                                                        | CAP-31975 适用用户白/黑名单方案（`ef004ab368`，2026-11-20）（未发布）                                                                                             | 否             | 权限包回填 `applicableMode`（1-白/2-黑，取自 crm_applicable_user_settings）；**黑名单模式下禁用快捷分配/解绑**                                                                                                                                     |
 
 **摘要数字**：本轮新增功能漂移 3 组行（上表），页面级缺口无变化（无新增独立页面）；历史增量待办（§9~§13）React 侧跟进状态不变（见 §13 结论）。
+
+## 15. 增量（kb-sync 2026-11-26，0b54ceab01 → 5245fa102e）
+
+> 口径：`git diff 0b54ceab01 5245fa102e -- crm-admin/src/main/resources/templates`
+> = 17 文件（2026-11-23 ~
+> 11-26，test 线），逐提交分诊（纪律同 §1.4）；「是否已发布」按工单号在 release
+> log 检索（2026-11-26）：CAP-31872/31934/31945/31887 未发布（CAP-17654 主体已发布、本轮续提交未发布）。不列行：框架壳四件（index/login/main1 +
+> main.html **整页删除** home 收拢 index.html，`cff8ae60d0`
+> ami 超时修复同批，壳层无 React 漂移语义）；未迁移页面 11 件（commissionReduceRule
+> add/列表、userTagsAdd/Edit、crmUserDealDetail、platFormSetting、agency_client_tracking（CAP-32025 页面配套 ±544 行）、agency_prefor_overview、statistic_rebate_deal、subscription（活跃统计卡片仅旧版）——均已在 §二 页面级缺口，迁移时覆盖）。
+
+| React 页面                                                                                                            | 旧版变更（test）                                                                                                                                                                                                                                                                                              | React 是否更新 | 缺失功能                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 出金审核列表/详情 `/review/withdrawal`、`/review/withdrawal/detail`                                                   | CAP-31872 详情页「出金记录 + 收款账户」字段（`a55d93454a`，2026-11-2x）（未发布）；CAP-31934/31945 导出加「通道名称 + 完结时间」列（`b1ef1546ed`/`c56acd9cb8`，admin+export 双侧）（未发布）；手续费减免列 `reduce_fee`/`actual_fee`/`reduce_fee_currency` 落库与展示（`71b2458ee5`，CAP-17654 续）（未发布） | 否             | 详情出金记录+收款账户区块；导出两列；审核列表/详情/导出的减免手续费三列（§13 待办表「出入金审核详情手续费三列 ❌ 仍缺失」的续期） |
+| 返佣客户佣金设置 `/rebate/commisstion-settings/rebate-customer-commission`（消费 crmRebateCustomerCommission 系接口） | CAP-31887 续：灵活返佣计算引擎实体化 + `CrmRebateTraderJson` ±27（`b332de4618`）（未发布）；佣金报表默认时间（`88044e9366`，crmRebateCommission.html +14）（未发布）                                                                                                                                          | 否             | 灵活独立定佣计算侧收尾（参数填写方式第 3 值，§14 行的延续）；列表默认时间筛选                                                     |
+
+**摘要数字**：本轮新增功能漂移 2 组行（上表），无新增独立页面（main.html 为删除）；§13 待办表本轮无新增行（账户范围高级搜索、审核详情手续费三列等历史待办状态不变）。
+
+## 16. 增量（kb-sync 2026-11-30，5245fa102e → 4a7927b73）
+
+> 口径：`git diff 5245fa102e 4a7927b73 -- crm-admin/src/main/resources/templates`
+> = 8 文件（2026-11-26 ~
+> 11-27，test 线），逐提交分诊（纪律同 §1.4）；「是否已发布」按
+> `git branch -r --contains`
+> 核实（2026-11-30）：本轮 8 件全部**未进 release**。不列行：userTags.html +
+> index.html（CAP-32084 标签手动重算入口/权限注入/WebSocket完成通知——标签页未迁移，§二 页面级缺口）；account_history/account_position.html（CAP-25046 交易账号详情 tab 手数换算移后端、页面 JS 删换算——详情弹窗未迁移，迁移时直接消费后端换算结果）；emailStyle/emailTemplate/smsTemplate.html（js 多余参数清理——邮件/短信模板页未迁移，§8.1
+> A 类待做）。
+
+| React 页面                               | 旧版变更（test）                                                                                                                                | React 是否更新 | 缺失功能                                                                                                                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 出金审核详情 `/review/withdrawal/detail` | CAP-17654 续：减免手续费计算精度 2→5 位小数 + 减免为 0 时实际手续费直接取标准（边界修复）（`249bf6c6f4`/`b7d76028e2`，2026-11-26~27）（未发布） | 否             | 旧版详情页内嵌 JS 按减免规则实时联动计算（5 位精度）；React 出金详情若补手续费三列（§13 待办「审核详情手续费三列 ❌」），计算口径须同样 5 位 + 减免 0 边界 |
+
+**摘要数字**：本轮新增功能漂移 1 行（上表），无新增独立页面；§13 待办表无新增行（手续费三列待办续期，本轮给出口径约束）。
+
+## 17. 增量（kb-sync 2026-12-04，4a7927b73 → 80cec6853）
+
+> 口径：`git diff 4a7927b73 80cec6853 -- crm-admin/src/main/resources/templates`
+> = 41 文件（2026-12-01 ~
+> 12-04，test 线），逐提交分诊（纪律同 §1.4）；「是否已发布」未逐件核（本轮 release@596be7272 早于全部变更，标注（未发布））。不列行（未迁移页面，§二 页面级缺口已覆盖，迁移时直接消费新版）：crmCustomerColumn 系 4 件（CAP-32114
+> forceKycEdit 重写 648 行/新增 identityCountryConfig 页/
+> kycIdentityEffectiveConfirm——**该组为分国家身份验证大改，见 gap 文档新增页面行**）；crmDealAccount
+> account*\*/detail*\*
+> 6 件（CAP-32120 详情 4 位精度）；statistics 的agency_client_tracking/agency_data_overview/agency_prefor_overview/agency_prefor_tree_overview/
+> deal_statistic/deal_data_statistic/account_statistic/statistic_rebate_deposit（CAP-32120
+> 4 位精度——追踪/总览/业绩页未迁移）；crmUser/add.html（CAP-32193 国家必填）、crmKycInfoByVerify.html（身份认证模式显示修复——开户审核未迁移）；crmSumsubVerify.html（CAP-32114 配套——KYC-sumsub 设置未迁移）；customerChannel/withdrawChannel
+> edit.html（CAP-32096 可用时间回显——渠道编辑未迁移）；crmPromotionalMaterials（样式）、config/agency_register_setting.html+name_limit_switch.html（CAP-32114 配套——设置页未迁移）、export/download.html、index.html。
+
+| React 页面                                                                   | 旧版变更（test）                                                                                                                                                                                                                  | React 是否更新 | 缺失功能                                                                                                        |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------- |
+| 出金审核列表/详情 `/review/withdrawal`、`/review/withdrawal/detail`          | CAP-32108 审核/执行权限拆分（`d652e77ea2` SQL + `b4cf0b5a4b`）：新权限 `system:crmWithdrawVerify:execute` 挂打款执行，存量 edit 角色自动补授（未发布）；CAP-32099 余额不足状态错置修复（`2827338e17`，detail.html ±84）（未发布） | 否             | 执行按钮按新 `execute` 权限显隐（React 侧仍绑 edit 权限则升级后权限模型不一致）；余额不足状态修复随接口自动生效 |
+| 交易历史统计（reports/trading/statistic）+ 佣金统计（reports/commission 系） | CAP-32120 手数 4 位精度：`statistic_history.html` 合计 `toFixed(4)`（`9fe0c3beea` 等）、`statistic_rebate_commission.html`（未发布）                                                                                              | 否             | 合计行 4 位精度与去末尾 0；直出后端手数（配合后端 setScale 口径）                                               |
+| 交易返佣三页 `/rebate/{fee,deposit,trading}-settings-history`                | CAP-32113 编辑报错修复（`cc9daa582e`/`231cc3441e`，TraderDeal/TraderInMoney add+edit 4 件）；CAP-32112 层级归一化+账户类型拦截（`bb4176aecb`/`0994e0aa4a`，TraderCommission + manage_template）（未发布）                         | 否             | 保存表单拼接修正（旧版 bug React 若同构则有同病）；返佣层级 id 归一化比较                                       |
+| 客户佣金设置 `/rebate/commisstion-settings/rebate-customer-commission`       | CAP-32139 灵活独立定佣空参数放行（`a8db0e0e14`，commissionSetting.html ±28）（未发布）                                                                                                                                            | 否             | "0 或空=跳过该代理"语义的保存侧放行                                                                             |
+| 工单页（ticket 域）                                                          | `bb69eea9b3` 表单下拉样式遮挡修复（crmTicket/myTicket 2 件）                                                                                                                                                                      | 否             | 下拉遮挡样式修复（纯样式，迁移时随新版自动获得）                                                                |
+
+**摘要数字**：本轮新增功能漂移 5 组行；新增独立页面 1 个（identityCountryConfig，见 gap 文档「test 新增页面」节）；§13 待办表无新增行。
