@@ -1,0 +1,428 @@
+{
+  "schema": 1,
+  "team": "CAP",
+  "umbrella": {
+    "identifier": "CAP-32147",
+    "url": "https://linear.app/haame/issue/CAP-32147/ruoyi-旧后台-react-后台功能差异同步drift-sync",
+    "recovered": false
+  },
+  "issues": {
+    "drift-01": {
+      "identifier": "CAP-32148",
+      "url": "https://linear.app/haame/issue/CAP-32148/drift-01-三方出金手动分发出金执行全链路出金审核详情"
+    },
+    "bdep-08": {
+      "identifier": "CAP-32149",
+      "url": "https://linear.app/haame/issue/CAP-32149/bdep-08-后端三方出金手动分发渠道配置-json-凭证明细-分发流水"
+    },
+    "drift-02": {
+      "identifier": "CAP-32152",
+      "url": "https://linear.app/haame/issue/CAP-32152/drift-02-账户范围-高级搜索整套约-22-个列表报表页"
+    },
+    "drift-03": {
+      "identifier": "CAP-32153",
+      "url": "https://linear.app/haame/issue/CAP-32153/drift-03-出入金审核详情手续费三列标准减免实际-支付订单详情弹窗"
+    },
+    "drift-04": {
+      "identifier": "CAP-32154",
+      "url": "https://linear.app/haame/issue/CAP-32154/drift-04-审核黑名单拦截提示列表批量校验-详情即时拦截"
+    },
+    "drift-05": {
+      "identifier": "CAP-32155",
+      "url": "https://linear.app/haame/issue/CAP-32155/drift-05-交易账号快照每日快照生成方式历史报告取净值-偏好必填"
+    },
+    "drift-06": {
+      "identifier": "CAP-32156",
+      "url": "https://linear.app/haame/issue/CAP-32156/drift-06-角色名管理员名称字符上限-3264-角色列省略悬浮全名"
+    },
+    "drift-07": {
+      "identifier": "CAP-32157",
+      "url": "https://linear.app/haame/issue/CAP-32157/drift-07-信息审核列表推荐人代理列"
+    },
+    "drift-08": {
+      "identifier": "CAP-32158",
+      "url": "https://linear.app/haame/issue/CAP-32158/drift-08-资金流水操作类型补-so-compensation-so-credit-compensation-两枚举"
+    },
+    "drift-09": {
+      "identifier": "CAP-32159",
+      "url": "https://linear.app/haame/issue/CAP-32159/drift-09-创建账户密码长度上限扩到-30-位"
+    },
+    "drift-10": {
+      "identifier": "CAP-32160",
+      "url": "https://linear.app/haame/issue/CAP-32160/drift-10-灵活返佣链式返佣整套cap-31887crm-账户详情返佣设置-tab"
+    },
+    "drift-11": {
+      "identifier": "CAP-32161",
+      "url": "https://linear.app/haame/issue/CAP-32161/drift-11-权限包适用用户白黑名单applicablemode"
+    },
+    "drift-12": {
+      "identifier": "CAP-32162",
+      "url": "https://linear.app/haame/issue/CAP-32162/drift-12-出金详情出金记录-收款账户区块"
+    },
+    "drift-13": {
+      "identifier": "CAP-32163",
+      "url": "https://linear.app/haame/issue/CAP-32163/drift-13-出金审核导出通道名称-完结时间列核对型纯服务端改动"
+    },
+    "drift-14": {
+      "identifier": "CAP-32164",
+      "url": "https://linear.app/haame/issue/CAP-32164/drift-14-返佣客户佣金设置列表默认时间筛选"
+    },
+    "fe-a-01": {
+      "identifier": "CAP-32165",
+      "url": "https://linear.app/haame/issue/CAP-32165/fe-a-01-批次一菜单管理表单补图标输入"
+    },
+    "fe-a-02": {
+      "identifier": "CAP-32166",
+      "url": "https://linear.app/haame/issue/CAP-32166/fe-a-02-批次一第三方支付设置入金-出金新页面"
+    },
+    "fe-a-03": {
+      "identifier": "CAP-32167",
+      "url": "https://linear.app/haame/issue/CAP-32167/fe-a-03-批次一国家管理新页面"
+    },
+    "fe-a-04": {
+      "identifier": "CAP-32168",
+      "url": "https://linear.app/haame/issue/CAP-32168/fe-a-04-批次一财务安全问题新页面"
+    },
+    "fe-a-05": {
+      "identifier": "CAP-32169",
+      "url": "https://linear.app/haame/issue/CAP-32169/fe-a-05-批次一钱包设置新页面"
+    },
+    "fe-a-06": {
+      "identifier": "CAP-32170",
+      "url": "https://linear.app/haame/issue/CAP-32170/fe-a-06-批次二个性化汇率新页面"
+    },
+    "fe-a-07": {
+      "identifier": "CAP-32171",
+      "url": "https://linear.app/haame/issue/CAP-32171/fe-a-07-批次二快捷支付设置新页面"
+    },
+    "fe-a-08": {
+      "identifier": "CAP-32172",
+      "url": "https://linear.app/haame/issue/CAP-32172/fe-a-08-批次二平台设置新页面"
+    },
+    "fe-a-09": {
+      "identifier": "CAP-32173",
+      "url": "https://linear.app/haame/issue/CAP-32173/fe-a-09-批次二时间设置新页面"
+    },
+    "fe-a-10": {
+      "identifier": "CAP-32174",
+      "url": "https://linear.app/haame/issue/CAP-32174/fe-a-10-批次二偏好设置新页面"
+    },
+    "fe-a-11": {
+      "identifier": "CAP-32175",
+      "url": "https://linear.app/haame/issue/CAP-32175/fe-a-11-批次二推广素材新页面含二维码下载"
+    },
+    "fe-a-12": {
+      "identifier": "CAP-32176",
+      "url": "https://linear.app/haame/issue/CAP-32176/fe-a-12-批次二三方集成配置新页面含-brokeree"
+    },
+    "fe-a-13": {
+      "identifier": "CAP-32177",
+      "url": "https://linear.app/haame/issue/CAP-32177/fe-a-13-批次二pamm-外部系统集成iframe-免登录地址"
+    },
+    "fe-a-15": {
+      "identifier": "CAP-32178",
+      "url": "https://linear.app/haame/issue/CAP-32178/fe-a-15-批次三发件箱设置新页面"
+    },
+    "fe-a-16": {
+      "identifier": "CAP-32179",
+      "url": "https://linear.app/haame/issue/CAP-32179/fe-a-16-批次三邮件模板新页面含批量子设置"
+    },
+    "fe-a-17": {
+      "identifier": "CAP-32180",
+      "url": "https://linear.app/haame/issue/CAP-32180/fe-a-17-批次三短信设置新页面"
+    },
+    "fe-a-18": {
+      "identifier": "CAP-32181",
+      "url": "https://linear.app/haame/issue/CAP-32181/fe-a-18-批次三短信模板新页面"
+    },
+    "fe-a-19": {
+      "identifier": "CAP-32182",
+      "url": "https://linear.app/haame/issue/CAP-32182/fe-a-19-批次三telegram-机器人设置新页面"
+    },
+    "fe-a-20": {
+      "identifier": "CAP-32183",
+      "url": "https://linear.app/haame/issue/CAP-32183/fe-a-20-批次三telegram-模板新页面含批量子设置"
+    },
+    "fe-a-21": {
+      "identifier": "CAP-32184",
+      "url": "https://linear.app/haame/issue/CAP-32184/fe-a-21-批次三web-推送模板新页面"
+    },
+    "fe-a-22": {
+      "identifier": "CAP-32185",
+      "url": "https://linear.app/haame/issue/CAP-32185/fe-a-22-批次四审核设置功能补齐排序启用禁用导航审核数"
+    },
+    "fe-a-23": {
+      "identifier": "CAP-32186",
+      "url": "https://linear.app/haame/issue/CAP-32186/fe-a-23-批次四各列表页导出逐页核对"
+    },
+    "fe-n-01": {
+      "identifier": "CAP-32187",
+      "url": "https://linear.app/haame/issue/CAP-32187/fe-n-01-考试管理新页面族试卷试题答题测试"
+    },
+    "fe-n-02": {
+      "identifier": "CAP-32188",
+      "url": "https://linear.app/haame/issue/CAP-32188/fe-n-02-开户流程配置新页面"
+    },
+    "fe-n-03": {
+      "identifier": "CAP-32189",
+      "url": "https://linear.app/haame/issue/CAP-32189/fe-n-03-开户审核新页面列表详情"
+    },
+    "fe-n-04": {
+      "identifier": "CAP-32190",
+      "url": "https://linear.app/haame/issue/CAP-32190/fe-n-04-订阅管理新页面"
+    },
+    "fe-n-05": {
+      "identifier": "CAP-32191",
+      "url": "https://linear.app/haame/issue/CAP-32191/fe-n-05-黑名单管理新页面列表新增编辑批量导入"
+    },
+    "fe-n-06": {
+      "identifier": "CAP-32192",
+      "url": "https://linear.app/haame/issue/CAP-32192/fe-n-06-crm-智能助手ai-对话窗-顶栏入口"
+    },
+    "fe-a-14": {
+      "identifier": "CAP-32195",
+      "url": "https://linear.app/haame/issue/CAP-32195/fe-a-14-批次二推广链接批4b平台直客代理新增编辑表单补齐"
+    },
+    "fe-b-01": {
+      "identifier": "CAP-32196",
+      "url": "https://linear.app/haame/issue/CAP-32196/fe-b-01-b类交易平台账号设置新页面基础真实模拟-3-tab"
+    },
+    "fe-b-02": {
+      "identifier": "CAP-32197",
+      "url": "https://linear.app/haame/issue/CAP-32197/fe-b-02-b类出入金基础设置新页面出金内转递减两个子设置"
+    },
+    "fe-b-03": {
+      "identifier": "CAP-32198",
+      "url": "https://linear.app/haame/issue/CAP-32198/fe-b-03-b类客户渠道新页面渠道字段yuan数据可配置"
+    },
+    "fe-b-04": {
+      "identifier": "CAP-32199",
+      "url": "https://linear.app/haame/issue/CAP-32199/fe-b-04-b类邮件提醒批量设置新页面"
+    },
+    "fe-b-05": {
+      "identifier": "CAP-32200",
+      "url": "https://linear.app/haame/issue/CAP-32200/fe-b-05-b类邮件样式设置新页面"
+    },
+    "fe-b-06": {
+      "identifier": "CAP-32201",
+      "url": "https://linear.app/haame/issue/CAP-32201/fe-b-06-b类推广落地页设置新页面"
+    },
+    "fe-b-07": {
+      "identifier": "CAP-32202",
+      "url": "https://linear.app/haame/issue/CAP-32202/fe-b-07-b类nps-配置-用户体验计划新页面旧后台同一页"
+    },
+    "fe-b-08": {
+      "identifier": "CAP-32203",
+      "url": "https://linear.app/haame/issue/CAP-32203/fe-b-08-b类登录注册设置新页面"
+    },
+    "fe-b-09": {
+      "identifier": "CAP-32204",
+      "url": "https://linear.app/haame/issue/CAP-32204/fe-b-09-b类代理注册设置新页面业务数据范围部分已另行交付"
+    },
+    "fe-b-10": {
+      "identifier": "CAP-32205",
+      "url": "https://linear.app/haame/issue/CAP-32205/fe-b-10-b类协议设置含签名图新页面"
+    },
+    "fe-b-11": {
+      "identifier": "CAP-32206",
+      "url": "https://linear.app/haame/issue/CAP-32206/fe-b-11-b类代理协议新页面"
+    },
+    "fe-b-12": {
+      "identifier": "CAP-32207",
+      "url": "https://linear.app/haame/issue/CAP-32207/fe-b-12-b类免责声明设置新页面"
+    },
+    "fe-b-13": {
+      "identifier": "CAP-32208",
+      "url": "https://linear.app/haame/issue/CAP-32208/fe-b-13-b类风险协议设置新页面"
+    },
+    "fe-b-14": {
+      "identifier": "CAP-32209",
+      "url": "https://linear.app/haame/issue/CAP-32209/fe-b-14-b类风险警告设置新页面"
+    },
+    "fe-b-15": {
+      "identifier": "CAP-32210",
+      "url": "https://linear.app/haame/issue/CAP-32210/fe-b-15-b类社交媒体设置新页面"
+    },
+    "fe-b-16": {
+      "identifier": "CAP-32211",
+      "url": "https://linear.app/haame/issue/CAP-32211/fe-b-16-b类sumsubkyc-配置新页面"
+    },
+    "fe-b-17": {
+      "identifier": "CAP-32212",
+      "url": "https://linear.app/haame/issue/CAP-32212/fe-b-17-b类客户自定义列-身份认证模式新页面"
+    },
+    "fe-b-18": {
+      "identifier": "CAP-32213",
+      "url": "https://linear.app/haame/issue/CAP-32213/fe-b-18-b类谷歌验证器重置申请详情读取补齐"
+    },
+    "fe-b-19": {
+      "identifier": "CAP-32214",
+      "url": "https://linear.app/haame/issue/CAP-32214/fe-b-19-b类代理申请设置新页面"
+    },
+    "fe-b-20": {
+      "identifier": "CAP-32215",
+      "url": "https://linear.app/haame/issue/CAP-32215/fe-b-20-b类客户详情交易账号登录设置taba改判b"
+    },
+    "fe-b-21": {
+      "identifier": "CAP-32216",
+      "url": "https://linear.app/haame/issue/CAP-32216/fe-b-21-b类营销活动文案配置新页面"
+    },
+    "fe-b-22": {
+      "identifier": "CAP-32217",
+      "url": "https://linear.app/haame/issue/CAP-32217/fe-b-22-b类mam-跟单异常处置契约内容需产品确认"
+    },
+    "bdep-01": {
+      "identifier": "CAP-32218",
+      "url": "https://linear.app/haame/issue/CAP-32218/bdep-01-后端内转预付金比例读取契约-get"
+    },
+    "bdep-02": {
+      "identifier": "CAP-32219",
+      "url": "https://linear.app/haame/issue/CAP-32219/bdep-02-后端代理业务数据范围读取契约-get-systemplatformsettingagentdatascope"
+    },
+    "bdep-03": {
+      "identifier": "CAP-32220",
+      "url": "https://linear.app/haame/issue/CAP-32220/bdep-03-后端服务器-dc-池编辑节点查询接口"
+    },
+    "bdep-04": {
+      "identifier": "CAP-32221",
+      "url": "https://linear.app/haame/issue/CAP-32221/bdep-04-后端代客入金自定义渠道-json-列表"
+    },
+    "bdep-05": {
+      "identifier": "CAP-32222",
+      "url": "https://linear.app/haame/issue/CAP-32222/bdep-05-后端账户活动真实操作类型-business-type"
+    },
+    "bdep-06": {
+      "identifier": "CAP-32223",
+      "url": "https://linear.app/haame/issue/CAP-32223/bdep-06-后端当前用户权限点接口-get-systemusergetinforeq-4rbac-显隐数据源"
+    },
+    "bdep-07": {
+      "identifier": "CAP-32224",
+      "url": "https://linear.app/haame/issue/CAP-32224/bdep-07-后端确认文件服务单文件上传上限-20m"
+    },
+    "bdep-09": {
+      "identifier": "CAP-32225",
+      "url": "https://linear.app/haame/issue/CAP-32225/bdep-09-后端推广链接批4b-契约configwebsites-levers-detailidreq-123"
+    },
+    "bdep-10": {
+      "identifier": "CAP-32226",
+      "url": "https://linear.app/haame/issue/CAP-32226/bdep-10-后端开户限制当前值回显-get-systemmtaccountsettinggetopenaccountlimitreq-5"
+    },
+    "bdep-11": {
+      "identifier": "CAP-32227",
+      "url": "https://linear.app/haame/issue/CAP-32227/bdep-11-后端推广-tab-权限聚合-get"
+    },
+    "contract-01": {
+      "identifier": "CAP-32228",
+      "url": "https://linear.app/haame/issue/CAP-32228/contract-01-后端契约账号设置读取-getsettinginfo3-tab-初始数据"
+    },
+    "contract-02": {
+      "identifier": "CAP-32229",
+      "url": "https://linear.app/haame/issue/CAP-32229/contract-02-后端契约出入金基础设置-sys-配置组读取"
+    },
+    "contract-03": {
+      "identifier": "CAP-32230",
+      "url": "https://linear.app/haame/issue/CAP-32230/contract-03-后端契约客户渠道字段yuan数据读取"
+    },
+    "contract-04": {
+      "identifier": "CAP-32231",
+      "url": "https://linear.app/haame/issue/CAP-32231/contract-04-后端契约邮件提醒项与批量设置读取"
+    },
+    "contract-05": {
+      "identifier": "CAP-32232",
+      "url": "https://linear.app/haame/issue/CAP-32232/contract-05-后端契约邮件样式列表读取"
+    },
+    "contract-06": {
+      "identifier": "CAP-32233",
+      "url": "https://linear.app/haame/issue/CAP-32233/contract-06-后端契约推广落地页配置读取"
+    },
+    "contract-07": {
+      "identifier": "CAP-32234",
+      "url": "https://linear.app/haame/issue/CAP-32234/contract-07-后端契约crm-设置-12-页合并配置读取接口一个契约"
+    },
+    "contract-08": {
+      "identifier": "CAP-32235",
+      "url": "https://linear.app/haame/issue/CAP-32235/contract-08-后端契约谷歌验证器重置申请详情读取"
+    },
+    "contract-09": {
+      "identifier": "CAP-32236",
+      "url": "https://linear.app/haame/issue/CAP-32236/contract-09-后端契约代理申请设置配置读取"
+    },
+    "contract-10": {
+      "identifier": "CAP-32237",
+      "url": "https://linear.app/haame/issue/CAP-32237/contract-10-后端契约客户交易账号登录设置读取manage5-json-化"
+    },
+    "contract-11": {
+      "identifier": "CAP-32238",
+      "url": "https://linear.app/haame/issue/CAP-32238/contract-11-后端契约营销活动文案读取"
+    },
+    "contract-12": {
+      "identifier": "CAP-32239",
+      "url": "https://linear.app/haame/issue/CAP-32239/contract-12-后端契约mam-跟单异常处置接口交互口径需产品确认"
+    },
+    "be-sys-01": {
+      "identifier": "CAP-32240",
+      "url": "https://linear.app/haame/issue/CAP-32240/be-sys-01-后端先行岗位管理无-syspostcontroller"
+    },
+    "be-sys-02": {
+      "identifier": "CAP-32241",
+      "url": "https://linear.app/haame/issue/CAP-32241/be-sys-02-后端先行字典类型补-sysdicttypecontroller"
+    },
+    "be-sys-03": {
+      "identifier": "CAP-32242",
+      "url": "https://linear.app/haame/issue/CAP-32242/be-sys-03-后端先行参数设置sysconfigcontroller-补新增编辑删除"
+    },
+    "be-sys-04": {
+      "identifier": "CAP-32243",
+      "url": "https://linear.app/haame/issue/CAP-32243/be-sys-04-后端先行通知公告无-sysnoticecontroller"
+    },
+    "be-sys-05": {
+      "identifier": "CAP-32244",
+      "url": "https://linear.app/haame/issue/CAP-32244/be-sys-05-后端先行在线用户补在线会话接口"
+    },
+    "be-sys-06": {
+      "identifier": "CAP-32245",
+      "url": "https://linear.app/haame/issue/CAP-32245/be-sys-06-后端先行推广链接组spreadlinkgroupcontroller-整类被注释"
+    },
+    "confirm-01": {
+      "identifier": "CAP-32246",
+      "url": "https://linear.app/haame/issue/CAP-32246/confirm-01-人工确认5-待确认-9-项产品开发判断-react-是否等价"
+    },
+    "confirm-02": {
+      "identifier": "CAP-32247",
+      "url": "https://linear.app/haame/issue/CAP-32247/confirm-02-人工确认1213-低成本核对-5-项多为服务端行为"
+    },
+    "confirm-03": {
+      "identifier": "CAP-32248",
+      "url": "https://linear.app/haame/issue/CAP-32248/confirm-03-人工确认gap-五-待复核-4-项"
+    }
+  },
+  "relations": {
+    "drift-01<-bdep-08": true,
+    "fe-a-14<-bdep-09": true,
+    "fe-a-14<-bdep-10": true,
+    "fe-b-01<-contract-01": true,
+    "fe-b-02<-contract-02": true,
+    "fe-b-03<-contract-03": true,
+    "fe-b-04<-contract-04": true,
+    "fe-b-05<-contract-05": true,
+    "fe-b-06<-contract-06": true,
+    "fe-b-07<-contract-07": true,
+    "fe-b-08<-contract-07": true,
+    "fe-b-09<-contract-07": true,
+    "fe-b-10<-contract-07": true,
+    "fe-b-11<-contract-07": true,
+    "fe-b-12<-contract-07": true,
+    "fe-b-13<-contract-07": true,
+    "fe-b-14<-contract-07": true,
+    "fe-b-15<-contract-07": true,
+    "fe-b-16<-contract-07": true,
+    "fe-b-17<-contract-07": true,
+    "fe-b-18<-contract-08": true,
+    "fe-b-19<-contract-09": true,
+    "fe-b-20<-contract-10": true,
+    "fe-b-21<-contract-11": true,
+    "fe-b-22<-contract-12": true
+  },
+  "lastSync": "2026-12-03T03:44:57.834Z",
+  "note": "由 scripts/linear-sync.mjs 维护。issues 键 = 草稿确定性编号（幂等键），勿手工增删；umbrella/identifier 指向 Linear issue 编号（如 CAP-123）。"
+}

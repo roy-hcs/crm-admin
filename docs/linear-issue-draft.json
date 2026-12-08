@@ -1,0 +1,1509 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-03",
+    "sources": [
+      "docs/react-feature-drift-analysis.md（§13 重审计 + §14~§16 增量）",
+      "docs/react-migration-gap-analysis.md（§二.7 重审计销账口径）",
+      "docs/P3c-BACKEND-REQUESTS.md（REQ-1~6）"
+    ],
+    "cli": {
+      "exe": "D:/Android/fnm/aliases/default/node_modules/@schpet/linear-cli/node_modules/.bin_real/linear.exe",
+      "version": "3.0.0",
+      "workspace": "haame"
+    },
+    "team": "CAP",
+    "umbrella": {
+      "idPrefix": "RuoYi 旧后台",
+      "title": "RuoYi 旧后台 → React 后台功能差异同步（Drift Sync）",
+      "assignee": "roy",
+      "labels": [],
+      "priority": null,
+      "description": "# RuoYi 旧后台 → React 后台功能差异同步（Drift Sync）\n\n跟踪 React 后台（crm-admin）相对 RuoYi 旧后台（test/xbroker 分支）的功能差异清欠。\n\n## 事实源\n- `docs/react-feature-drift-analysis.md`（已迁移页面功能漂移，周期维护）\n- `docs/react-migration-gap-analysis.md`（页面级缺口，§二.7 为最新销账口径）\n- `docs/P3c-BACKEND-REQUESTS.md`（后端契约需求 REQ-1~6）\n\n## 约定\n- 本任务下所有子任务由 `scripts/linear-sync.mjs` 按 `docs/linear-issue-draft.json` 幂等生成（编号=幂等键，已建单记录在 `docs/linear-issues.json`）\n- **以 md 清单为准**：任何子任务的现状描述过期时，以 md 清单最新一轮为准\n- 子任务的完成判定以清单复核（grep/读码核对 React 当前代码）为准，不以「有提交」为准\n- 标签约定：前端单 FE、后端单 BE、人工核对单无标签"
+    },
+    "counts": {
+      "drift": 14,
+      "feA": 23,
+      "feB": 22,
+      "feN": 6,
+      "bdep": 11,
+      "contract": 12,
+      "beSys": 6,
+      "confirm": 3,
+      "total": 97
+    },
+    "reviewNotes": [
+      "已销账不建单（gap §二.7）：权限包管理、推广链接页族主体、客户详情推广tab、推广偏好弹窗、转介绍开户奖励、历史订单补发；交易账户日志/新设备审核/MAM跟单列表按验收口径不算缺页",
+      "fe-b：旧后台「NPS 配置」与「用户体验计划」实为同一页面（system/nps/npsSetting.html），已合并为 fe-b-07",
+      "drift-13 为纯服务端导出改动（无模板），列为核对型单",
+      "fe-n 六张单为 gap 清单收录但 §8 未做 A/B/C 可做性分类的新页面，标注『可做性待核查』",
+      "fe-b-22 MAM 异常处置：旧模板无独立异常处置页，契约内容需产品确认（contract-12 同步标注）",
+      "2026-12-03 维护者修正规则：所有单不设优先级、无估算；描述原型参考只留相对路径（不带本机仓库路径）；删除「依据」栏（无来源/人日）。",
+      "2026-12-03 规则补充：描述不出现 kb-sync 等项目外术语；后端单描述同样带「原型参考（旧版定位）」（模板路径+controller），方便后端定位。"
+    ]
+  },
+  "issues": [
+    {
+      "id": "drift-01",
+      "group": "drift",
+      "title": "三方出金手动分发/出金执行全链路（出金审核详情）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/review/withdrawal/detail（已有页面，补功能）",
+      "prototype": ["system/crmWithdrawVerify/detail.html"],
+      "blocks": ["bdep-08"],
+      "sections": ["§3.1", "§4.2", "§7", "§13"],
+      "releaseStatus": "已发布（2026-05~09 系列）",
+      "description": "## 路由\nReact `/review/withdrawal/detail`（页面已存在，本单为功能补齐）。\n\n## 原型参考\n- `crm-admin/src/main/resources/templates/system/crmWithdrawVerify/detail.html`\n\n## 缺口\n三方出金手动分发/出金执行整套：电子钱包、加密货币、openApi、线下、手续费、bankCode、凭证放大、通道范围、取消/失败状态。\n\n## 现状\n§13 重审计（2026-11-19）复核仍缺失：React 仅有 `channelConfig` 类型声明，无分发 UI。\n\n## 阻塞依赖\n后端单 bdep-08（渠道配置 JSON/凭证明细/分发流水——旧版 `getChannelConfigForm()` 返回 Thymeleaf HTML 片段，SPA 无法渲染）；现有 `initiateDeduction`、`calculateWithdrawFeeThird` 仅覆盖部分。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-02",
+      "group": "drift",
+      "title": "账户范围-高级搜索整套（约 22 个列表/报表页）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "涉及约 22 个已迁移列表/报表页（见下）",
+      "prototype": [
+        "system/crmUser/accountScopeAdvanced.html",
+        "system/crmUser/crmUser.html",
+        "system/crmDealAccount/crmDealAccount.html",
+        "system/crmUserWallet/crmUserWallet.html",
+        "system/marketing/netBonusRecord.html"
+      ],
+      "blocks": [],
+      "sections": ["§9", "§11", "§13"],
+      "releaseStatus": "已进 release（2026-11-07 翻转）",
+      "description": "## 路由\n涉及页面（均已存在于 React）：交易历史/持仓/交易·手续费·入金佣金报表、交易账号数据统计/净数据/交易数据统计、系统资金操作、钱包流水、支付订单、交易账号列表、CRM 账户列表、钱包账户、入金/内转/出金审核列表、忠诚计划客户列表、净入金奖励记录（持仓/交易明细弹窗同批）。建议抽公共筛选组件统一接入。\n\n## 原型参考\n- `system/crmUser/accountScopeAdvanced.html`（树形勾选弹窗，核心）\n- `99dea3a823` 一次提交改 24 个 .html（含大量 statistics 页），上列为代表样例\n\n## 缺口\n筛选区高级搜索入口 + 树形勾选弹窗（勾选/仅本人/排除三种决定 + `scopeMode` 三口径 + 包含本人开关）+ 顶部实时统计（`scopeSummary`/`scopeTreeNodes`）。\n\n## 现状\n§13 复核 ❌：`scopeMode`/`scopeTreeNodes`/`accountScopeAdvanced` 全局零命中。发布后 React 全部列表/报表的账户范围筛选能力落后旧版。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-03",
+      "group": "drift",
+      "title": "出入金审核详情手续费三列（标准/减免/实际）+ 支付订单详情弹窗",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/review/withdrawal/detail、/review/deposit/detail、/reports/financial/payment-orders（弹窗）",
+      "prototype": [
+        "system/crmDepositVerify/detail.html",
+        "system/crmWithdrawVerify/detail.html",
+        "system/commissionReduceRule/commissionReduceRule.html",
+        "system/commissionReduceRule/add.html"
+      ],
+      "blocks": [],
+      "sections": ["§9", "§10", "§11", "§13", "§15", "§16"],
+      "releaseStatus": "主体已发布（CAP-17654），§15/§16 续提交未发布",
+      "description": "## 路由\nReact 三处（页面均已存在）：出金/入金审核详情、支付订单详情弹窗 `PaymentOrderDetailDialog`。\n\n## 原型参考\n- `system/crmDepositVerify/detail.html`、`system/crmWithdrawVerify/detail.html`\n- 减免规则参照 `system/commissionReduceRule/`（设置页本体未迁移，本单只做详情展示面）\n\n## 缺口\n审核详情手续费拆「标准/减免/实际」三列（`fee`/`reduceFee`/`actualFee`；`displayInMoneyFee`/`displayOutMoneyFee` 控制展示，字段未返回渲染 `--`）；减免列落库展示 `reduce_fee`/`actual_fee`/`reduce_fee_currency`；支付订单详情弹窗同步渲染 `reduceFee`/`actualFee`。\n\n## 计算口径（§16 约束）\n减免规则实时联动计算精度 5 位小数；减免为 0 时实际手续费直接取标准。\n\n## 现状\n§13 复核 ❌：`reduceFee`/`actualFee` 全局零命中。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-04",
+      "group": "drift",
+      "title": "审核黑名单拦截提示（列表批量校验 + 详情即时拦截）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "出金/入金/信息变更/代理/新登录审核列表与详情（均已存在）",
+      "prototype": [
+        "system/crmWithdrawVerify/detail.html",
+        "system/crmWithdrawVerify/batchAudit.html",
+        "system/crmInfoVerify/detail.html",
+        "system/agentApply/detail.html",
+        "system/crmNewLoginVerify/detail.html"
+      ],
+      "blocks": [],
+      "sections": ["§10", "§13", "§14"],
+      "releaseStatus": "已发布（CAP-17682、CAP-31939）",
+      "description": "## 路由\nReact 各审核列表/详情页（均已存在）。\n\n## 原型参考\n- `system/crmWithdrawVerify/detail.html`、`batchAudit.html`、`system/crmInfoVerify/{allDetails,details,fDetail,iDetail}.html`、`system/agentApply/detail.html`、`system/crmNewLoginVerify/detail.html`\n\n## 缺口\n① 列表/批量审核操作的黑名单命中拦截提示（CAP-17682 `5e6868c15a`，服务端校验+模板提示）；② 详情打开即显示黑名单命中提示（CAP-31939 `a08efc9ef0`，`matchForDisplay` 口径与拦截一致但不写命中日志）+ 详情页 `openBlacklistPage` 入口。\n\n## 现状\n§13 复核 ❌：`pages/review/` 无 blacklist 引用。服务端已拦（直调接口被拦），缺页面侧提示文案分支与入口。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-05",
+      "group": "drift",
+      "title": "交易账号快照：每日快照「生成方式」（历史报告取净值）+ 偏好必填",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/reports/financial/transaction-account-snapshot（已有页面）",
+      "prototype": [
+        "system/crmDealAccountLog/crmDealAccountLog.html",
+        "system/crmDealAccountLog/setPreferenceSetting.html"
+      ],
+      "blocks": [],
+      "sections": ["§10", "§13"],
+      "releaseStatus": "CAP-31700 `bd7cf18931` 已进 release；偏好必填 `f889ed8ab9` 无工单号、发布状态未核实",
+      "description": "## 路由\nReact `/reports/financial/transaction-account-snapshot`（已存在）。\n\n## 原型参考\n- `system/crmDealAccountLog/crmDealAccountLog.html`、`setPreferenceSetting.html`\n\n## 缺口\n每日快照新增「生成方式」选择（从历史报告取净值）；每日快照偏好中交易账号类型改必填校验。\n\n## 现状\n§13 复核 ❌：快照页仅有 snapshotTime 等既有字段。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-06",
+      "group": "drift",
+      "title": "角色名/管理员名称字符上限 32→64 + 角色列省略悬浮全名",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/system/roles、/system/admin-accounts、CRM 账户列表（均已存在）",
+      "prototype": [
+        "system/role/add.html",
+        "system/role/userAdd.html",
+        "system/user/user.html"
+      ],
+      "blocks": [],
+      "sections": ["§10", "§12", "§13"],
+      "releaseStatus": "CAP-31738 已发布；角色列省略（crmUser/user 模板）未发布",
+      "description": "## 路由\nReact `/system/roles`、`/system/admin-accounts`、`/account/crm-accounts`（均已存在）。\n\n## 原型参考\n- `system/role/{add,edit,userAdd,userEdit}.html`（maxlength 64）、`system/user/user.html`（角色列省略）\n\n## 缺口\n① 角色/管理员名称表单字符上限放宽至 64；② 角色列超长省略号 + 悬浮显示完整名称。\n\n## 现状\n§13 复核 ❌：无 maxLength 64 校验。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-07",
+      "group": "drift",
+      "title": "信息审核列表推荐人/代理列",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/review/in-formation（InformationPage.tsx，已有页面）",
+      "prototype": ["system/crmInfoVerify/crmInfoVerify.html"],
+      "blocks": [],
+      "sections": ["§12", "§13"],
+      "releaseStatus": "未发布（CAP-31580 `21c3f394ad`）",
+      "description": "## 路由\nReact `/review/in-formation`（已存在）。\n\n## 原型参考\n- `system/crmInfoVerify/crmInfoVerify.html`（列表 +3 列：Finfo/Iinfo mapper 推荐人/代理归属）\n\n## 缺口\n信息审核列表新增推荐人、代理归属列。\n\n## 现状\n§13 复核 ❌：`InformationPage.tsx` 列定义无 inviter/推荐人。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-08",
+      "group": "drift",
+      "title": "资金流水操作类型补 SO compensation / SO Credit Compensation 两枚举",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "reports 域资金流水页（对应旧 crmUserDeal.html）",
+      "prototype": [
+        "system/crmUserDeal/crmUserDeal.html",
+        "system/crmDealAccount/account_flow.html"
+      ],
+      "blocks": [],
+      "sections": ["§12", "§13"],
+      "releaseStatus": "已发布（CAP-31663，共 6 提交：9d82edf7e42/595893ef4f6/ca65f5fe615/fb3b3f4d9bf 等）",
+      "description": "## 路由\nReact reports 域资金流水页（已存在）。\n\n## 原型参考\n- `system/crmUserDeal/crmUserDeal.html`、`system/crmDealAccount/account_flow.html`\n\n## 缺口\n操作类型映射新增 SO compensation、SO Credit Compensation 两个枚举。\n\n## 现状\n§13 复核 ❌：操作类型映射无 compensation。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-09",
+      "group": "drift",
+      "title": "创建账户密码长度上限扩到 30 位",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/account/crm-accounts（创建账户弹窗，已有页面）",
+      "prototype": ["system/crmUser/add.html"],
+      "blocks": [],
+      "sections": ["§12", "§13"],
+      "releaseStatus": "已发布（CAP-31830 `9a65deafbc`，后台创建同步处理）",
+      "description": "## 路由\nReact `/account/crm-accounts` 创建账户弹窗（已存在）。\n\n## 原型参考\n- `system/crmUser/add.html`（公共字段在 `commonFields.html`）\n\n## 缺口\n创建 CRM 账户表单密码 maxlength 校验放宽到 30 位。\n\n## 现状\n§13 复核 ❌：无 30 位校验。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-10",
+      "group": "drift",
+      "title": "灵活返佣/链式返佣整套（CAP-31887，CRM 账户详情返佣设置 tab）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "CRM 账户详情返佣设置 tab（RebateSettingPage，已有页面）",
+      "prototype": [
+        "system/crmRebateCustomerCommission/commissionSetting.html",
+        "system/crmRebateCustomerCommission/chainCommission.html",
+        "system/crmRebateCustomerCommission/chainEdit.html",
+        "system/crmRebateCustomerCommission/crmRebateCustomerCommission.html"
+      ],
+      "blocks": [],
+      "sections": ["§14", "§15"],
+      "releaseStatus": "未发布（CAP-31887，2026-11-12~22）",
+      "description": "## 路由\nReact CRM 账户详情返佣设置 tab（已存在）。\n\n## 原型参考\n- `system/crmRebateCustomerCommission/`：commissionSetting（主设置）、chainCommission/chainEdit（链式返佣查看/编辑弹窗子页）\n\n## 缺口\n① 参数填写方式第三值「灵活独立定佣」；② 链式返佣查看/编辑弹窗；③ 保存偏好不再清空参数；④ 偏好版本归档表 `crm_rebate_commission_setting_version`；⑤ chain_json 字段名 rebateValue→commissionValue；⑥ 灵活返佣计算引擎实体化 + `CrmRebateTraderJson` ±27（§15 `b332de4618`，仅 java/xml）。\n\n## 现状（补充）\n\nCAP-31887 未发布——上线节奏需与后端对齐。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-11",
+      "group": "drift",
+      "title": "权限包适用用户白/黑名单（applicableMode）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/settings/promotion/perm-package（已交付页面，补功能）+ 客户详情推广 tab",
+      "prototype": [
+        "system/spreadPermPackage/add.html",
+        "system/spreadPermPackage/edit.html",
+        "system/crmUserSpread/manage_spread.html"
+      ],
+      "blocks": [],
+      "sections": ["§14"],
+      "releaseStatus": "未发布（CAP-31975 `ef004ab368`，2026-11-20）",
+      "description": "## 路由\nReact `/settings/promotion/perm-package`（P3a 已交付）与客户详情推广 tab（P3c 批5 已交付），本单为两处补功能。\n\n## 原型参考\n- `system/spreadPermPackage/{add,edit}.html`（applicableMode 回填）、`system/crmUserSpread/manage_spread.html`\n\n## 缺口\n权限包回填 `applicableMode`（1-白/2-黑，取自 `crm_applicable_user_settings`）；黑名单模式下禁用快捷分配/解绑。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-12",
+      "group": "drift",
+      "title": "出金详情「出金记录 + 收款账户」区块",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/review/withdrawal/detail（已有页面）",
+      "prototype": [
+        "system/crmWithdrawVerify/crmWithdrawVerify.html",
+        "system/crmWithdrawVerify/crmWithdrawVerifySimple.html"
+      ],
+      "blocks": [],
+      "sections": ["§15"],
+      "releaseStatus": "未发布（CAP-31872 `a55d93454a`，2026-11-2x）",
+      "description": "## 路由\nReact `/review/withdrawal/detail`（已存在）。\n\n## 原型参考\n- `system/crmWithdrawVerify/crmWithdrawVerify.html`（列表）、`crmWithdrawVerifySimple.html`（详情简化视图）\n\n## 缺口\n出金审核详情页新增「出金记录 + 收款账户」字段区块。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "drift-13",
+      "group": "drift",
+      "title": "出金审核导出「通道名称 + 完结时间」列（核对型：纯服务端改动）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/review/withdrawal（导出入口）",
+      "prototype": [
+        "（无模板改动）CrmWithdrawVerifyController + WithdrawVerifyExportVO（java 侧）"
+      ],
+      "blocks": [],
+      "sections": ["§15"],
+      "releaseStatus": "未发布（CAP-31934/31945 `b1ef1546ed`/`c56acd9cb8`）",
+      "description": "## 性质\n核对型单：`b1ef1546ed`/`c56acd9cb8` 均只改 java（Controller/ExportVO），无任何 .html 模板改动。React 导出若消费同一服务端导出接口，两列自动带出。\n\n## 待核对\n① React 出金审核导出入口调用的接口与旧版是否同源；② 导出文件名/文案是否需同步；③ admin 页面侧是否另有列展示需求。\n\n> 以 react-feature-drift-analysis.md §15 为准。"
+    },
+    {
+      "id": "drift-14",
+      "group": "drift",
+      "title": "返佣客户佣金设置列表默认时间筛选",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/rebate/commisstion-settings/rebate-customer-commission（已有页面）",
+      "prototype": ["system/crmRebateCommission/crmRebateCommission.html"],
+      "blocks": [],
+      "sections": ["§15"],
+      "releaseStatus": "未发布（`88044e9366`，CAP-31887 续）",
+      "description": "## 路由\nReact `/rebate/commisstion-settings/rebate-customer-commission`（已存在）。\n\n## 原型参考\n- `system/crmRebateCommission/crmRebateCommission.html`（+14 行默认时间筛选）\n\n## 缺口\n返佣客户佣金设置列表默认时间筛选（对齐旧版默认时间口径，参照交易佣金报表近 5 天默认值惯例）。\n\n> 以 react-feature-drift-analysis.md 为准。"
+    },
+    {
+      "id": "fe-a-01",
+      "group": "fe-a",
+      "title": "【批次一】菜单管理表单补图标输入",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/system/menus（已存在页面，补表单字段）",
+      "prototype": [
+        "system/menu/menu.html",
+        "system/menu/add.html",
+        "system/menu/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§三.1#2"],
+      "releaseStatus": "A类：接口已就绪",
+      "description": "## 路由\nReact `/system/menus`（已存在）。旧版路由 `/system/menu`（SysMenuController）。\n\n## 原型参考\n- `system/menu/{menu,add,edit}.html`\n\n## 缺口\n新增/编辑菜单表单缺图标输入：schema 已声明 `icon`（AddEditManagementMenuDialog.tsx:30），表单未渲染。接口 `POST /system/menu/{add,edit}` 已接。\n\n> 以 react-migration-gap-analysis.md §三.1 #2 为准。"
+    },
+    {
+      "id": "fe-a-02",
+      "group": "fe-a",
+      "title": "【批次一】第三方支付设置（入金 + 出金）新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/deposit-withdraw/third-payment`；旧版 `/system/thirdPaymentSetting`",
+      "prototype": [
+        "system/crmThirdPaymentSetting/crmThirdPaymentSetting.html",
+        "system/crmThirdPaymentSetting/addDeposit.html",
+        "system/crmThirdPaymentSetting/addWithdraw.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/thirdPaymentSetting`（list 已在出金通道筛选中使用）",
+      "description": "## 路由\nReact 建议 `/settings/deposit-withdraw/third-payment`（新页面）。旧版 `/system/thirdPaymentSetting`（CrmThirdPaymentSettingController）。\n\n## 原型参考\n- `system/crmThirdPaymentSetting/`：列表 + addDeposit/addWithdraw（入金/出金两形态表单，注意目录名与路由名不一致）\n\n## 缺口\n第三方支付设置整页（入金+出金通道配置）。接口 `/system/thirdPaymentSetting` 已有 JSON。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-03",
+      "group": "fe-a",
+      "title": "【批次一】国家管理新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/country`；旧版 `/system/country`",
+      "prototype": [
+        "system/crmCountry/crmCountry.html",
+        "system/crmCountry/edit.html",
+        "system/crmCountry/batchDialog.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/country`（创建账户国家下拉已在用）",
+      "description": "## 路由\nReact 建议 `/settings/crm/country`（新页面）。旧版 `/system/country`（CrmCountryController）。\n\n## 原型参考\n- `system/crmCountry/`：crmCountry（列表）、edit、batchDialog、chooseCountryDialog\n\n## 缺口\n国家管理整页。菜单挂在 CRM 设置下。接口 `/system/country` 全 JSON。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-04",
+      "group": "fe-a",
+      "title": "【批次一】财务安全问题新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/account/finance-questions`；旧版 `/system/crmUserFinanceQuestion`",
+      "prototype": [
+        "system/crmUserFinanceQuestion/crmUserFinanceQuestion.html",
+        "system/crmUserFinanceQuestion/add.html",
+        "system/crmUserFinanceQuestion/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.2"],
+      "releaseStatus": "A类：`/system/crmUserFinanceQuestion`（含 list/export/CRUD）",
+      "description": "## 路由\nReact 建议 `/account/finance-questions`（新页面）。旧版 `/system/crmUserFinanceQuestion`（CrmUserFinanceQuestionController）。\n\n## 原型参考\n- `system/crmUserFinanceQuestion/`：列表 + add/edit\n\n## 缺口\n财务安全问题配置整页。接口全 JSON（含 export）。\n\n> 以 react-migration-gap-analysis.md §二.2 为准。"
+    },
+    {
+      "id": "fe-a-05",
+      "group": "fe-a",
+      "title": "【批次一】钱包设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/wallet`；旧版 `/system/config/walletSetting`",
+      "prototype": ["system/config/wallet_setting.html"],
+      "blocks": [],
+      "sections": ["§8.1", "§8.6", "gap§二.1"],
+      "releaseStatus": "A类：getConfig×2 + `platFormSetting/edit`（§8.6 修正）",
+      "description": "## 路由\nReact 建议 `/settings/wallet`（新页面）。旧版入口 `GET /system/config/walletSetting`（SysConfigController）。\n\n## 原型参考\n- `system/config/wallet_setting.html`\n\n## 缺口\n钱包设置页。读走 `getConfig` 的 `sys.crmConfig.walletSetting.account`、`sys.crmConfig.walletSetting.allow.create`，写 `POST /system/platFormSetting/edit`（逐字段落库，部分提交不覆盖其他配置，§8.6）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-06",
+      "group": "fe-a",
+      "title": "【批次二】个性化汇率新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/deposit-withdraw/personalized-rate`；旧版 `/system/personalizedExchangeRate`",
+      "prototype": [
+        "system/personalizedExchangeRate/personalizedExchangeRate.html",
+        "system/personalizedExchangeRate/add.html",
+        "system/personalizedExchangeRate/applicableUserList.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/personalizedExchangeRate`",
+      "description": "## 路由\nReact 建议 `/settings/deposit-withdraw/personalized-rate`（新页面）。旧版 `/system/personalizedExchangeRate`（PersonalizedExchangeRateController）。\n\n## 原型参考\n- `system/personalizedExchangeRate/`：列表、add、applicableUserList\n\n## 缺口\n个性化汇率配置整页。接口全 JSON。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-07",
+      "group": "fe-a",
+      "title": "【批次二】快捷支付设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/deposit-withdraw/quick-pay`；旧版 `/system/quickPaySet`",
+      "prototype": [
+        "system/crmQuickPaymentSetting/crmQuickPaymentSetting.html",
+        "system/crmQuickPaymentSetting/add.html",
+        "system/crmQuickPaymentSetting/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/quickPaySet`",
+      "description": "## 路由\nReact 建议 `/settings/deposit-withdraw/quick-pay`（新页面）。旧版 `/system/quickPaySet`（CrmQuickPaymentSettingController）。\n\n## 原型参考\n- `system/crmQuickPaymentSetting/`：列表 + add/edit（注意路由名 quickPaySet 与模板目录 crmQuickPaymentSetting 不一致）\n\n## 缺口\n快捷支付设置整页。接口全 JSON。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-08",
+      "group": "fe-a",
+      "title": "【批次二】平台设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/platform`；旧版 `/system/platFormSetting`",
+      "prototype": ["system/platFormSetting/platFormSetting.html"],
+      "blocks": [],
+      "sections": ["§8.1", "§8.6", "gap§二.1"],
+      "releaseStatus": "A类：getConfig + `platFormSetting/edit`（选择性写入）",
+      "description": "## 路由\nReact 建议 `/settings/crm/platform`（新页面）。旧版 `/system/platFormSetting`（PlatFormSettingController）。\n\n## 原型参考\n- `system/platFormSetting/platFormSetting.html`\n\n## 缺口\n平台设置页（读 getConfig 标量 + 写 platFormSetting/edit，同钱包设置口径 §8.6）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-09",
+      "group": "fe-a",
+      "title": "【批次二】时间设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/time`；旧版 `/system/config/timeZone`",
+      "prototype": ["system/config/time_zone.html"],
+      "blocks": [],
+      "sections": ["§8.1", "§8.6", "gap§二.1"],
+      "releaseStatus": "A类：同平台设置口径",
+      "description": "## 路由\nReact 建议 `/settings/crm/time`（新页面）。旧版入口 `GET /system/config/timeZone`（SysConfigController）。\n\n## 原型参考\n- `system/config/time_zone.html`\n\n## 缺口\n时间设置页（时区配置；旧页即 platFormSetting/edit 口径，§8.1 注）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-10",
+      "group": "fe-a",
+      "title": "【批次二】偏好设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/preference`；旧版 `/system/crmPreference`",
+      "prototype": [
+        "system/crmPreference/crmPreference.html",
+        "system/crmPreference/add.html",
+        "system/crmPreference/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/crmPreference/{list,save,edit}` 全 JSON",
+      "description": "## 路由\nReact 建议 `/settings/crm/preference`（新页面）。旧版 `/system/crmPreference`（CrmPreferenceController）。注意与已存在的 `/review/settings`（审核人偏好）区分。\n\n## 原型参考\n- `system/crmPreference/`：列表 + add/edit\n\n## 缺口\n页面偏好设置整页（可见范围：指定角色/用户）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-11",
+      "group": "fe-a",
+      "title": "【批次二】推广素材新页面（含二维码下载）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/promotion/material`；旧版 `/system/marketing/material`",
+      "prototype": [
+        "system/crmPromotionalMaterials/promotional_materials.html",
+        "system/crmPromotionalMaterials/add.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "§8.6", "gap§二.2"],
+      "releaseStatus": "A类：`/system/marketing/material` 完整 JSON CRUD",
+      "description": "## 路由\nReact 建议 `/settings/promotion/material`（新页面）。旧版 `/system/marketing/material`（CrmPromotionalMaterialsController）。\n\n## 原型参考\n- `system/crmPromotionalMaterials/`：promotional_materials（列表）、add（注意模板目录 crmPromotionalMaterials 与路由 marketing/material 不一致）\n\n## 缺口\n推广素材整页：CRUD + 二维码下载 + toggleStatus/batchUpdateStatus + 排序（test 线 2026-11 素材排序上限演进随本页覆盖）。\n\n> 以 react-migration-gap-analysis.md §二.2 为准。"
+    },
+    {
+      "id": "fe-a-12",
+      "group": "fe-a",
+      "title": "【批次二】三方集成配置新页面（含 Brokeree）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/integration`；旧版 `/system/intergration`",
+      "prototype": [
+        "system/intergration/intergration.html",
+        "system/intergration/edit.html",
+        "system/intergration/edit-brokeree.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/intergration`",
+      "description": "## 路由\nReact 建议 `/settings/integration`（新页面）。旧版 `/system/intergration`（SysIntergrationConfigController，类名拼写 intergration 系旧仓库原文）。\n\n## 原型参考\n- `system/intergration/`：列表、edit、edit-brokeree\n\n## 缺口\n三方集成配置整页（含 Brokeree 专用编辑形态）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-13",
+      "group": "fe-a",
+      "title": "【批次二】PAMM 外部系统集成（iframe + 免登录地址）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/integration/pamm`；旧版 `/system/pammIntegration`",
+      "prototype": ["system/pamm/pammIntegration.html"],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.2"],
+      "releaseStatus": "A类：`GET /system/pammIntegration/getLoginUrl`（免登录 URL，agent 已确认存在）",
+      "description": "## 路由\nReact 建议 `/settings/integration/pamm`（新页面）。旧版 `/system/pammIntegration`（PammIntegrationController）。注意 React `/pamm/*` 业务页面族已按 xbroker 实现，本单只是外部系统集成入口。\n\n## 原型参考\n- `system/pamm/pammIntegration.html`\n\n## 缺口\nPAMM 系统对接配置页（iframe 免登录，`getLoginUrl` 返回地址）。\n\n> 以 react-migration-gap-analysis.md §二.2 为准。"
+    },
+    {
+      "id": "fe-a-14",
+      "group": "fe-a",
+      "title": "【批次二】推广链接批4b：平台/直客/代理新增·编辑表单补齐",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/settings/promotion/links（已交付页面，补批4b 表单）",
+      "prototype": [
+        "system/spreadLink/addDirect.html",
+        "system/spreadLink/editDirect.html",
+        "system/spreadLink/addAgent.html",
+        "system/spreadLink/editAgent.html"
+      ],
+      "blocks": ["bdep-09", "bdep-10"],
+      "sections": ["gap§二.1销账注", "P3c"],
+      "releaseStatus": "页面已交付（P3c 批3/4a），批4b 待做",
+      "description": "## 路由\nReact `/settings/promotion/links`（已交付，本单补 P3c 批4b 剩余的平台/直客/代理新增·编辑表单；个人链接已全量交付）。\n\n## 原型参考\n- `system/spreadLink/`：addDirect/editDirect/addAgent/editAgent 四套表单\n\n## 缺口\n平台网址下拉（REQ-1）、服务器→杠杆联动（REQ-2）、edit 三形态回显（REQ-3）、开户限制弹窗回显（REQ-5）。\n\n## 阻塞依赖\nbdep-09（REQ-1/2/3 契约）、bdep-10（REQ-5 回显）。端点落地前按约定形状留 TODO 接口位（P3c 惯例：类型已定义、hook 已写、不接线）。\n\n> 以 docs/P3c-BACKEND-REQUESTS.md 为准。"
+    },
+    {
+      "id": "fe-a-15",
+      "group": "fe-a",
+      "title": "【批次三】发件箱设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/email-outbox`；旧版 `/system/emailConfig`",
+      "prototype": [
+        "system/emailConfig/emailConfig.html",
+        "system/emailConfig/add.html",
+        "system/emailConfig/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/emailConfig`",
+      "description": "## 路由\nReact 建议 `/settings/message/email-outbox`（新页面）。旧版 `/system/emailConfig`（EmailConfigController）。\n\n## 原型参考\n- `system/emailConfig/`：列表 + add/edit（另有 setDefaultEmailConfig.html、integrate.html）\n\n## 缺口\n发件箱设置整页（默认发件配置、集成方式）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-16",
+      "group": "fe-a",
+      "title": "【批次三】邮件模板新页面（含批量子设置）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/email-template`；旧版 `/system/emailTemplate`",
+      "prototype": [
+        "system/emailNotice/emailTemplate.html",
+        "system/emailNotice/templateEdit.html",
+        "system/emailNotice/batchSettings.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/emailTemplate`（list、batchSettings、doBatchSettings）",
+      "description": "## 路由\nReact 建议 `/settings/message/email-template`（新页面）。旧版 `/system/emailTemplate`（EmailTemplateController）。\n\n## 原型参考\n- `system/emailNotice/`：emailTemplate、templateEdit、batchSettings（注意模板前缀 emailNotice 与路由 emailTemplate 不一致）\n\n## 缺口\n邮件模板整页 + 批量子设置。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-17",
+      "group": "fe-a",
+      "title": "【批次三】短信设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/sms`；旧版 `/system/smsConfig`",
+      "prototype": [
+        "system/smsConfig/smsConfig.html",
+        "system/smsConfig/add.html",
+        "system/smsConfig/setDefault.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/smsConfig`",
+      "description": "## 路由\nReact 建议 `/settings/message/sms`（新页面）。旧版 `/system/smsConfig`（SmsConfigController）。\n\n## 原型参考\n- `system/smsConfig/`：列表 + add + setDefault（另有 setVCode.html、edit.html）\n\n## 缺口\n短信通道设置整页。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-18",
+      "group": "fe-a",
+      "title": "【批次三】短信模板新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/sms-template`；旧版 `/system/smsTemplate`",
+      "prototype": [
+        "system/smsTemplate/smsTemplate.html",
+        "system/smsTemplate/edit.html",
+        "system/smsTemplate/editGlobal.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/smsTemplate`（list/{parentId}、viewByParentId）",
+      "description": "## 路由\nReact 建议 `/settings/message/sms-template`（新页面）。旧版 `/system/smsTemplate`（SmsTemplateController）。\n\n## 原型参考\n- `system/smsTemplate/`：列表、edit、editGlobal（另有 preView、sendTest）\n\n## 缺口\n短信模板整页（按父级分组）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-19",
+      "group": "fe-a",
+      "title": "【批次三】Telegram 机器人设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/telegram-bot`；旧版 `/system/robotConfig`",
+      "prototype": [
+        "system/robotConfig/robotConfig.html",
+        "system/robotConfig/add.html",
+        "system/robotConfig/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/robotConfig`",
+      "description": "## 路由\nReact 建议 `/settings/message/telegram-bot`（新页面）。旧版 `/system/robotConfig`（RobotConfigController）。\n\n## 原型参考\n- `system/robotConfig/`：列表 + add/edit\n\n## 缺口\nTelegram 机器人配置整页。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-20",
+      "group": "fe-a",
+      "title": "【批次三】Telegram 模板新页面（含批量子设置）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/telegram-template`；旧版 `/system/telegramTemplate`",
+      "prototype": [
+        "system/telegramTemplate/telegramTemplate.html",
+        "system/telegramTemplate/templateEdit.html",
+        "system/telegramTemplate/batchSettings.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/telegramTemplate`（含批量子设置）",
+      "description": "## 路由\nReact 建议 `/settings/message/telegram-template`（新页面）。旧版 `/system/telegramTemplate`（TelegramTemplateController）。\n\n## 原型参考\n- `system/telegramTemplate/`：列表、templateEdit、batchSettings（另有 setDefaultLanguage.html）\n\n## 缺口\nTelegram 模板整页 + 批量子设置。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-21",
+      "group": "fe-a",
+      "title": "【批次三】Web 推送模板新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/web-push`；旧版 `/system/webMsgTemplate`",
+      "prototype": [
+        "system/webMsgTemplate/webMsgTemplate.html",
+        "system/webMsgTemplate/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.1", "gap§二.1"],
+      "releaseStatus": "A类：`/system/webMsgTemplate`",
+      "description": "## 路由\nReact 建议 `/settings/message/web-push`（新页面）。旧版 `/system/webMsgTemplate`（WebMsgTemplateController）。\n\n## 原型参考\n- `system/webMsgTemplate/`：列表、edit\n\n## 缺口\nWeb 推送模板整页。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-a-22",
+      "group": "fe-a",
+      "title": "【批次四】审核设置功能补齐（排序/启用禁用/导航审核数）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/review/settings（已存在页面，补功能）",
+      "prototype": ["system/crmPreference/editReviewer.html"],
+      "blocks": [],
+      "sections": ["§8.1", "gap§三.1#1"],
+      "releaseStatus": "A类：`/system/crmPreference/{list,save,edit,reviewer/*}`，React 已接 list",
+      "description": "## 路由\nReact `/review/settings`（已存在）。旧版挂在 `/system/crmPreference`（CrmPreferenceController#editReviewer）。\n\n## 原型参考\n- `system/crmPreference/editReviewer.html`（审核人偏好/可见范围/排序）\n\n## 缺口\n「编辑权限/排序」回调空实现（SettingsTable.tsx:45-47,69-72）；缺导航审核数、启用/禁用、可见范围配置；`indexReviewCount` 仅纯展示 Switch。§13 复核 ❌ 仍缺失。\n\n> 以 react-migration-gap-analysis.md §三.1 #1 为准。"
+    },
+    {
+      "id": "fe-a-23",
+      "group": "fe-a",
+      "title": "【批次四】各列表页导出逐页核对",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "跨页核对（各列表页 toolbar，无单一路由）",
+      "prototype": ["以旧页 toolbar 为准逐页对照（gap §五.1）"],
+      "blocks": [],
+      "sections": ["§8.1", "gap§三.1#6", "gap§五"],
+      "releaseStatus": "⏸ 未做（gap §二.7 确认）",
+      "description": "## 范围\n各列表页导出逐页核对：以旧页 toolbar 为准（不再用 grep 推断），产出导出覆盖白名单并补齐缺失导出入口。\n\n> 以 react-migration-gap-analysis.md 为准。"
+    },
+    {
+      "id": "fe-b-01",
+      "group": "fe-b",
+      "title": "【B类】交易平台账号设置新页面（基础/真实/模拟 3 tab）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/trading-platform/account-settings`；旧版 `/system/mtAccountSetting`",
+      "prototype": [
+        "system/mtAccountSetting/mtAccountSetting.html",
+        "system/mtAccountSetting/mtAccountDefaultAdd.html"
+      ],
+      "blocks": ["contract-01"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：需 getSettingInfo 契约",
+      "description": "## 路由\nReact 建议 `/settings/trading-platform/account-settings`（新页面）。旧版 `/system/mtAccountSetting`（MtAccountSettingController）。注意 `TradingAccountPage` 是账号类型页 ≠ 账号设置页（gap §四 误报已排除）。\n\n## 原型参考\n- `system/mtAccountSetting/`：mtAccountSetting（基础/真实/模拟 3 tab + 默认账号与杠杆规则）、mtAccountDefaultAdd\n\n## 缺口\n账号设置整页；保存沿用现有 JSON，读取需 contract-01。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-02",
+      "group": "fe-b",
+      "title": "【B类】出入金基础设置新页面（出金/内转递减两个子设置）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/deposit-withdraw/base-settings`；旧版 `/system/inOutMoneySetting`",
+      "prototype": [
+        "system/inOutMoneySetting/inOutMoneySetting.html",
+        "system/inOutMoneySetting/withdrawAdvanceScaleSetting.html",
+        "system/inOutMoneySetting/interTransAdvanceScaleSetting.html"
+      ],
+      "blocks": ["contract-02"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：需 sys.* 配置组读取契约",
+      "description": "## 路由\nReact 建议 `/settings/deposit-withdraw/base-settings`（新页面）。旧版 `/system/inOutMoneySetting`（InOutMoneySettingController；主页面带 tab 参数，出金递减/内转递减各为独立子页路由）。\n\n## 原型参考\n- `system/inOutMoneySetting/`：inOutMoneySetting、withdrawAdvanceScaleSetting、interTransAdvanceScaleSetting\n\n## 缺口\n出入金基础设置整页。注意：内转预付金比例弹窗已在内转审核工具栏交付（bdep-01 契约），本页是设置域本体。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-03",
+      "group": "fe-b",
+      "title": "【B类】客户渠道新页面（渠道字段元数据可配置）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/deposit-withdraw/customer-channel`；旧版 `/system/customerChannel`",
+      "prototype": [
+        "system/customerChannel/customerChannel.html",
+        "system/customerChannel/addField.html",
+        "system/customerChannel/add.html"
+      ],
+      "blocks": ["contract-03"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：需渠道字段元数据契约（类型/必填/选项/校验）",
+      "description": "## 路由\nReact 建议 `/settings/deposit-withdraw/customer-channel`（新页面）。旧版 `/system/customerChannel`（SysCustomerChannelController）。\n\n## 原型参考\n- `system/customerChannel/`：customerChannel（列表）、addField（字段元数据配置）、add\n\n## 缺口\n客户渠道配置整页（add/edit 页由 ModelMap 注入可配置字段）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-04",
+      "group": "fe-b",
+      "title": "【B类】邮件提醒批量设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/email-remind`；旧版 `/system/emailMind`",
+      "prototype": [
+        "system/emailNotice/emailMindEdit.html",
+        "system/emailNotice/batchSettings.html"
+      ],
+      "blocks": ["contract-04"],
+      "sections": ["§8.2", "§8.6", "gap§二.1"],
+      "releaseStatus": "B类：仅 POST saveMind，无 list",
+      "description": "## 路由\nReact 建议 `/settings/message/email-remind`（新页面）。旧版 `/system/emailMind`（EmailMindController）。\n\n## 原型参考\n- `system/emailNotice/`：emailMindEdit、batchSettings（批量设置发件箱，由 EmailTemplateController GET /batchSettings 提供）\n\n## 缺口\n邮件提醒设置 + 批量设置；读取需 contract-04（现有仅 `POST /system/emailMind/saveMind`）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-05",
+      "group": "fe-b",
+      "title": "【B类】邮件样式设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/message/email-style`；旧版 `/system/emailStyle`",
+      "prototype": [
+        "system/emailNotice/emailStyle.html",
+        "system/emailNotice/emailStyleAdd.html",
+        "system/emailNotice/emailStyleEdit.html"
+      ],
+      "blocks": ["contract-05"],
+      "sections": ["§8.2", "§8.6", "gap§二.1"],
+      "releaseStatus": "B类：/add、/edit、/preview、/saveDefault 有，无 list",
+      "description": "## 路由\nReact 建议 `/settings/message/email-style`（新页面）。旧版 `/system/emailStyle`（EmailStyleController；模板在 emailNotice 目录）。\n\n## 原型参考\n- `system/emailNotice/`：emailStyle、emailStyleAdd、emailStyleEdit\n\n## 缺口\n邮件样式整页（样式列表读取需 contract-05）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-06",
+      "group": "fe-b",
+      "title": "【B类】推广落地页设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/promotion/landing-page`；旧版 `/system/spreadPageSetting`",
+      "prototype": ["system/spreadPageSetting/spreadPageSetting.html"],
+      "blocks": ["contract-06"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：GET 页面 + POST /system/spreadPageSetting/edit，无读取",
+      "description": "## 路由\nReact 建议 `/settings/promotion/landing-page`（新页面）。旧版 `/system/spreadPageSetting`（SpreadPageSettingController）。\n\n## 原型参考\n- `system/spreadPageSetting/spreadPageSetting.html`\n\n## 缺口\n推广落地页配置页；保存沿用 `POST /system/spreadPageSetting/edit`，读取需 contract-06。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-07",
+      "group": "fe-b",
+      "title": "【B类】NPS 配置 / 用户体验计划新页面（旧后台同一页）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/nps`；旧版 `/system/nps`",
+      "prototype": ["system/nps/npsSetting.html"],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入；菜单名即『用户体验计划』",
+      "description": "## 路由\nReact 建议 `/settings/crm/nps`（新页面）。旧版 `/system/nps`（NpsSettingsController）。\n\n## 原型参考\n- `system/nps/npsSetting.html`（菜单名『用户体验计划』，sql 菜单表 url=/system/nps——NPS 配置与用户体验计划为同一页面，草稿已合并）\n\n## 缺口\nNPS 规则/用户体验计划配置整页；读取需 contract-07（CRM 设置合并契约）。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-08",
+      "group": "fe-b",
+      "title": "【B类】登录注册设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/login-register`；旧版 `/system/config/registrySetting`",
+      "prototype": [
+        "system/config/name_limit_switch.html",
+        "system/config/config.html"
+      ],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：sys.loginconfig.* 配置，ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/login-register`（新页面）。旧版 `/system/config/registrySetting`（SysConfigController，含 tab 参数）。\n\n## 原型参考\n- `system/config/name_limit_switch.html`（登录方式/账号类型等配置）、`config.html`（主参数页）\n\n## 缺口\n登录注册设置整页；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-09",
+      "group": "fe-b",
+      "title": "【B类】代理注册设置新页面（业务数据范围部分已另行交付）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/agency-register`；旧版 `/system/config/agencyRegistrySetting`",
+      "prototype": ["system/config/agency_register_setting.html"],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/agency-register`（新页面）。旧版 `/system/config/agencyRegistrySetting`（SysConfigController）。\n\n## 原型参考\n- `system/config/agency_register_setting.html`\n\n## 缺口\n其余注册项配置（业务数据范围已做成代理审核工具栏弹窗交付，bdep-02 契约）；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-10",
+      "group": "fe-b",
+      "title": "【B类】协议设置（含签名图）新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/protocol`；旧版 `/system/protocol`",
+      "prototype": [
+        "system/protocol/protocol.html",
+        "system/protocol/signatureSettings.html"
+      ],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/protocol`（新页面）。旧版 `/system/protocol`（SysProtocolController；签名图配置 `GET /system/protocol/signatureSettings`）。\n\n## 原型参考\n- `system/protocol/protocol.html`、`signatureSettings.html`\n\n## 缺口\n协议内容 + 签名图配置整页；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-11",
+      "group": "fe-b",
+      "title": "【B类】代理协议新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/agency-protocol`；旧版 `/system/agency/protocol`",
+      "prototype": [
+        "system/agencyProtocol/protocol.html",
+        "system/agencyProtocol/add.html",
+        "system/agencyProtocol/edit.html"
+      ],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/agency-protocol`（新页面）。旧版 `/system/agency/protocol`（SysAgencyProtocolController）。\n\n## 原型参考\n- `system/agencyProtocol/`：protocol、add、edit\n\n## 缺口\n代理协议内容配置；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-12",
+      "group": "fe-b",
+      "title": "【B类】免责声明设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/disclaimer`；旧版 `/system/disclaimersSetting`",
+      "prototype": ["system/disclaimersSetting/disclaimersSetting.html"],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/disclaimer`（新页面）。旧版 `/system/disclaimersSetting`（DisclaimersSettingsController）。\n\n## 原型参考\n- `system/disclaimersSetting/disclaimersSetting.html`\n\n## 缺口\n免责声明内容配置；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-13",
+      "group": "fe-b",
+      "title": "【B类】风险协议设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/risk-agreement`；旧版 `/system/riskAgreementSetting`",
+      "prototype": ["system/riskAgreementSetting/riskAgreementSetting.html"],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入（CAP-31715 上传回显修复随本页覆盖）",
+      "description": "## 路由\nReact 建议 `/settings/crm/risk-agreement`（新页面）。旧版 `/system/riskAgreementSetting`（RiskAgreementSettingsController）。\n\n## 原型参考\n- `system/riskAgreementSetting/riskAgreementSetting.html`\n\n## 缺口\n风险协议内容配置；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-14",
+      "group": "fe-b",
+      "title": "【B类】风险警告设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/risk-warning`；旧版 `/system/riskWarnSetting`",
+      "prototype": ["system/riskWarnSetting/riskWarnSetting.html"],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/risk-warning`（新页面）。旧版 `/system/riskWarnSetting`（RiskWarnSettingsController）。\n\n## 原型参考\n- `system/riskWarnSetting/riskWarnSetting.html`\n\n## 缺口\n风险警告文案配置；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-15",
+      "group": "fe-b",
+      "title": "【B类】社交媒体设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/social-media`；旧版 `/system/socialMediaSetting`",
+      "prototype": ["system/socialMediaSetting/socialMediaSetting.html"],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/social-media`（新页面）。旧版 `/system/socialMediaSetting`（SocialMediaSettingController）。\n\n## 原型参考\n- `system/socialMediaSetting/socialMediaSetting.html`\n\n## 缺口\n社交媒体链接配置；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-16",
+      "group": "fe-b",
+      "title": "【B类】Sumsub/KYC 配置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/sumsub-kyc`；旧版 `/system/sumsub`",
+      "prototype": [
+        "system/crmSumsubVerify/crmSumsubVerify.html",
+        "system/crmSumsubVerify/add.html",
+        "system/crmSumsubVerify/edit.html"
+      ],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/sumsub-kyc`（新页面）。旧版 `/system/sumsub`（CrmSumsubVerifyController）。\n\n## 原型参考\n- `system/crmSumsubVerify/`：列表 + add/edit（等级/校验项配置）\n\n## 缺口\nSumsub/KYC 等级与校验项配置；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-17",
+      "group": "fe-b",
+      "title": "【B类】客户自定义列 / 身份认证模式新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/crm/customer-column`；旧版 `/system/column`",
+      "prototype": [
+        "system/crmCustomerColumn/crmCustomerColumn.html",
+        "system/crmCustomerColumn/changeIdentityMode.html",
+        "system/crmCustomerColumn/forceKycEdit.html"
+      ],
+      "blocks": ["contract-07"],
+      "sections": ["§8.2", "gap§二.1"],
+      "releaseStatus": "B类：ModelMap 注入",
+      "description": "## 路由\nReact 建议 `/settings/crm/customer-column`（新页面）。旧版 `/system/column`（CrmCustomerColumnController）。\n\n## 原型参考\n- `system/crmCustomerColumn/`：crmCustomerColumn（自定义列定义）、changeIdentityMode（身份认证模式切换）、forceKycEdit\n\n## 缺口\n客户列表自定义列定义 + 身份认证模式；读取需 contract-07。\n\n> 以 react-migration-gap-analysis.md §二.1 为准。"
+    },
+    {
+      "id": "fe-b-18",
+      "group": "fe-b",
+      "title": "【B类】谷歌验证器重置申请（详情读取补齐）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 审核域新页面（建议 `/review/validator-reset`）；旧版 `/system/validatorResetApplication`",
+      "prototype": [
+        "system/crmValidatorResetApplication/crmValidatorResetApplication.html",
+        "system/crmValidatorResetApplication/detail.html"
+      ],
+      "blocks": ["contract-08"],
+      "sections": ["§8.2", "gap§二.2"],
+      "releaseStatus": "B类：list/audit 已 JSON，详情 GET /detail/{id} 为模板片段",
+      "description": "## 路由\nReact 建议审核域 `/review/validator-reset`（新页面）。旧版 `/system/validatorResetApplication`（CrmValidatorResetApplicationController）。\n\n## 原型参考\n- `system/crmValidatorResetApplication/`：列表（JSON 已有）+ detail.html（模板片段）\n\n## 缺口\n列表/审核已可接 JSON；申请详情读取需 contract-08。\n\n> 以 react-migration-gap-analysis.md §二.2 为准。"
+    },
+    {
+      "id": "fe-b-19",
+      "group": "fe-b",
+      "title": "【B类】代理申请设置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/settings/agent/apply-settings`；旧版 `/system/agentApplySetting`",
+      "prototype": ["system/agentApplySetting/agentApplySetting.html"],
+      "blocks": ["contract-09"],
+      "sections": ["§8.2", "gap§二.2"],
+      "releaseStatus": "B类：GET 页面 + POST /system/agentApplySettings/edit",
+      "description": "## 路由\nReact 建议 `/settings/agent/apply-settings`（新页面）。旧版 `/system/agentApplySetting`（AgentApplySettingsController）。\n\n## 原型参考\n- `system/agentApplySetting/agentApplySetting.html`\n\n## 缺口\n代理申请配置整页；保存沿用现有 JSON，读取需 contract-09。\n\n> 以 react-migration-gap-analysis.md §二.2 为准。"
+    },
+    {
+      "id": "fe-b-20",
+      "group": "fe-b",
+      "title": "【B类】客户详情「交易账号登录设置」tab（A改判B）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "客户详情页（AgentTabsPage）新 tab；旧版 `/system/crmUser/manage/{active}/{id}` active=5",
+      "prototype": ["system/crmUser/manage5.html"],
+      "blocks": ["contract-10"],
+      "sections": ["§8.2", "§8.6", "gap§三.1#5"],
+      "releaseStatus": "B类：manage/5 只返回模板片段，manageInfo 不含该 tab",
+      "description": "## 路由\nReact 客户详情页（AgentTabsPage，现有 10 tab）新增「交易账号登录设置」tab。旧版 `GET /system/crmUser/manage/5/{id}`（CrmUserController，active=5 返回 manage5.html）。\n\n## 原型参考\n- `system/crmUser/manage5.html`\n\n## 缺口\n§三.1 #5 ❌ 仍缺失（gap §二.7 确认）；保存沿用 `POST /system/crmUser/manage/5`，读取需 contract-10。\n\n> 以 react-migration-gap-analysis.md 为准。"
+    },
+    {
+      "id": "fe-b-21",
+      "group": "fe-b",
+      "title": "【B类】营销活动文案配置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议营销域弹窗/子页（旧版非独立菜单）；旧版 `/system/marketing/bonusSetting/activitySetting/{rewardId}`",
+      "prototype": ["system/marketing/activitySetting.html"],
+      "blocks": ["contract-11"],
+      "sections": ["§8.2", "gap§二.2"],
+      "releaseStatus": "B类：GET /activitySetting/{rewardId} 由 ModelMap 注入",
+      "description": "## 路由\nReact 建议随奖励活动配置（`/marketing/reward-config`）做弹窗/子页。旧版 `GET /system/marketing/bonusSetting/activitySetting/{rewardId}`（MarketingBonusSettingsController，POST 同路径保存）。\n\n## 原型参考\n- `system/marketing/activitySetting.html`\n\n## 缺口\n活动文案配置（保存沿用现有 JSON，读取需 contract-11）。\n\n> 以 react-migration-gap-analysis.md §二.2 为准。"
+    },
+    {
+      "id": "fe-b-22",
+      "group": "fe-b",
+      "title": "【B类】MAM 跟单异常处置（契约内容需产品确认）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "/copy-trading/order-management（已交付页面，补异常处置能力）",
+      "prototype": ["mam/follow/mamFollow.html", "mam/follow/detail.html"],
+      "blocks": ["contract-12"],
+      "sections": ["§8.2", "§8.4", "gap§二.2"],
+      "releaseStatus": "B类：旧模板无独立异常处置页",
+      "description": "## 路由\nReact `/copy-trading/order-management`（跟单列表/详情已交付，本单补异常处置）。\n\n## 原型参考\n- `mam/follow/mamFollow.html`、`detail.html`（模板中无独立「异常/处置」字样，处置通过列表/详情页内操作完成）\n\n## 缺口\n跟单异常处置：旧页仅 `POST /edit` 改状态，异常流程无独立端点——**需产品确认交互口径**（contract-12 同步标注）。\n\n> 以 react-migration-gap-analysis.md §二.2/§8.4 为准。"
+    },
+    {
+      "id": "fe-n-01",
+      "group": "fe-n",
+      "title": "考试管理新页面族（试卷/试题/答题测试）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/system/exam`；旧版 `/system/exam`",
+      "prototype": [
+        "system/crmExam/crmExamTest.html",
+        "system/crmExam/addExamTemplate.html",
+        "system/crmExam/editExamTemplate.html",
+        "system/crmExam/addExamQuestion.html",
+        "system/crmExam/editExamQuestion.html"
+      ],
+      "blocks": [],
+      "sections": ["gap§二.3"],
+      "releaseStatus": "可做性待核查（未发布，xbroker/test 线新增）",
+      "description": "## 路由\nReact 建议 `/system/exam`（新页面族）。旧版 `/system/exam`（CrmExamController）。\n\n## 原型参考\n- `system/crmExam/`：crmExamTest、addExamTemplate/editExamTemplate、addExamQuestion/editExamQuestion（含客户自定义列试题弹窗片段 crmCustomerColumn/addExamQuestion.html）\n\n## 缺口\nCRM 考试功能整族（知识库 kyc.exam 卡）。**可做性待核查**：controller 是否已有 JSON 接口未审计。\n\n> 以 react-migration-gap-analysis.md §二.3 为准。"
+    },
+    {
+      "id": "fe-n-02",
+      "group": "fe-n",
+      "title": "开户流程配置新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/system/onboarding-flow`；旧版 `/system/onboarding`（CrmOnboardingFlowController）",
+      "prototype": [
+        "system/crmOnboardingFlow/crmOnboarding.html",
+        "system/crmOnboardingFlow/add.html",
+        "system/crmOnboardingFlow/edit.html"
+      ],
+      "blocks": [],
+      "sections": ["gap§二.3"],
+      "releaseStatus": "可做性待核查（未发布）",
+      "description": "## 路由\nReact 建议 `/system/onboarding-flow`（新页面）。旧版 `/system/onboarding`（CrmOnboardingFlowController；注意模板主列表文件名为 crmOnboarding.html，且与 fe-n-03 开户审核 /system/onboardingVerify 不是同一功能）。\n\n## 原型参考\n- `system/crmOnboardingFlow/`：crmOnboarding（流程节点配置）、add、edit\n\n## 缺口\n开户流程节点配置整页（知识库 kyc.onboarding 卡）。**可做性待核查**。\n\n> 以 react-migration-gap-analysis.md §二.3 为准。"
+    },
+    {
+      "id": "fe-n-03",
+      "group": "fe-n",
+      "title": "开户审核新页面（列表+详情）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/review/onboarding`；旧版 `/system/onboardingVerify`",
+      "prototype": [
+        "system/onboarding/userOnboardingVerify.html",
+        "system/onboarding/detail.html"
+      ],
+      "blocks": [],
+      "sections": ["gap§二.3"],
+      "releaseStatus": "可做性待核查（未发布）",
+      "description": "## 路由\nReact 建议审核域 `/review/onboarding`（新页面）。旧版 `/system/onboardingVerify`（CrmUserOnboardingVerifyController；模板目录 system/onboarding）。\n\n## 原型参考\n- `system/onboarding/`：userOnboardingVerify（列表）、detail\n\n## 缺口\n开户审核整页（与 §二.2 新设备/新登录审核 CrmNewLoginVerify 不是同一功能）。**可做性待核查**。\n\n> 以 react-migration-gap-analysis.md §二.3 为准。"
+    },
+    {
+      "id": "fe-n-04",
+      "group": "fe-n",
+      "title": "订阅管理新页面",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/system/subscription`；旧版 `/system/subscription`",
+      "prototype": ["system/subscription/subscription.html"],
+      "blocks": [],
+      "sections": ["gap§二.3"],
+      "releaseStatus": "可做性待核查（test 线 2026-11 有活跃统计卡片演进随本页覆盖）",
+      "description": "## 路由\nReact 建议 `/system/subscription`（新页面）。旧版 `/system/subscription`（SysSubscriptionController）。\n\n## 原型参考\n- `system/subscription/subscription.html`\n\n## 缺口\n平台订阅管理整页（知识库 platform.subscription 卡）。**可做性待核查**。\n\n> 以 react-migration-gap-analysis.md §二.3 为准。"
+    },
+    {
+      "id": "fe-n-05",
+      "group": "fe-n",
+      "title": "黑名单管理新页面（列表/新增/编辑/批量导入）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/system/blacklist`；旧版 `/system/blacklist`",
+      "prototype": [
+        "system/blacklist/blacklist.html",
+        "system/blacklist/add.html",
+        "system/blacklist/edit.html",
+        "system/blacklist/batch_import_dialog.html"
+      ],
+      "blocks": [],
+      "sections": ["gap§二.4", "§10"],
+      "releaseStatus": "已发布（CAP-17682，2026-11-07 进 release）；页内演进（命中日志字段/权限标识/tab 修复）随本页覆盖",
+      "description": "## 路由\nReact 建议 `/system/blacklist`（新页面）。旧版 `/system/blacklist`（SysBlacklistController）。\n\n## 原型参考\n- `system/blacklist/`：blacklist（列表）、add、edit、batch_import_dialog\n\n## 缺口\n通用黑名单体系管理页：命中日志列表（4 环境字段+关键词搜索）、通用黑名单同步控制按钮、批量导入。与 drift-04（审核侧拦截提示）配套。\n\n> 以 react-migration-gap-analysis.md §二.4 为准。"
+    },
+    {
+      "id": "fe-n-06",
+      "group": "fe-n",
+      "title": "CRM 智能助手（AI 对话窗 + 顶栏入口）",
+      "labels": ["FE"],
+      "assignee": "roy",
+      "route": "React 建议 `/ai/chat` 页面 + 顶栏入口；旧版 layer iframe 承载（非独立菜单页）",
+      "prototype": ["crm/ai/chat.html"],
+      "blocks": [],
+      "sections": ["gap§二.5"],
+      "releaseStatus": "后端 AiChatController 六端点已存在 + 外挂 Node 网关（crm-ai-gateway-deploy）；sys_config crm.ai.enabled 灰度",
+      "description": "## 路由\nReact 建议独立路由 `/ai/chat` + 顶栏入口（旧版为 index 顶栏 AI 入口 + layer iframe，React 迁移时整体实现）。\n\n## 原型参考\n- `crm/ai/chat.html`（AiChatController 六端点）\n\n## 缺口\n业务问答/指标解释 + 返佣/交易/钱包/代理业绩查询；灰度开关 `crm.ai.enabled`/`crm.ai.allowed-user-ids`。机制详见知识库 integration.ai-chat 卡。**可做性待核查**（端点形态/网关部署依赖）。\n\n> 以 react-migration-gap-analysis.md §二.5 为准。"
+    },
+    {
+      "id": "bdep-01",
+      "group": "bdep",
+      "title": "【后端】内转预付金比例读取契约 GET /system/inOutMoneySetting/interTransAdvanceScale",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/inOutMoneySetting/interTransAdvanceScaleSetting.html"
+      ],
+      "blocks": [],
+      "sections": ["§4.3", "§3.1"],
+      "releaseStatus": "约定契约，前端已交付待接口",
+      "description": "## 原型参考（旧版定位）\n- `system/inOutMoneySetting/interTransAdvanceScaleSetting.html`（InOutMoneySettingController，路由 /system/inOutMoneySetting）\n\n## 契约\n`GET /system/inOutMoneySetting/interTransAdvanceScale`：返回 `interTransAdvanceScaleStatus`、`interTransAdvanceScaleScheme`、`generalSettingList`、`personalSettingList`（旧版仅由 Thymeleaf 注入 model，见 `system/inOutMoneySetting/interTransAdvanceScaleSetting.html`）；保存沿用 `POST /system/inOutMoneySetting/editInterTransAdvanceScale`（已有）。\n\n## 消费方\n内转审核工具栏「预付款比例设置」弹窗（前端 2026-10-29 已交付；读取未上线时展示提示并禁用保存）。台账见 docs/P3c-BACKEND-REQUESTS.md 同类约定契约写法。"
+    },
+    {
+      "id": "bdep-02",
+      "group": "bdep",
+      "title": "【后端】代理业务数据范围读取契约 GET /system/platFormSetting/agentDataScope",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/config/agency_register_setting.html"],
+      "blocks": [],
+      "sections": ["§4.3", "§3.1"],
+      "releaseStatus": "约定契约，前端已交付待接口",
+      "description": "## 原型参考（旧版定位）\n- `system/config/agency_register_setting.html`（SysConfigController，GET /system/config/agencyRegistrySetting 内注入 dataScope/agentScopeRules）\n\n## 契约\n`GET /system/platFormSetting/agentDataScope`：返回 `dataScopeRangeType`、`dataScopeCustomDays`、`agentScopeRules`（旧版 `agency_register_setting.html` 由 model 注入）；保存沿用 `POST /system/platFormSetting/edit`（整表覆盖），覆盖数 `POST /system/crmUser/scopeCoverCount`（均已有）。\n\n## 消费方\n代理审核工具栏「业务数据范围」弹窗（前端 2026-10-29 已交付）。"
+    },
+    {
+      "id": "bdep-03",
+      "group": "bdep",
+      "title": "【后端】服务器 DC 池编辑：节点查询接口",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/mtService 相关（编辑页 dcNodesJson 注入）"],
+      "blocks": [],
+      "sections": ["§4.5", "§3.6"],
+      "releaseStatus": "需新增接口",
+      "description": "## 原型参考（旧版定位）\n- `system/mtService/edit.html` + `MtServiceController.java`（dcNodesJson 由该编辑页渲染注入，已 grep 确认）\n\n## 现状\nReact 服务器 DC 池新增已交付（节点增删/排序/连通性检测），但编辑已有 DC 池时列表接口不返回 `mtServiceDcNodes`，退化为只读摘要（§3.6「编辑受限」）。\n\n## 需求\n新增 DC 节点 JSON 查询接口（或 list/detail 返回节点数组）；旧版编辑页由 Thymeleaf 注入 `dcNodesJson`。"
+    },
+    {
+      "id": "bdep-04",
+      "group": "bdep",
+      "title": "【后端】代客入金自定义渠道 JSON 列表",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "GET /system/crmDeposit/add（ModelMap 注入 sysDepositChannelList）"
+      ],
+      "blocks": [],
+      "sections": ["§4.1"],
+      "releaseStatus": "需新增接口",
+      "description": "## 原型参考（旧版定位）\n- `CrmDepositController.java`（sysDepositChannelList 由 #add 方法 ModelMap 注入，选项值 channel.id+100）\n\n## 现状\nReact 代客入金已交付（两步表单），渠道只支持 1/2/6/7/13 五种方式；旧版自定义渠道 `sysDepositChannelList`（选项值 `channel.id + 100`）由 `GET /system/crmDeposit/add` 用 ModelMap 注入，无 JSON 列表接口。\n\n## 需求\n新增存款渠道 JSON 列表（id、名称、状态、币种、字段配置），或在页面接口之外提供 list 接口。"
+    },
+    {
+      "id": "bdep-05",
+      "group": "bdep",
+      "title": "【后端】账户活动真实操作类型 business_type",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "CrmOperLogMapper.selectOperLogByUserId（仅查 crm_user_logininfor，NULL AS business_type）"
+      ],
+      "blocks": [],
+      "sections": ["§4.1"],
+      "releaseStatus": "需扩展查询",
+      "description": "## 原型参考（旧版定位）\n- `system/crmWithdrawVerify/detail.html`（出金详情「账户活动」tab 所在页）\n- `CrmOperLogMapper.selectOperLogByUserId`（mapper XML，仅查 crm_user_logininfor）\n\n## 现状\n出金详情「账户活动」tab 前端已交付，但 `CrmOperLogMapper.selectOperLogByUserId` 只查 `crm_user_logininfor` 且 `NULL AS business_type`，操作类型恒为登录，`crm_oper_type` 字典无数据可映射。\n\n## 需求\n扩展查询、联合其它操作日志表并返回 `business_type`（若产品要求区分出金/入金等操作）。"
+    },
+    {
+      "id": "bdep-06",
+      "group": "bdep",
+      "title": "【后端】当前用户权限点接口 GET /system/user/getInfo（REQ-4，RBAC 显隐数据源）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "shiro:hasPermission 标签 / @RequiresPermissions 注解（无现成 JSON）"
+      ],
+      "blocks": [],
+      "sections": ["§4.1", "P3c REQ-4"],
+      "releaseStatus": "定制版 RuoYi 无标准 /getInfo 端点",
+      "description": "## 原型参考（旧版定位）\n- 无模板（旧版权限只存在于 shiro 标签/@RequiresPermissions 注解）\n- JSON 化先例：SpreadPermPackageController#getServerAccountTypes / getOwnerAuthorizedResources\n\n## 需求（P3c REQ-4）\n新增 `GET /system/user/getInfo`（登录即可，无 @RequiresPermissions），返回对齐 RuoYi 标准形状：`{ user, roles, permissions: [...] }`——permissions 与 `@RequiresPermissions` 注解/shiro 标签同源（同一 permission service）。\n\n## 消费方\nReact 最小按钮权限机制（HasPerm 组件，aba21af 已落地、现为超管降级桩）；覆盖 `system:spreadLink:*`、`system:spreadPermPackage:*`、`system:crmUser:detail:spread` 等；平台级解决漂移清单中「React 无 RBAC 故统一展示」的一类问题（代客入金/账户活动/取消订单/时间线备注/忠诚等级/国家下拉等显隐）。\n\n## 台账\ndocs/P3c-BACKEND-REQUESTS.md REQ-4。"
+    },
+    {
+      "id": "bdep-07",
+      "group": "bdep",
+      "title": "【后端】确认文件服务单文件上传上限 ≥20M",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [],
+      "blocks": [],
+      "sections": ["§4.5"],
+      "releaseStatus": "待确认",
+      "description": "## 原型参考（旧版定位）\n- 无旧版页面（CopyTrading 协议上传，前端 /copy-trading/agreement-settings 已置 20M）\n\nCopyTrading 协议上传前端已置 20M（旧版仅调整前端 maxFileSize），需确认文件服务（OSS/S3）单文件上限 ≥20M。纯确认项。"
+    },
+    {
+      "id": "bdep-08",
+      "group": "bdep",
+      "title": "【后端】三方出金手动分发：渠道配置 JSON + 凭证明细 + 分发流水",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/crmWithdrawVerify/detail.html（getChannelConfigForm() 返回 HTML 片段）"
+      ],
+      "blocks": [],
+      "sections": ["§4.2"],
+      "releaseStatus": "需新增接口（阻塞 drift-01）",
+      "description": "## 原型参考（旧版定位）\n- `system/crmWithdrawVerify/detail.html`（手动分发 UI 所在页）\n- `CrmWithdrawVerifyController.java`（getChannelConfigForm() 返回 Thymeleaf HTML 片段处）\n\n## 需求\n三方出金手动分发后端契约：① 渠道配置 JSON（字段类型/必填/校验/选项——旧版 `getChannelConfigForm()` 返回 Thymeleaf HTML 片段，SPA 无法渲染）；② 凭证明细 JSON；③ 分发流水 JSON。现有 `initiateDeduction`、`calculateWithdrawFeeThird` 仅覆盖部分。\n\n## 消费方\ndrift-01（三方出金手动分发/出金执行全链路，被本单阻塞）。"
+    },
+    {
+      "id": "bdep-09",
+      "group": "bdep",
+      "title": "【后端】推广链接批4b 契约：configWebsites / levers / detail/{id}（REQ-1/2/3）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/spreadLink/addDirect.html",
+        "system/spreadLink/editDirect.html",
+        "system/spreadLink/addAgent.html",
+        "system/spreadLink/editAgent.html"
+      ],
+      "blocks": [],
+      "sections": ["P3c REQ-1/2/3"],
+      "releaseStatus": "需 JSON 化（service 调用现成，零新逻辑）",
+      "description": "## 原型参考（旧版定位）\n- `system/spreadLink/{addDirect,editDirect,addAgent,editAgent}.html`（SpreadLinkController#add/#edit/#editPersonalLink 的 ModelMap 装载处）\n\n## 需求（P3c REQ-1/2/3，均为只读）\n① `GET /system/spreadLink/configWebsites?linkType=1|2`——域名下拉（AjaxResult<List<SpreadLinkConfig>>，实体现成）；② `GET /system/spreadLink/levers`——杠杆候选（selectAllLeverByKey(\"lever\")）；③ `GET /system/spreadLink/detail/{id}`——edit 三形态回显（SpreadLinkDetailVO：spreadLink 主体/selectedCurrencies/leverList/ownerText/otherLinkOptions）。权限分别对齐 `system:spreadLink:{list,edit}`。\n\n## 消费方\nfe-a-22（推广链接批4b 平台/直客/代理表单）。字段级契约见 docs/P3c-BACKEND-REQUESTS.md。"
+    },
+    {
+      "id": "bdep-10",
+      "group": "bdep",
+      "title": "【后端】开户限制当前值回显 GET /system/mtAccountSetting/getOpenAccountLimit（REQ-5）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "SpreadLinkController#setOpenAccount（页面渲染时读 KV，非 sys_config）"
+      ],
+      "blocks": [],
+      "sections": ["P3c REQ-5"],
+      "releaseStatus": "需 JSON 化（保存端点已有）",
+      "description": "## 原型参考（旧版定位）\n- SpreadLinkController#setOpenAccount（页面渲染时读 mt_account_setting KV；保存端点 POST /system/mtAccountSetting/setOpenAccount 已有）\n\n## 需求（P3c REQ-5）\n`GET /system/mtAccountSetting/getOpenAccountLimit`：读 mt_account_setting KV（`spreadLinkAccountOpen`/`spreadLinkRestrictedType`，**非 sys_config 不能走 getConfig**），返回 `AjaxResult<Map<String,String>>`；保存端点 `POST /system/mtAccountSetting/setOpenAccount` 已是 JSON。权限对齐 `system:spreadLink:accountLimit`。\n\n## 消费方\nfe-a-22（开户限制设置弹窗回显）。"
+    },
+    {
+      "id": "bdep-11",
+      "group": "bdep",
+      "title": "【后端】推广 tab 权限聚合 GET /system/crmUserSpread/oneUserSpreadInfo/aggregate/{userId}（REQ-6）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "CrmUserSpreadController#oneUserSpreadInfo（页面渲染时组装塞 Model）"
+      ],
+      "blocks": [],
+      "sections": ["P3c REQ-6", "gap§二.2销账注"],
+      "releaseStatus": "需 JSON 化（组装逻辑现成）",
+      "description": "## 原型参考（旧版定位）\n- `CrmUserSpreadController.java`（oneUserSpreadInfo 方法页面渲染时组装）\n\n## 需求（P3c REQ-6）\n把 `CrmUserSpreadController#oneUserSpreadInfo` 私有组装逻辑 JSON 化（数据源与口径零改动）：permPackages/permPackageCount/permValidCount/permItemCount/categoryCount/permAgg（servers/leverList/accountGroupNames/roleNames/linkTypeNames/promotionActionNames/otherPermCount）。权限 `system:crmUser:detail:spread`。\n\n## 消费方\n客户详情推广 tab（已交付）「权限明细」弹窗（C-M6-02 可用权限计数与明细一致性）。"
+    },
+    {
+      "id": "contract-01",
+      "group": "contract",
+      "title": "【后端契约】账号设置读取 getSettingInfo（3 tab 初始数据）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/mtAccountSetting/mtAccountSetting.html（ModelMap 注入）"
+      ],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "需新增 JSON 读取",
+      "description": "## 原型参考（旧版定位）\n- `system/mtAccountSetting/{mtAccountSetting,mtAccountDefaultAdd}.html`（MtAccountSettingController，/system/mtAccountSetting）\n\n## 契约\n账号设置（基础/真实/模拟 3 tab）页面初始数据 JSON 化，参照 QuickCreate 的 `getSettingInfoByQS` 增 `getSettingInfo`。\n\n## 消费方\nfe-b-01。"
+    },
+    {
+      "id": "contract-02",
+      "group": "contract",
+      "title": "【后端契约】出入金基础设置 sys.* 配置组读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/inOutMoneySetting/inOutMoneySetting.html（ModelMap 注入）"
+      ],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "需新增 JSON 读取",
+      "description": "## 原型参考（旧版定位）\n- `system/inOutMoneySetting/{inOutMoneySetting,withdrawAdvanceScaleSetting,interTransAdvanceScaleSetting}.html`（InOutMoneySettingController）\n\n## 契约\n出入金基础设置（出金/内转递减两个子设置）的 `sys.*` 配置组读取接口。\n\n## 消费方\nfe-b-02。"
+    },
+    {
+      "id": "contract-03",
+      "group": "contract",
+      "title": "【后端契约】客户渠道字段元数据读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/customerChannel/addField.html（ModelMap 注入可配置字段）"
+      ],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "需新增 JSON 读取",
+      "description": "## 原型参考（旧版定位）\n- `system/customerChannel/{customerChannel,addField,add}.html`（SysCustomerChannelController，addField 即字段元数据配置）\n\n## 契约\n客户渠道可配置字段的元数据（类型/必填/选项/校验）读取接口。\n\n## 消费方\nfe-b-03。"
+    },
+    {
+      "id": "contract-04",
+      "group": "contract",
+      "title": "【后端契约】邮件提醒项与批量设置读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/emailNotice/emailMindEdit.html"],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "现有仅 POST /system/emailMind/saveMind",
+      "description": "## 原型参考（旧版定位）\n- `system/emailNotice/emailMindEdit.html`（EmailMindController，/system/emailMind）\n\n## 契约\n邮件提醒项列表 + 批量设置读取（现有仅 `POST /system/emailMind/saveMind`，无 list）。\n\n## 消费方\nfe-b-04。"
+    },
+    {
+      "id": "contract-05",
+      "group": "contract",
+      "title": "【后端契约】邮件样式列表读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/emailNotice/emailStyle.html"],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "现有 /add、/edit、/preview、/saveDefault，无 list",
+      "description": "## 原型参考（旧版定位）\n- `system/emailNotice/{emailStyle,emailStyleAdd,emailStyleEdit}.html`（EmailStyleController，模板在 emailNotice 目录）\n\n## 契约\n邮件样式列表读取（现有 /add、/edit、/preview、/saveDefault 均有，无 list）。\n\n## 消费方\nfe-b-05。"
+    },
+    {
+      "id": "contract-06",
+      "group": "contract",
+      "title": "【后端契约】推广落地页配置读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/spreadPageSetting/spreadPageSetting.html"],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "GET 页面 + POST edit 已有，无读取",
+      "description": "## 原型参考（旧版定位）\n- `system/spreadPageSetting/spreadPageSetting.html`（SpreadPageSettingController）\n\n## 契约\n推广落地页配置读取（保存沿用 `POST /system/spreadPageSetting/edit`）。\n\n## 消费方\nfe-b-06。"
+    },
+    {
+      "id": "contract-07",
+      "group": "contract",
+      "title": "【后端契约】CRM 设置 12 页合并配置读取接口（一个契约）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/nps/npsSetting.html",
+        "system/config/registrySetting 系",
+        "system/protocol/protocol.html",
+        "system/crmSumsubVerify/crmSumsubVerify.html",
+        "system/crmCustomerColumn/crmCustomerColumn.html"
+      ],
+      "blocks": [],
+      "sections": ["§8.2", "§8.5"],
+      "releaseStatus": "需新增（一个合并接口）",
+      "description": "## 原型参考（旧版定位）\n- `system/nps/npsSetting.html`、`system/config/`（registrySetting/agency_register_setting）、`system/protocol/`、`system/agencyProtocol/`、`system/disclaimersSetting/`、`system/riskAgreementSetting/`、`system/riskWarnSetting/`、`system/socialMediaSetting/`、`system/crmSumsubVerify/`、`system/crmCustomerColumn/`（各页 ModelMap 注入点即读取口径）\n\n## 契约\nCRM 设置 12 页（NPS/用户体验计划、登录注册、代理注册、协议设置含签名、代理协议、免责声明、风险协议、风险警告、社交媒体、Sumsub/KYC、客户自定义列/身份认证模式——均 ModelMap 注入无 JSON 读取）可合并为**一个**配置读取接口，按 pageKey 返回各页配置。约定契约写法参照 §4.3 两项（bdep-01/02）。\n\n## 消费方\nfe-b-07 ~ fe-b-17（11 张前端单全部 blocked-by 本单）。"
+    },
+    {
+      "id": "contract-08",
+      "group": "contract",
+      "title": "【后端契约】谷歌验证器重置申请详情读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/crmValidatorResetApplication/detail.html（GET /detail/{id} 模板片段）"
+      ],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "list/audit 已 JSON，详情为模板片段",
+      "description": "## 原型参考（旧版定位）\n- `system/crmValidatorResetApplication/{crmValidatorResetApplication,detail}.html`（CrmValidatorResetApplicationController，GET /detail/{id} 模板片段）\n\n## 契约\n谷歌验证器重置申请详情读取（`GET /system/validatorResetApplication/detail/{id}` 模板片段 JSON 化）。\n\n## 消费方\nfe-b-18。"
+    },
+    {
+      "id": "contract-09",
+      "group": "contract",
+      "title": "【后端契约】代理申请设置配置读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/agentApplySetting/agentApplySetting.html"],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "GET 页面 + POST edit 已有，无读取",
+      "description": "## 原型参考（旧版定位）\n- `system/agentApplySetting/agentApplySetting.html`（AgentApplySettingsController）\n\n## 契约\n代理申请设置配置读取（保存沿用 `POST /system/agentApplySettings/edit`）。\n\n## 消费方\nfe-b-19。"
+    },
+    {
+      "id": "contract-10",
+      "group": "contract",
+      "title": "【后端契约】客户交易账号登录设置读取（manage/5 JSON 化）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/crmUser/manage5.html（GET /system/crmUser/manage/5/{id} 模板片段）"
+      ],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "manage/5 只返回模板片段，manageInfo 不含该 tab",
+      "description": "## 原型参考（旧版定位）\n- `system/crmUser/manage5.html`（CrmUserController，GET /manage/{active}/{id} active=5）\n\n## 契约\n交易账号登录设置读取（保存沿用 `POST /system/crmUser/manage/5`）。\n\n## 消费方\nfe-b-20。"
+    },
+    {
+      "id": "contract-11",
+      "group": "contract",
+      "title": "【后端契约】营销活动文案读取",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": [
+        "system/marketing/activitySetting.html（GET /activitySetting/{rewardId} ModelMap 注入）"
+      ],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "保存 POST /activitySetting 已有，无读取",
+      "description": "## 原型参考（旧版定位）\n- `system/marketing/activitySetting.html`（MarketingBonusSettingsController）\n\n## 契约\n活动文案配置读取（保存沿用 `POST /activitySetting`）。\n\n## 消费方\nfe-b-21。"
+    },
+    {
+      "id": "contract-12",
+      "group": "contract",
+      "title": "【后端契约】MAM 跟单异常处置接口（交互口径需产品确认）",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["mam/follow/mamFollow.html（旧页仅 POST /edit 改状态）"],
+      "blocks": [],
+      "sections": ["§8.2"],
+      "releaseStatus": "旧版无独立异常处置端点",
+      "description": "## 原型参考（旧版定位）\n- `mam/follow/{mamFollow,detail}.html`（MamFollowController，现仅 list/detail/detailInfo 端点）\n\n## 契约\nMAM 跟单异常处置接口：旧页仅 `POST /edit` 改状态，异常流程无独立端点——**先产品确认交互口径**再定契约形状（`mamFollow` 仅 list/detail/detailInfo）。\n\n## 消费方\nfe-b-22。"
+    },
+    {
+      "id": "be-sys-01",
+      "group": "be-sys",
+      "title": "【后端先行】岗位管理：无 SysPostController",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["（无模板/无 controller）"],
+      "blocks": [],
+      "sections": ["§8.3"],
+      "releaseStatus": "controller 缺失",
+      "description": "## 原型参考（旧版定位）\n- 无模板无 controller（RuoYi 标准模块，参照 RuoYi 官方 SysPostController 补齐）\n\nC类：岗位管理页面前端无法开工——后端无 `SysPostController`，需先补 controller 与 JSON CRUD。"
+    },
+    {
+      "id": "be-sys-02",
+      "group": "be-sys",
+      "title": "【后端先行】字典类型：补 SysDictTypeController",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["（只有 SysDictDataController）"],
+      "blocks": [],
+      "sections": ["§8.3"],
+      "releaseStatus": "controller 缺失",
+      "description": "## 原型参考（旧版定位）\n- 无 SysDictTypeController（RuoYi 标准模块，参照官方实现补齐）\n\nC类：字典类型管理——现只有 `SysDictDataController`，无 `SysDictTypeController`，需补。"
+    },
+    {
+      "id": "be-sys-03",
+      "group": "be-sys",
+      "title": "【后端先行】参数设置：SysConfigController 补新增/编辑/删除",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["system/config/config.html"],
+      "blocks": [],
+      "sections": ["§8.3"],
+      "releaseStatus": "仅 list/getConfig/checkConfigKeyUnique",
+      "description": "## 原型参考（旧版定位）\n- `system/config/config.html`（SysConfigController，现仅 list/getConfig/checkConfigKeyUnique）\n\nC类：参数设置 CRUD——`SysConfigController` 只有 `list`/`getConfig`/`checkConfigKeyUnique`，无新增/编辑/删除。"
+    },
+    {
+      "id": "be-sys-04",
+      "group": "be-sys",
+      "title": "【后端先行】通知公告：无 SysNoticeController",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["announcement.html（React 侧已有静态页? 无对应接口）"],
+      "blocks": [],
+      "sections": ["§8.3"],
+      "releaseStatus": "controller 缺失",
+      "description": "## 原型参考（旧版定位）\n- `announcement.html`（templates 根目录；SysNoticeController 缺失，RuoYi 标准模块）\n\nC类：通知公告——后端无 `SysNoticeController`，需先补。注意旧仓库 templates 下存在 announcement.html。"
+    },
+    {
+      "id": "be-sys-05",
+      "group": "be-sys",
+      "title": "【后端先行】在线用户：补在线会话接口",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["monitor/（在线用户 RuoYi 标准模块）"],
+      "blocks": [],
+      "sections": ["§8.3"],
+      "releaseStatus": "无在线会话接口",
+      "description": "## 原型参考（旧版定位）\n- `templates/monitor/online/`（模板目录存在，缺在线会话查询/强退接口）\n\nC类：在线用户管理——无在线会话查询/强退接口，需先补。"
+    },
+    {
+      "id": "be-sys-06",
+      "group": "be-sys",
+      "title": "【后端先行】推广链接组：SpreadLinkGroupController 整类被注释",
+      "labels": ["BE"],
+      "assignee": null,
+      "route": null,
+      "prototype": ["SpreadLinkGroupController（@RequestMapping 整类被注释）"],
+      "blocks": [],
+      "sections": ["§8.3", "gap§二.1"],
+      "releaseStatus": "controller 被注释，接口不可用",
+      "description": "## 原型参考（旧版定位）\n- `SpreadLinkGroupController.java`（@RequestMapping 整类被注释，接口不可用）\n\nC类：设置-推广「链接组」——`SpreadLinkGroupController` 的 `@RequestMapping` 整类被注释，接口当前不可用；需产品确认是否启用，启用则恢复并 JSON 化。"
+    },
+    {
+      "id": "confirm-01",
+      "group": "confirm",
+      "title": "【人工确认】§5 待确认 9 项（产品/开发判断 React 是否等价）",
+      "labels": [],
+      "assignee": "roy",
+      "route": null,
+      "prototype": [],
+      "blocks": [],
+      "sections": ["§5"],
+      "releaseStatus": null,
+      "description": "逐项判断 React 现状与旧版改动是否等价（判断后销账或转 drift 待办）：\n\n- [ ] `/reports/financial/payment-orders`：详情弹窗已展示账户信息，手续费币种/多语言是否完整（2026-07-28 回显、2026-07-21 多语言、2025-12-25 手续费单位）\n- [ ] `/review/deposit/detail`：到账金额截断（不四舍五入，2026-09-07）React 是否使用截断精度\n- [ ] `/reports/financial/trading-account-transactions`：MT5 Correction（2025-12-08）操作类型字典是否已包含\n- [ ] `/account/relationships`：KYC 单独控制项（2026-03-30）是否有对应控制项\n- [ ] `/account/trading-accounts`：账户组省略展示（2026-08-04）是否已做\n- [ ] `/ticket/list`：时间按系统时区展示（2026-04-21）格式是否一致\n- [ ] `/copy-trading/signals`：收益率计算口径（2026-04-28/05-18）是否需同步\n- [ ] `/pamm/*`：React PAMM 为早期版本，整体对照（2026-03-11~04-30 CRM 集成 PAMM）\n- [ ] `/fund/*`：CAP-31567 编辑问题 + 2026-09-07 只读密码权限是否已对齐"
+    },
+    {
+      "id": "confirm-02",
+      "group": "confirm",
+      "title": "【人工确认】§12/§13 低成本核对 5 项（多为服务端行为）",
+      "labels": [],
+      "assignee": "roy",
+      "route": null,
+      "prototype": [],
+      "blocks": [],
+      "sections": ["§12", "§13"],
+      "releaseStatus": null,
+      "description": "§13 ⚠️ 未逐项复核，多为服务端行为（React 受同一保护），核对成本低：\n\n- [ ] 出金审核导出「角色」列（CAP-31886，服务端导出——React 若有对应导出入口需同步）\n- [ ] 管理员列表「更多」下拉溢出修复（CAP-31662）+ 列表调整（`5276c45411` 未发布）\n- [ ] 积分商城兑换审核状态判断（CAP-31787）——页面报错文案分支是否处理\n- [ ] 操作日志「操作类型」搜索失效修复（CAP-31800，服务端修复）\n- [ ] 客户关系优化：上级链/归属（`1b005aa706` 未发布，服务端为主）"
+    },
+    {
+      "id": "confirm-03",
+      "group": "confirm",
+      "title": "【人工确认】gap §五 待复核 4 项",
+      "labels": [],
+      "assignee": "roy",
+      "route": null,
+      "prototype": [],
+      "blocks": [],
+      "sections": ["gap§五"],
+      "releaseStatus": null,
+      "description": "gap 清单 §五 待复核（#5 推广 tab 产品归属已由 P3c 批5 按「独立 tab」收口，余 4 项状态不变）：\n\n- [ ] 各列表页导出逐页覆盖白名单（与 fe-a-23 联动）\n- [ ] IB 数据总览旧页 account/crm 两变体是否完全合并进 overview/performance-overview（层级树已实现）\n- [ ] 返佣手工调账是否包含在日结/周结返佣报表内\n- [ ] 信息审核多视图按旧页逐视图验收（KycReview/ViewModeToggle/SumsubInfoDialog 已有）"
+    }
+  ]
+}
