@@ -94,7 +94,7 @@ export const ReviewDepositPage = () => {
     accountScope,
     onChange: onAccountScopeChange,
     resetScope,
-  } = useAccountScopeToolbar(setParams, setOtherParams);
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
 
   const reset = (preserveAccountScope = false) => {
     if (!preserveAccountScope) resetScope();

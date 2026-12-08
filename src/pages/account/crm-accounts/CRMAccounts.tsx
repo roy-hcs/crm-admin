@@ -105,7 +105,7 @@ export const CRMAccounts = () => {
     accountScope,
     onChange: onAccountScopeChange,
     resetScope,
-  } = useAccountScopeToolbar(setParams, setOtherParams);
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
 
   const reset = useCallback(
     (preserveAccountScope = false) => {
@@ -118,7 +118,7 @@ export const CRMAccounts = () => {
         fuzzyMobile: '',
         fuzzyEmail: '',
         inviter: '',
-        accounts: preserveAccountScope ? params.accounts : '',
+        accounts: preserveAccountScope ? prev.accounts : '',
         walletCurrency: [],
       }));
       setOtherParams((prev: Omit<CrmUserParams, 'params' | keyof BasicParams>) => ({
@@ -127,7 +127,7 @@ export const CRMAccounts = () => {
         role: '',
         certiricateNo: '',
         accountType: '',
-        accounts: preserveAccountScope ? params.accounts : '',
+        accounts: preserveAccountScope ? prev.accounts : '',
         vipId: '',
       }));
       setTags('');

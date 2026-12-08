@@ -65,7 +65,7 @@ export function FeesPage() {
     accountScope,
     onChange: onAccountScopeChange,
     resetScope,
-  } = useAccountScopeToolbar(setParams);
+  } = useAccountScopeToolbar(setParams, undefined, setPageNum);
 
   const reset = (preserveAccountScope = false) => {
     if (!preserveAccountScope) resetScope();

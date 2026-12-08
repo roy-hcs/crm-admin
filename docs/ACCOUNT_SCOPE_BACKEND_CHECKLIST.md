@@ -72,8 +72,11 @@
 - 表单侧删除旧下拉与 `JSON.parse(data.accounts)` 逻辑，改为
   `setParams(prev => ...)` 保留工具栏写入的账户范围；抽屉提交/重置都调用
   `reset(true)` 保留范围。
-- 页面侧通过 `useAccountScopeToolbar(setParams, setOtherParams?)`
-  统一回写，reset 支持 `preserveAccountScope` 参数。
+- 页面侧通过 `useAccountScopeToolbar(setParams, setOtherParams?, setPageNum?)`
+  统一回写：应用或清空范围时回到第一页；`accounts` 只写顶层，不再写
+  `params[accounts]`；reset 支持 `preserveAccountScope` 参数。
+- 弹框再次打开时按已勾选的顶层节点重建树并自动展开「仅本人」节点的上级，对齐老版
+  `loadSelected()`，不再恒载根用户。
 - 未替换：带自定义 props 的 5 处（`agentUserId`、`labelShow={false}`
   等），以及「新增站内信」弹窗里的一处（非列表筛选）。
 
@@ -81,5 +84,6 @@
 
 - 交易历史页当前没有接入老页面的 `historyListSum`
   合计行；这与账户范围参数契约无关，但如果要恢复合计展示，需复用同一组 scope 参数。
-- 旧的多语言 key（`decision*`、`modeInclude/modeSelf/modeExclude`、`summary`、`clientCount`）因用户要求未删除，仍保留在
-  `en.json` / `zh.json` 中，目前无引用。
+- 旧的多语言 key（`decision*`、`modeInclude/modeSelf/modeExclude`、`summary`、`clientCount`）经确认无引用，已从
+  `en.json` / `zh.json` 删除；摘要改为 `selectedCount` + 新增
+  `excludedCount`，排除节点单独计数。

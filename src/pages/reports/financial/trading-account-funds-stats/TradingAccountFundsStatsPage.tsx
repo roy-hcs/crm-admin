@@ -61,7 +61,7 @@ export function TradingAccountFundsStatsPage() {
     accountScope,
     onChange: onAccountScopeChange,
     resetScope,
-  } = useAccountScopeToolbar(setParams);
+  } = useAccountScopeToolbar(setParams, undefined, setPageNum);
 
   const reset = (preserveAccountScope = false) => {
     if (!preserveAccountScope) resetScope();

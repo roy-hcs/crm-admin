@@ -27,6 +27,7 @@ import {
   isAgentNode,
   type AccountScopeValue,
   type ScopeConfig,
+  type ScopeDecision,
   type ScopeMode,
   type ScopeUserNode,
 } from './types';
@@ -118,6 +119,48 @@ const TreeNodeRow = memo(function TreeNodeRow({
   );
 });
 
+/** 后端 inviterChain 形如 "root,parent,self"，用于还原勾选节点的上级链 */
+function getInviterChain(node: ScopeUserNode): string[] {
+  return (node.inviterChain ?? '').split(',').filter(Boolean);
+}
+
+/**
+ * 再次打开弹框时还原老版 loadSelected 的顶层节点：
+ * - 排除节点不单独作根；
+ * - 被上级「勾选范围」覆盖的节点不重复作根；
+ * - 「仅本人」节点改为展示其上级，并需要自动展开。
+ */
+function getInitialTreeIds(
+  value: AccountScopeValue,
+  nodes: ScopeUserNode[],
+): { topIds: string[]; expandIds: string[] } {
+  const decisions = new Map<string, ScopeDecision>();
+  value.scopeUserIds.forEach(id => decisions.set(id, 'include'));
+  value.scopeSelfIds.forEach(id => decisions.set(id, 'self'));
+  value.scopeExcludeIds.forEach(id => decisions.set(id, 'exclude'));
+
+  const chainById = new Map(nodes.map(node => [node.id, getInviterChain(node)]));
+  const coveredByChecked = (id: string) =>
+    (chainById.get(id) ?? [])
+      .slice(0, -1)
+      .some(ancestorId => decisions.get(ancestorId) === 'include');
+
+  const topIds: string[] = [];
+  const expandIds: string[] = [];
+  [...value.scopeUserIds, ...value.scopeSelfIds, ...value.scopeExcludeIds].forEach(id => {
+    const decision = decisions.get(id);
+    if (!decision || decision === 'exclude' || coveredByChecked(id)) return;
+    const chain = chainById.get(id) ?? [];
+    let topId = id;
+    if (decision === 'self' && chain.length > 1) {
+      topId = chain[chain.length - 2];
+      if (!expandIds.includes(topId)) expandIds.push(topId);
+    }
+    if (topId && !topIds.includes(topId)) topIds.push(topId);
+  });
+  return { topIds, expandIds };
+}
+
 export const AccountScopeDialog = ({
   value,
   onConfirm,
@@ -155,11 +198,12 @@ export const AccountScopeDialog = ({
     openRef.current = open;
   }, [open]);
 
-  // 打开弹框时载入根节点，并把页面当前值复制为草稿（取消则不落回页面）
+  // 打开弹框时复制页面值为草稿；有高级勾选则按勾选节点重建树，否则载入根用户
   useEffect(() => {
     if (!open) return;
     let ignore = false;
-    setDraft(valueRef.current);
+    const initialValue = valueRef.current;
+    setDraft(initialValue);
     includeSelfTouchedRef.current = false;
     setKeyword('');
     setDebouncedKeyword('');
@@ -178,17 +222,71 @@ export const AccountScopeDialog = ({
         );
       }
     });
-    void getScopeTreeNodes('').then(nodes => {
-      if (!ignore) {
-        setRoots(nodes);
-        // 兼容后端一次返回整棵树（children 内联）的情况
-        const initialChildren: Record<string, ScopeUserNode[]> = {};
-        nodes.forEach(node => {
-          if (node.children?.length) initialChildren[node.id] = node.children;
-        });
-        setChildrenMap(initialChildren);
-        loadedChildrenRef.current = new Set(Object.keys(initialChildren));
+
+    const loadRoots = async () => {
+      const nodes = await getScopeTreeNodes('');
+      if (ignore) return;
+      setRoots(nodes);
+      // 兼容后端一次返回整棵树（children 内联）的情况
+      const initialChildren: Record<string, ScopeUserNode[]> = {};
+      nodes.forEach(node => {
+        if (node.children?.length) initialChildren[node.id] = node.children;
+      });
+      setChildrenMap(initialChildren);
+      loadedChildrenRef.current = new Set(Object.keys(initialChildren));
+    };
+
+    const loadInitialTree = async () => {
+      const ids = Array.from(
+        new Set([
+          ...initialValue.scopeUserIds,
+          ...initialValue.scopeSelfIds,
+          ...initialValue.scopeExcludeIds,
+        ]),
+      );
+      if (!ids.length) {
+        await loadRoots();
+        return;
       }
+      const nodes = await getScopeNodes(ids);
+      if (ignore) return;
+      const { topIds, expandIds } = getInitialTreeIds(initialValue, nodes);
+      if (!topIds.length) {
+        await loadRoots();
+        return;
+      }
+      const topNodes = await getScopeNodes(topIds);
+      if (ignore) return;
+      topNodes.sort((a, b) => topIds.indexOf(a.id) - topIds.indexOf(b.id));
+      setRoots(topNodes);
+      const initialChildren: Record<string, ScopeUserNode[]> = {};
+      [...nodes, ...topNodes].forEach(node => {
+        if (node.children?.length) initialChildren[node.id] = node.children;
+      });
+      setChildrenMap(initialChildren);
+      loadedChildrenRef.current = new Set(Object.keys(initialChildren));
+      setExpanded(new Set(expandIds));
+      await Promise.all(
+        expandIds.map(async parentId => {
+          if (loadedChildrenRef.current.has(parentId)) return;
+          loadedChildrenRef.current.add(parentId);
+          try {
+            const children = await getScopeTreeNodes(parentId);
+            if (ignore) return;
+            const fallback = nodes.find(node => node.id === parentId)?.children ?? [];
+            setChildrenMap(current => ({
+              ...current,
+              [parentId]: children.length > 0 ? children : fallback,
+            }));
+          } catch {
+            loadedChildrenRef.current.delete(parentId);
+          }
+        }),
+      );
+    };
+
+    void loadInitialTree().catch(() => {
+      if (!ignore) void loadRoots();
     });
     return () => {
       ignore = true;
@@ -230,6 +328,30 @@ export const AccountScopeDialog = ({
     queryFn: () => getScopeNodes(selectedIdsKey ? selectedIdsKey.split(',') : []),
     enabled: open && selectedIds.length > 0,
   });
+
+  // 与老版 renderSummary 一致：已选只算 r+p，排除 x 单独展示
+  const includedIds = useMemo(
+    () => Array.from(new Set([...draft.scopeUserIds, ...draft.scopeSelfIds])),
+    [draft.scopeUserIds, draft.scopeSelfIds],
+  );
+  const excludedCount = draft.scopeExcludeIds.length;
+  const selectedNodeById = useMemo(
+    () => new Map((selectedNodes ?? []).map(node => [node.id, node])),
+    [selectedNodes],
+  );
+  const firstIncluded = includedIds.length === 1 ? selectedNodeById.get(includedIds[0]) : undefined;
+  const includedText =
+    includedIds.length === 1
+      ? firstIncluded
+        ? `${getScopeNodeDisplayName(firstIncluded)}${
+            firstIncluded.showId ? `（${firstIncluded.showId}）` : ''
+          }`
+        : includedIds[0]
+      : includedIds.length > 1
+        ? t('accountScope.selectedCount', { count: includedIds.length })
+        : '';
+  const excludedText =
+    excludedCount > 0 ? t('accountScope.excludedCount', { count: excludedCount }) : '';
 
   const { data: summary } = useQuery({
     queryKey: ['accountScopeDialogSummary', draft, server],
@@ -522,17 +644,9 @@ export const AccountScopeDialog = ({
       <div className="flex flex-col gap-4 py-4">
         <div className="bg-muted/40 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md px-3 py-2 text-xs">
           <span className="text-muted-foreground shrink-0">{t('accountScope.summaryTitle')}</span>
-          {selectedIds.length === 1 ? (
+          {includedText || excludedText ? (
             <span className="min-w-0 truncate">
-              {selectedNodes?.[0]
-                ? `${getScopeNodeDisplayName(selectedNodes[0])}${
-                    selectedNodes[0].showId ? `（${selectedNodes[0].showId}）` : ''
-                  }`
-                : selectedIds[0]}
-            </span>
-          ) : selectedIds.length > 1 ? (
-            <span className="shrink-0">
-              {t('accountScope.selectedCount', { count: selectedIds.length })}
+              {[includedText, excludedText].filter(Boolean).join(' · ')}
             </span>
           ) : (
             <span className="text-muted-foreground shrink-0">{t('common.NoData')}</span>

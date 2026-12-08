@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 /**
  * 账户范围接口层
  *
@@ -12,8 +11,6 @@
  *
  * 这些接口在 CrmUserController 中直接 @ResponseBody 返回裸数组/Map，没有 AjaxResult 包装；
  * normalizeList/normalizeObject 仅用于兼容其它部署形态。
- *
- * 默认调用真实接口；需要离线/本地假数据时设置 VITE_USE_MOCK_ACCOUNT_SCOPE=true。
  */
 import { apiFormPostCustom, apiGetCustom } from '@/api/client';
 import {
@@ -23,19 +20,8 @@ import {
   type ScopeSummary,
   type ScopeUserNode,
   DEFAULT_SCOPE_CONFIG,
-  getScopeNodeDisplayName,
   toAccountScopeRequest,
 } from './types';
-
-const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_ACCOUNT_SCOPE === 'true';
-
-const MOCK_DELAY_MS = 120;
-
-function withMockDelay<T>(data: T): Promise<T> {
-  // 返回副本，避免调用方修改 mock 常量
-  const clone = JSON.parse(JSON.stringify(data)) as T;
-  return new Promise(resolve => window.setTimeout(() => resolve(clone), MOCK_DELAY_MS));
-}
 
 /** 后端可能返回裸数组、AjaxResult.data 或 TableDataInfo.rows，这里统一拆包 */
 function normalizeList<T>(payload: unknown): T[] {
@@ -85,130 +71,11 @@ function normalizeScopeConfig(payload: unknown): ScopeConfig | null {
 }
 
 // ---------------------------------------------------------------------------
-// Mock 数据：仅用于本地开发，字段与 ScopeUserNode 对齐
-// ---------------------------------------------------------------------------
-
-const MOCK_ROOTS: ScopeUserNode[] = [
-  {
-    id: '1001',
-    lastName: '环宇',
-    name: '国际',
-    showId: 'A1001',
-    email: 'global@example.com',
-    level: 1,
-    levelName: '一级代理',
-    accountType: 2,
-    hasChildren: true,
-  },
-  {
-    id: '1002',
-    lastName: '启航',
-    name: '资本',
-    showId: 'A1002',
-    email: 'qihang@example.com',
-    level: 1,
-    levelName: '一级代理',
-    accountType: 3,
-    hasChildren: true,
-  },
-  {
-    id: '1003',
-    lastName: '星辰',
-    name: '金融',
-    showId: 'A1003',
-    email: 'star@example.com',
-    level: 1,
-    levelName: '一级代理',
-    accountType: 4,
-    hasChildren: true,
-  },
-];
-
-const MOCK_CHILDREN: Record<string, ScopeUserNode[]> = {
-  '1001': [
-    {
-      id: '2001',
-      lastName: '环宇国际',
-      name: '直属客户组',
-      showId: 'C2001',
-      inviter: '1001',
-      inviterChain: '1001,2001',
-      level: 2,
-      accountType: 1,
-      hasChildren: true,
-    },
-    {
-      id: '2002',
-      name: '环宇国际 - 直客组',
-      showId: 'C2002',
-      inviter: '1001',
-      inviterChain: '1001,2002',
-      level: 2,
-      accountType: 1,
-      hasChildren: false,
-    },
-  ],
-  '1002': [
-    {
-      id: '2003',
-      name: '启航资本 - 直属客户组',
-      showId: 'C2003',
-      inviter: '1002',
-      inviterChain: '1002,2003',
-      level: 2,
-      accountType: 1,
-      hasChildren: false,
-    },
-  ],
-  '1003': [
-    {
-      id: '2004',
-      name: '星辰金融 - 二级代理',
-      showId: 'C2004',
-      inviter: '1003',
-      inviterChain: '1003,2004',
-      level: 2,
-      accountType: 2,
-      hasChildren: false,
-    },
-  ],
-  '2001': [
-    {
-      id: '3001',
-      name: '环宇国际 - 终端客户 A',
-      showId: 'U3001',
-      inviter: '2001',
-      inviterChain: '1001,2001,3001',
-      level: 3,
-      accountType: 1,
-      hasChildren: false,
-    },
-  ],
-};
-
-const MOCK_ALL_NODES: ScopeUserNode[] = [...MOCK_ROOTS, ...Object.values(MOCK_CHILDREN).flat()];
-
-const mockSummary = (value: AccountScopeValue): ScopeSummary => {
-  const selectedIds = new Set([...value.scopeUserIds, ...value.scopeSelfIds]);
-  const excludedIds = new Set(value.scopeExcludeIds);
-  const nodes = MOCK_ALL_NODES.filter(
-    node => selectedIds.has(node.id) && !excludedIds.has(node.id),
-  );
-  return {
-    userCount: nodes.length,
-    dealAccountCount: nodes.length * 3,
-  };
-};
-
-// ---------------------------------------------------------------------------
 // 接口
 // ---------------------------------------------------------------------------
 
 /** 弹框默认配置；接口未就绪或返回异常时回退后端默认值，避免弹框不可用 */
 export async function getAccountScopeAdvancedDefault(): Promise<ScopeConfig> {
-  if (USE_MOCK) {
-    return withMockDelay({ ...DEFAULT_SCOPE_CONFIG });
-  }
   try {
     const res = await apiGetCustom<ScopeConfig | { data?: ScopeConfig }>(
       '/system/crmUser/accountScopeAdvancedDefault',
@@ -238,21 +105,6 @@ interface ScopeAgentRow {
 export async function searchScopeAgents(
   params: ScopeAgentSearchParams,
 ): Promise<{ rows: ScopeAgentOption[]; total: number }> {
-  if (USE_MOCK) {
-    const keyword = (params.keyword ?? '').trim().toLowerCase();
-    const rows = MOCK_ROOTS.filter(
-      node =>
-        !keyword ||
-        getScopeNodeDisplayName(node).toLowerCase().includes(keyword) ||
-        (node.showId ?? '').toLowerCase().includes(keyword) ||
-        (node.email ?? '').toLowerCase().includes(keyword),
-    ).map(node => ({
-      value: node.id,
-      label: `${getScopeNodeDisplayName(node)} (${node.showId ?? node.id})`,
-    }));
-    return withMockDelay({ rows, total: rows.length });
-  }
-
   const res = await apiFormPostCustom<{
     rows?: ScopeAgentRow[];
     total?: string | number;
@@ -274,9 +126,6 @@ export async function searchScopeAgents(
 
 /** 高级搜索：查询直属下级；parentId 为空时返回角色可见的根用户 */
 export async function getScopeTreeNodes(parentId: string): Promise<ScopeUserNode[]> {
-  if (USE_MOCK) {
-    return withMockDelay(parentId ? (MOCK_CHILDREN[parentId] ?? []) : MOCK_ROOTS);
-  }
   const res = await apiFormPostCustom<ScopeUserNode[] | { data?: ScopeUserNode[] }>(
     '/system/crmUser/scopeTreeNodes',
     { parentId },
@@ -286,9 +135,6 @@ export async function getScopeTreeNodes(parentId: string): Promise<ScopeUserNode
 
 /** 高级搜索：按 id 批量回显已勾选节点 */
 export async function getScopeNodes(ids: string[]): Promise<ScopeUserNode[]> {
-  if (USE_MOCK) {
-    return withMockDelay(MOCK_ALL_NODES.filter(node => ids.includes(node.id)));
-  }
   const res = await apiFormPostCustom<ScopeUserNode[] | { data?: ScopeUserNode[] }>(
     '/system/crmUser/scopeNodes',
     { ids: ids.join(',') },
@@ -298,19 +144,6 @@ export async function getScopeNodes(ids: string[]): Promise<ScopeUserNode[]> {
 
 /** 高级搜索：按名字 / ID / 邮箱搜索，空格分词（后端限制 50 条） */
 export async function searchScopeUsers(keyword: string): Promise<ScopeUserNode[]> {
-  if (USE_MOCK) {
-    const terms = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return withMockDelay(
-      MOCK_ALL_NODES.filter(node =>
-        terms.every(
-          term =>
-            getScopeNodeDisplayName(node).toLowerCase().includes(term) ||
-            (node.showId ?? '').toLowerCase().includes(term) ||
-            (node.email ?? '').toLowerCase().includes(term),
-        ),
-      ),
-    );
-  }
   const res = await apiFormPostCustom<ScopeUserNode[] | { data?: ScopeUserNode[] }>(
     '/system/crmUser/scopeSearch',
     { keyword },
@@ -328,9 +161,6 @@ export async function getScopeSummary(
   value: AccountScopeValue,
   server?: string,
 ): Promise<ScopeSummary> {
-  if (USE_MOCK) {
-    return withMockDelay(mockSummary(value));
-  }
   const fields = toAccountScopeRequest(value);
   const res = await apiFormPostCustom<ScopeSummary | { data?: ScopeSummary }>(
     '/system/crmUser/scopeSummary',

@@ -54,10 +54,16 @@ export const AccountScope = ({
   );
   const mapOption = useCallback((item: ScopeAgentOption) => item, []);
 
-  // 选中节点展示：1 个显示姓名+showId，多个显示 CRM 账户数量
+  // 摘要只统计勾选范围 + 仅本人；排除节点单独展示，与老版 renderSummary 一致
+  const includedIds = useMemo(
+    () => Array.from(new Set([...value.scopeUserIds, ...value.scopeSelfIds])),
+    [value.scopeUserIds, value.scopeSelfIds],
+  );
+  const excludedCount = value.scopeExcludeIds.length;
+  // 名称回显仍需要拉取全部节点（含排除节点），但计数不混在一起
   const selectedIds = useMemo(
-    () => [...value.scopeUserIds, ...value.scopeSelfIds, ...value.scopeExcludeIds],
-    [value.scopeUserIds, value.scopeSelfIds, value.scopeExcludeIds],
+    () => Array.from(new Set([...includedIds, ...value.scopeExcludeIds])),
+    [includedIds, value.scopeExcludeIds],
   );
   const selectedIdsKey = selectedIds.join(',');
   const { data: selectedNodes } = useQuery({
@@ -65,16 +71,27 @@ export const AccountScope = ({
     queryFn: () => getScopeNodes(selectedIdsKey.split(',')),
     enabled: selectedIds.length > 0,
   });
-  const selectionText =
-    selectedIds.length === 1
-      ? selectedNodes?.[0]
-        ? `${getScopeNodeDisplayName(selectedNodes[0])}${
-            selectedNodes[0].showId ? `（${selectedNodes[0].showId}）` : ''
+  const selectedNodeById = useMemo(
+    () => new Map((selectedNodes ?? []).map(node => [node.id, node])),
+    [selectedNodes],
+  );
+  const firstIncluded = includedIds.length === 1 ? selectedNodeById.get(includedIds[0]) : undefined;
+  const includedText =
+    includedIds.length === 1
+      ? firstIncluded
+        ? `${getScopeNodeDisplayName(firstIncluded)}${
+            firstIncluded.showId ? `（${firstIncluded.showId}）` : ''
           }`
-        : selectedIds[0]
-      : selectedIds.length > 1
-        ? t('accountScope.selectedCount', { count: selectedIds.length })
+        : includedIds[0]
+      : includedIds.length > 1
+        ? t('accountScope.selectedCount', { count: includedIds.length })
         : '';
+  const summaryText = [
+    includedText,
+    excludedCount > 0 && t('accountScope.excludedCount', { count: excludedCount }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const quickOptions = useMemo(
     () => [
@@ -93,7 +110,7 @@ export const AccountScope = ({
         <div
           className={cn(
             'relative w-64 shrink-0',
-            selectionText ? '[&_input]:pr-40' : '[&_input]:pr-8',
+            summaryText ? '[&_input]:pr-40' : '[&_input]:pr-8',
           )}
         >
           <RrhSearchSelect<ScopeAgentSearchParams, ScopeAgentOption>
@@ -110,12 +127,12 @@ export const AccountScope = ({
               onChange({ ...value, accounts: option.value, accountLabel: option.label });
             }}
           />
-          {hasAdvancedScope(value) && selectionText && (
+          {hasAdvancedScope(value) && summaryText && (
             <span
               className="text-muted-foreground absolute top-1/2 right-8 max-w-28 -translate-y-1/2 truncate text-xs"
-              title={selectionText}
+              title={summaryText}
             >
-              {selectionText}
+              {summaryText}
             </span>
           )}
           {hasAccountScope(value) && !disabled && (
