@@ -1,4 +1,5 @@
 import { RrhButton } from '@/components/common/RrhButton';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { Funnel, RefreshCcw, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -84,18 +85,29 @@ export const DepositRebateSettingsHistoryPage = () => {
     },
   );
 
-  const reset = () => {
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
     const newTimestamp = Date.now();
     setTimestamp(newTimestamp);
-    setParams({
-      accounts: '',
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
+      accounts: preserveAccountScope ? prev.accounts : '',
       historyFuzzyName: '',
       historyDealBJStartTime: dayjs().subtract(1, 'day').startOf('day').format('YYYY-MM-DD HH:mm'),
       historyDealBJEndTime: dayjs().endOf('day').format('YYYY-MM-DD HH:mm'),
       historyDealBJStartTimeRingOut: '',
       historyDealBJEndTimeRingOut: '',
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       timestamp: newTimestamp,
       serverId,
       serverGroupList: '',
@@ -106,9 +118,9 @@ export const DepositRebateSettingsHistoryPage = () => {
       type: '',
       accountGroupList: '',
       dealAccountGroupIds: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       entry: '',
-    });
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
   };
@@ -174,18 +186,21 @@ export const DepositRebateSettingsHistoryPage = () => {
       />
       <TableContentWrapper>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setOtherParams(prev => ({ ...prev, ticket: e }));
-              setPageNum(0);
-            }}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} server={serverId} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setOtherParams(prev => ({ ...prev, ticket: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex items-center justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

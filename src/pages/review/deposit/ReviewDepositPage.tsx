@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { ReviewDepositForm } from './ReviewDepositForm';
 import { AgentDepositDialog } from './components/AgentDepositDialog';
@@ -89,14 +90,25 @@ export const ReviewDepositPage = () => {
   useEffect(() => {
     setSumShow(false);
   }, [depositList]);
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       beginTime: '',
       endTime: '',
       inMoneyAccount: '',
-      accounts: '',
-    });
-    setOtherParams({
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       userId: '',
       status: '',
       verifyUserName: '',
@@ -107,10 +119,10 @@ export const ReviewDepositPage = () => {
       orderId: '',
       channelId: '',
       depositCurrency: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       roleId: '',
       emailOrPhone: '',
-    });
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
     setSumShow(false);
@@ -433,8 +445,9 @@ export const ReviewDepositPage = () => {
     <div>
       <PageInfo title={t('depositReview.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
             <RrhInputWithIcon
               key={resetKey}
               placeholder={t('common.pleaseInput', { field: t('table.nameOrLastNameOrId') })}
@@ -448,7 +461,7 @@ export const ReviewDepositPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <AgentDepositDialog onSuccess={() => refetchDepositList()} />
-            <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <Button variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </Button>
             <RrhDrawer

@@ -237,6 +237,13 @@ export type TradingHistoryParams = BasicParams & {
     selectOther?: string;
     historyFuzzyName?: string;
     accounts?: string;
+    /** 账户范围：伞下 a / 直客 d */
+    drirectFlag?: string;
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
     historyDealBJStartTime?: string;
     historyDealBJEndTime?: string;
     historyCloseStartTime?: string;

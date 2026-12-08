@@ -10,7 +10,6 @@ import { useForm } from 'react-hook-form';
 import { WithdrawListParams } from '@/api/hooks/review';
 import { Dispatch, SetStateAction } from 'react';
 import { formatDate } from '@/lib/utils';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 import { accountTypeOptions, withDrawStatusOptions } from '@/lib/const';
 import { FormCrmUserMultiSelect } from '@/components/form/FormCrmUserMultiSelect';
@@ -54,7 +53,7 @@ export const ReviewWithdrawalForm = ({
   setOtherParams: Dispatch<SetStateAction<Omit<WithdrawListParams, 'params'>>>;
   loading: boolean;
   withdrawMethodList: { id: string; name: string }[];
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: WithdrawListParams['params'];
   otherParams: Omit<WithdrawListParams, 'params'>;
 }) => {
@@ -87,12 +86,10 @@ export const ReviewWithdrawalForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
+
       userId: data.name,
       status: data.verifyStatus,
       verifyUserName: data.verifyUserName,
@@ -101,29 +98,31 @@ export const ReviewWithdrawalForm = ({
       login: data.tradeAccount,
       orderNum: data.orderNumber,
       exceptionFlag: data.status,
-      accounts: selectedAccounts.id,
+      accounts: otherParams.accounts,
       inviters: data.inviters ? data.inviters.join(',') : '',
       accountTypes: data.accountTypes ? data.accountTypes.join(',') : '',
       channelIds: data.channelIds ? data.channelIds.join(',') : '',
       orderId: data.orderId,
       roleId: data.roleId,
       emailOrPhone: data.emailOrPhone,
-    });
-    setParams({
+    }));
+    setParams(prev => ({
+      ...prev,
+
       beginTime: formatDate(data.submitTime.from),
       endTime: formatDate(data.submitTime.to),
       outMoneyAccount: data.outAccountType,
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       finishBeginTime: formatDate(data.finishTime.from),
       finishEndTime: formatDate(data.finishTime.to),
       verifyBeginTime: formatDate(data.verifyTime.from),
       verifyEndTime: formatDate(data.verifyTime.to),
       payBeginTime: formatDate(data.payTime.from),
       payEndTime: formatDate(data.payTime.to),
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       name: '',
       withdrawWay: '',
@@ -285,9 +284,6 @@ export const ReviewWithdrawalForm = ({
           { label: t('table.wallet'), value: '2' },
         ]}
       />
-
-      <SelectUpperDropdown />
-
       <FormCrmRoleSelect<FormData>
         verticalLabel
         name="roleId"

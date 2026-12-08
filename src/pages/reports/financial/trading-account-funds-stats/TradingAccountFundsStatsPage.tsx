@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { Button } from '@/components/ui/button';
 import {
@@ -56,18 +57,27 @@ export function TradingAccountFundsStatsPage() {
     { enabled: !!serverId },
   );
 
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       serverGroupList: '',
       fuzzyAccount: '',
       fuzzyName: '',
       statisticStartTime: '',
       statisticEndTime: '',
-      accounts: '',
-    });
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setCommonParams({
       serverGroup: '',
-      accounts: '',
+      accounts: preserveAccountScope ? params.accounts : '',
       accountGroupList: '',
     });
     setResetKey(k => k + 1);
@@ -271,8 +281,9 @@ export function TradingAccountFundsStatsPage() {
     <div>
       <PageInfo title={t('tradingAccountFundsStats.title')} desc={t('common.tips')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} server={serverId} />
             <RrhInputWithIcon
               key={resetKey}
               placeholder={t('table.nameOrEmail')}
@@ -288,7 +299,7 @@ export function TradingAccountFundsStatsPage() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <Button variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </Button>
             <RrhDrawer

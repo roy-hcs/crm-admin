@@ -13,7 +13,6 @@ import { useChannelList } from '@/api/hooks/system/system';
 import { formatDate } from '@/lib/utils';
 import { PaymentOrderListParams } from '@/api/hooks/report';
 import { BasicParams } from '@/api/hooks/review/types';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -36,7 +35,7 @@ export const PaymentOrdersForm = ({
   setCommonParams: Dispatch<
     SetStateAction<Omit<PaymentOrderListParams, 'params' | keyof BasicParams>>
   >;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: PaymentOrderListParams['params'];
   commonParams: Omit<PaymentOrderListParams, 'params' | keyof BasicParams>;
 }) => {
@@ -55,27 +54,25 @@ export const PaymentOrdersForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
+    reset(true);
+    setParams(prev => ({
+      ...prev,
+
       userName: data.userName,
       account: data.account,
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       operationStart: formatDate(data.operationTime.from),
       operationEnd: formatDate(data.operationTime.to),
-    });
+    }));
     setCommonParams({
       channelId: data.channelId,
       orderStatus: data.orderStatus,
       orderId: data.orderId,
-      accounts: selectedAccounts.id,
+      accounts: params.accounts,
     });
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset();
   };
 
@@ -126,7 +123,6 @@ export const PaymentOrdersForm = ({
           field: t('table.orderNumber'),
         })}
       />
-      <SelectUpperDropdown />
       <FormField
         name="operationTime"
         render={() => (

@@ -1,4 +1,5 @@
 import { usePositionOrderList, PositionOrderParams, PositionOrderItem } from '@/api/hooks/report';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { useServerList } from '@/api/hooks/system/system';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
@@ -172,24 +173,35 @@ export const PositionOrderPage = () => {
     return formatTotalVolume(total, selectedServer?.serviceType || 0);
   }, [positionOrderList?.totalList, selectedServer?.serviceType]);
 
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       random: new Date().getTime() + '' + Math.floor(Math.random() * 100 + 1),
       positionFuzzyName: '',
       positionFuzzyLogin: '',
       positionFuzzySymbol: '',
       positionFuzzyTicket: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       positionDealBJStartTime: '',
       positionDealBJEndTime: '',
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       server: serverList?.rows[0].id || '',
       serverGroupList: '',
       type: '',
       accountGroupList: '',
-      accounts: '',
-    });
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
   };
@@ -328,18 +340,21 @@ export const PositionOrderPage = () => {
       <PageInfo title={t('positionOrderPage.positionOrder')} />
       <TableContentWrapper>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setParams(prev => ({ ...prev, positionFuzzyTicket: e }));
-              setPageNum(0);
-            }}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setParams(prev => ({ ...prev, positionFuzzyTicket: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex items-center justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer
