@@ -10,7 +10,6 @@ import { useForm } from 'react-hook-form';
 import { Dispatch, SetStateAction } from 'react';
 import { formatDate } from '@/lib/utils';
 import { BasicParams } from '@/api/types';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -31,7 +30,7 @@ export const WalletBalanceForm = ({
   setParams: Dispatch<SetStateAction<WalletBalanceParams['params']>>;
   setOtherParams: Dispatch<SetStateAction<{ accounts: string }>>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: WalletBalanceParams['params'];
   otherParams: Omit<WalletBalanceParams, 'params' | keyof BasicParams>;
 }) => {
@@ -46,25 +45,23 @@ export const WalletBalanceForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setOtherParams({
-      accounts: selectedAccounts.id,
-    });
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
+
+      accounts: otherParams.accounts,
+    }));
     setParams(pre => ({
       ...pre,
       fuzzyName: data.name,
       email: data.email,
       timeStart: formatDate(data.time.from),
       timeEnd: formatDate(data.time.to),
-      accounts: selectedAccounts.label,
+      accounts: pre.accounts,
     }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       name: '',
       email: '',
@@ -110,9 +107,6 @@ export const WalletBalanceForm = ({
           </FormItem>
         )}
       />
-
-      <SelectUpperDropdown />
-
       <div className="bg-background absolute inset-x-0 bottom-0 flex justify-end gap-4 p-4">
         <RrhButton type="reset" variant="outline" onClick={onReset}>
           <RefreshCcw className="size-3.5" />

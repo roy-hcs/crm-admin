@@ -74,6 +74,15 @@ export const ALLOWLIST: AllowlistEntry[] = [
     expires: '2026-12-22',
     owner: 'kb-sync',
   },
+  {
+    method: 'GET',
+    path: '/system/crmUser/accountScopeAdvancedDefault',
+    reason:
+      '后端新增接口（atlas 版本差）：后端已确认提供 GET /system/crmUser/accountScopeAdvancedDefault，返回 includeSelfDefault / maxRoots；本地后端仓库与当前 admin-paths.json 快照尚未包含该新增映射，待后端代码合入并周更导出后删除本条目',
+    date: '2026-12-08',
+    expires: '2026-12-22',
+    owner: 'account-scope',
+  },
   // 2026-11-15 收口：原 #3（GET /system/crmInfoVerify/viewDetailInfo/{param}/{param}）
   // ——atlas 提取器缺陷由 eceb037 修复，本轮 weekly+export 后双参 route 进快照，
   // 重生 admin-paths.json 使 C5 stale 断言按设计判红，再删条目收口；断言/调用点未动。

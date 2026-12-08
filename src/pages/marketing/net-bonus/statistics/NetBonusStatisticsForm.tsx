@@ -11,7 +11,6 @@ import { NetBonusRewardStatisticsListParams } from '@/api/hooks/marketing';
 import { formatDate } from '@/lib/utils';
 import { RrhForm } from '@/components/form/RrhForm';
 import { BasicParams } from '@/api/types';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { FormSelect } from '@/components/form/FormSelect';
 import { crmAccountTypeOptions } from '@/lib/const';
 import { FormMonthPicker } from '@/components/form/FormMonthPicker';
@@ -22,8 +21,6 @@ type FormData = {
   accountType: string;
   bonusMonth: string;
   time: { from: string; to: string };
-  accounts: string;
-  directFlag: string;
 };
 
 export const NetBonusStatisticsForm = ({
@@ -38,7 +35,7 @@ export const NetBonusStatisticsForm = ({
     SetStateAction<Omit<NetBonusRewardStatisticsListParams, 'params' | keyof BasicParams>>
   >;
   setParams: Dispatch<SetStateAction<NetBonusRewardStatisticsListParams['params']>>;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: NetBonusRewardStatisticsListParams['params'];
   otherParams: Omit<NetBonusRewardStatisticsListParams, 'params' | keyof BasicParams>;
   loading: boolean;
@@ -53,13 +50,11 @@ export const NetBonusStatisticsForm = ({
         from: params.beginTime || '',
         to: params.endTime || '',
       },
-      accounts: params.agentUserId || '',
-      directFlag: params.drirectFlag || 'a',
     },
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
+    reset(true);
     setOtherParams({
       userName: data.userName,
       accountType: data.accountType,
@@ -69,20 +64,16 @@ export const NetBonusStatisticsForm = ({
       ...pre,
       beginTime: formatDate(data.time.from),
       endTime: formatDate(data.time.to),
-      agentUserId: data.accounts,
-      directFlag: data.directFlag,
     }));
   };
 
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       userName: '',
       accountType: '',
       bonusMonth: '',
       time: { from: '', to: '' },
-      accounts: '',
-      directFlag: 'a',
     });
   };
 
@@ -126,21 +117,6 @@ export const NetBonusStatisticsForm = ({
           </FormItem>
         )}
       />
-      <div className="flex flex-col gap-2">
-        <label>{t('CRMAccountPage.AccountRange')}</label>
-        <div className="flex w-full gap-1">
-          <SelectUpperDropdown className="w-full flex-1" labelShow={false} />
-          <FormSelect
-            name="directFlag"
-            placeholder={t('common.pleaseSelect')}
-            showRowValue={false}
-            options={[
-              { label: t('table.underTheUmbrella'), value: 'a' },
-              { label: t('customerTracking.directBroker'), value: 'd' },
-            ]}
-          />
-        </div>
-      </div>
       <div className="bg-background absolute inset-x-0 bottom-0 flex justify-end gap-4 p-4">
         <RrhButton type="reset" variant="outline" onClick={onReset}>
           <RefreshCcw className="size-3.5" />

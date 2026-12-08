@@ -27,6 +27,11 @@ import { BatchWalletDialog } from './components/BatchWalletDialog';
 import { useTabActions } from '@/hooks/useTabActions';
 import { WalletBalanceAdjustDialog } from './components/WalletBalanceAdjustDialog';
 import { toast } from 'sonner';
+import {
+  AccountScope,
+  EMPTY_ACCOUNT_SCOPE,
+  useAccountScopeToolbar,
+} from '@/components/common/AccountScope';
 
 export const WalletAccountsPage = () => {
   const [params, setParams] = useState<WalletAccountsListParams['params']>({
@@ -43,6 +48,11 @@ export const WalletAccountsPage = () => {
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [resetKey, setResetKey] = useState(0);
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
   const [deleteAlert, setDeleteAlert] = useState(false);
   const [id, setId] = useState('');
   const { t } = useTranslation();
@@ -91,17 +101,29 @@ export const WalletAccountsPage = () => {
     setSumShow(false);
   }, [data]);
 
-  const reset = () => {
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
     setParams(pre => ({
-      ...pre,
+      ...(preserveAccountScope ? pre : {}),
       threeCons: '',
       regStartTime: '',
       regEndTime: '',
+      ...(preserveAccountScope
+        ? {}
+        : {
+            drirectFlag: 'a',
+            scopeUserIds: '',
+            scopeSelfIds: '',
+            scopeExcludeIds: '',
+            scopeMode: EMPTY_ACCOUNT_SCOPE.scopeMode,
+            scopeIncludeSelf: '1',
+          }),
     }));
-    setOtherParams({
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
       currency: '',
-      accounts: '',
-    });
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
   };
@@ -231,19 +253,22 @@ export const WalletAccountsPage = () => {
     <div>
       <PageInfo title={t('walletAccountsPage.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex items-center justify-between">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', { field: t('table.nameOrId') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setParams(prev => ({ ...prev, threeCons: e }));
-              setPageNum(0);
-            }}
-          />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', { field: t('table.nameOrId') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setParams(prev => ({ ...prev, threeCons: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex items-center justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

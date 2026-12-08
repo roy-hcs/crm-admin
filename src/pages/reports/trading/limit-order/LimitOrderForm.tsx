@@ -16,7 +16,6 @@ import { useForm } from 'react-hook-form';
 import { formatDate } from '@/lib/utils';
 import { Dispatch, SetStateAction } from 'react';
 import { BasicParams } from '@/api/types';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -48,7 +47,7 @@ export const LimitOrderForm = ({
     SetStateAction<Omit<LimitOrderListParams, 'params' | keyof BasicParams>>
   >;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: LimitOrderListParams['params'];
   otherParams: Omit<LimitOrderListParams, 'params' | keyof BasicParams>;
 }) => {
@@ -78,29 +77,29 @@ export const LimitOrderForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
+
       server: data.serverId,
       serverGroupList: data.serverGroupList.join(','),
-      accounts: selectedAccounts.id,
-    });
-    setParams({
+      accounts: otherParams.accounts,
+    }));
+    setParams(prev => ({
+      ...prev,
+
       positionFuzzyType: data.type,
       positionFuzzyName: data.name,
       positionFuzzyLogin: data.login,
       positionFuzzySymbol: data.symbol,
       positionFuzzyTicket: data.ticket,
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       positionDealBJStartTime: formatDate(data.openTime.from),
       positionDealBJEndTime: formatDate(data.openTime.to),
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       serverId: '',
       serverGroupList: [],
@@ -201,8 +200,6 @@ export const LimitOrderForm = ({
         label={t('table.tradingAccount')}
         placeholder={t('common.pleaseInput', { field: t('table.tradingAccount') })}
       />
-      <SelectUpperDropdown />
-
       <FormField
         name="openTime"
         render={() => (

@@ -2,7 +2,7 @@ import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { Funnel, RefreshCcw, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageInfo } from '@/components/common/PageInfo';
 import { CRMColumnDef, DataTable } from '@/components/table';
@@ -20,6 +20,12 @@ import { ExportButton } from '@/components/common/ExportButton';
 import { NetBonusStatisticsForm } from './NetBonusStatisticsForm';
 import { crmAccountTypeOptions } from '@/lib/const';
 import { RrhSorter } from '@/components/common/RrhSorter';
+import {
+  AccountScope,
+  EMPTY_ACCOUNT_SCOPE,
+  toAccountScopeRequest,
+  type AccountScopeValue,
+} from '@/components/common/AccountScope';
 
 export const NetBonusStatisticsPage = () => {
   const [params, setParams] = useState<NetBonusRewardStatisticsListParams['params']>({
@@ -37,6 +43,7 @@ export const NetBonusStatisticsPage = () => {
   });
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [accountScope, setAccountScope] = useState<AccountScopeValue>({ ...EMPTY_ACCOUNT_SCOPE });
 
   const [orderByColumn, setOrderByColumn] = useState<string>(
     'personalAvgNet desc,statisticsTime desc',
@@ -55,13 +62,23 @@ export const NetBonusStatisticsPage = () => {
     },
   });
 
-  const reset = () => {
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) setAccountScope({ ...EMPTY_ACCOUNT_SCOPE });
     setParams(pre => ({
       ...pre,
       beginTime: '',
       endTime: '',
-      agentUserId: '',
-      drirectFlag: 'a',
+      agentUserId: preserveAccountScope ? pre.agentUserId : '',
+      drirectFlag: preserveAccountScope ? pre.drirectFlag : 'a',
+      ...(preserveAccountScope
+        ? {}
+        : {
+            scopeUserIds: '',
+            scopeSelfIds: '',
+            scopeExcludeIds: '',
+            scopeMode: EMPTY_ACCOUNT_SCOPE.scopeMode,
+            scopeIncludeSelf: '1',
+          }),
     }));
     setOtherParams({
       userName: '',
@@ -70,6 +87,23 @@ export const NetBonusStatisticsPage = () => {
     });
     setPageNum(0);
   };
+
+  // 与奖励记录页一致：后端从 params[agentUserId] + params[drirectFlag] 读快捷范围。
+  const handleScopeChange = useCallback((next: AccountScopeValue) => {
+    setAccountScope(next);
+    const fields = toAccountScopeRequest(next);
+    setParams(prev => ({
+      ...prev,
+      agentUserId: fields.accounts,
+      drirectFlag: fields.params.drirectFlag || 'a',
+      scopeUserIds: fields.params.scopeUserIds,
+      scopeSelfIds: fields.params.scopeSelfIds,
+      scopeExcludeIds: fields.params.scopeExcludeIds,
+      scopeMode: fields.params.scopeMode,
+      scopeIncludeSelf: fields.params.scopeIncludeSelf,
+    }));
+    setPageNum(0);
+  }, []);
 
   const allColumns = useMemo<CRMColumnDef<NetBonusRewardRow, unknown>[]>(
     () => [
@@ -224,20 +258,23 @@ export const NetBonusStatisticsPage = () => {
     <div>
       <PageInfo title={t('netBonus.netBonusRewardReport')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
-            <RrhInputWithIcon
-              placeholder={t('common.pleaseInput', { field: t('common.account.type.user') })}
-              className="h-9"
-              leftIcon={<Search className="size-4 cursor-pointer" />}
-              onLeftIconClick={e => {
-                setOtherParams(prev => ({ ...prev, userName: e }));
-                setPageNum(0);
-              }}
-            />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={handleScopeChange} />
+            <div className="w-67 max-w-sm">
+              <RrhInputWithIcon
+                placeholder={t('common.pleaseInput', { field: t('common.account.type.user') })}
+                className="h-9"
+                leftIcon={<Search className="size-4 cursor-pointer" />}
+                onLeftIconClick={e => {
+                  setOtherParams(prev => ({ ...prev, userName: e }));
+                  setPageNum(0);
+                }}
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+          <div className="flex items-center justify-end gap-2">
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

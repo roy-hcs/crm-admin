@@ -16,7 +16,6 @@ import { formatDate } from '@/lib/utils';
 import { BasicParams } from '@/api/types';
 import { useGroupFetcher } from '@/hooks/useGroupFetcher';
 import { useServerIdAutoFill } from '@/hooks/useServerIdAutoFill';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -49,7 +48,7 @@ export const TradingAccountsForm = ({
   initialServerId?: string;
   setServerId: (id: string) => void;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: CrmDealAccountListParams['params'];
   otherParams: Omit<CrmDealAccountListParams, 'params' | keyof BasicParams>;
   dealAccountGroup: { label: string; value: string }[];
@@ -73,28 +72,28 @@ export const TradingAccountsForm = ({
   useServerIdAutoFill(form, initialServerId, serverOptions);
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
+    reset(true);
+    setParams(prev => ({
+      ...prev,
+
       regStartTime: formatDate(data.Time.from),
       regEndTime: formatDate(data.Time.to),
       fuzzyAccount: data.fuzzyAccount,
       fuzzyName: data.fuzzyName,
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       threeCons: data.threeCons,
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...prev,
+
       serverGroupList: data.serverGroupList,
-      accounts: selectedAccounts.id,
+      accounts: otherParams.accounts,
       accountGroupList: data.accountGroupList,
-    });
+    }));
     setServerId(data.serverId);
   };
   const onReset = () => {
-    reset();
+    reset(true);
     setServerId(initialServerId || '');
     form.reset();
   };
@@ -147,7 +146,6 @@ export const TradingAccountsForm = ({
           field: t('tradingAccountTransactions.name'),
         })}
       />
-      <SelectUpperDropdown />
       <FormMultiSelect
         name="accountGroupList"
         label={t('table.accountGroup')}

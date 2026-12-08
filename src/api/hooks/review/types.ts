@@ -185,11 +185,18 @@ export type InternalTransferListParams = BasicParams & {
   verifyUserName?: string;
   dealTicket?: string | number;
   emailOrPhone?: string;
+  accounts?: string;
   params: {
     fuzzyStartTime?: string;
     fuzzyEndTime?: string;
     fuzzyOutAccount?: string;
     fuzzyInAccount?: string;
+    drirectFlag?: string;
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
   };
 };
 

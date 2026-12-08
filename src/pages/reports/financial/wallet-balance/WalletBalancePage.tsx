@@ -8,6 +8,7 @@ import {
   WalletBalanceParams,
 } from '@/api/hooks/report';
 import { RrhButton } from '@/components/common/RrhButton';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { Funnel, RefreshCcw, Search } from 'lucide-react';
@@ -91,18 +92,27 @@ export const WalletBalancePage = () => {
     setSumShow(false);
   }, [walletBalanceList]);
 
-  const reset = () => {
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
     setParams(pre => ({
-      ...pre,
+      ...(preserveAccountScope ? pre : {}),
       fuzzyName: '',
       email: '',
       timeStart: '',
       timeEnd: '',
-      accounts: '',
+      accounts: preserveAccountScope ? pre.accounts : '',
     }));
-    setOtherParams({
-      accounts: '',
-    });
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
     setSumShow(false);
@@ -181,19 +191,22 @@ export const WalletBalancePage = () => {
     <div>
       <PageInfo title={t('walletBalancePage.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex items-center justify-between">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setParams(prev => ({ ...prev, positionFuzzyTicket: e }));
-              setPageNum(0);
-            }}
-          />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setParams(prev => ({ ...prev, positionFuzzyTicket: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

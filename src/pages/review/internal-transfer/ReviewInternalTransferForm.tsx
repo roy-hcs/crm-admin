@@ -34,7 +34,7 @@ export const ReviewInternalTransferForm = ({
   setParams: Dispatch<SetStateAction<InternalTransferListParams['params']>>;
   setOtherParams: Dispatch<SetStateAction<Omit<InternalTransferListParams, 'params'>>>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: InternalTransferListParams['params'];
   otherParams: Omit<InternalTransferListParams, 'params'>;
 }) => {
@@ -53,23 +53,26 @@ export const ReviewInternalTransferForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
       userId: data.name,
       status: data.status,
       dealTicket: String(data.dealTicket || ''),
       verifyUserName: data.verifyUserName,
       emailOrPhone: data.emailOrPhone,
-    });
-    setParams({
+      accounts: prev.accounts,
+    }));
+    setParams(prev => ({
+      ...prev,
       fuzzyStartTime: formatDate(data.submitTime.from),
       fuzzyEndTime: formatDate(data.submitTime.to),
       fuzzyOutAccount: data.outAccount,
       fuzzyInAccount: data.inAccount,
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       name: '',
       status: '',

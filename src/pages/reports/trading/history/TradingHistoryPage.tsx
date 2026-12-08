@@ -6,7 +6,7 @@ import {
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { Funnel, RefreshCcw, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { BasicParams } from '@/api/types';
@@ -23,6 +23,12 @@ import { TradingHistoryForm } from './components/TradingHistoryForm';
 import { BatchDeleteDialog } from './components/BatchDeleteDialog';
 import { useInitServerId } from '@/hooks/useInitServerId';
 import { ExportButton } from '@/components/common/ExportButton';
+import {
+  AccountScope,
+  EMPTY_ACCOUNT_SCOPE,
+  toAccountScopeRequest,
+  type AccountScopeValue,
+} from '@/components/common/AccountScope';
 
 const formatVolume = (volume: number | null, serverType: number) => {
   if (volume === null) {
@@ -168,6 +174,24 @@ export const TradingHistoryPage = () => {
     breedGroup: '',
   });
 
+  // 账户范围：代理 + 伞下/直客 + 高级搜索，统一收敛到公用组件的值对象
+  const [accountScope, setAccountScope] = useState<AccountScopeValue>({
+    ...EMPTY_ACCOUNT_SCOPE,
+  });
+
+  const handleScopeChange = useCallback((next: AccountScopeValue) => {
+    setAccountScope(next);
+    // 与后端契约一致：accounts 在顶层，其余 scope 字段在 params 里；
+    // 高级勾选生效时不再提交快捷范围（后端高级搜索优先）。
+    const fields = toAccountScopeRequest(next);
+    setParams(prev => ({
+      ...prev,
+      ...fields.params,
+    }));
+    setOtherParams(prev => ({ ...prev, accounts: fields.accounts }));
+    setPageNum(0);
+  }, []);
+
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [resetKey, setResetKey] = useState(0);
@@ -197,16 +221,26 @@ export const TradingHistoryPage = () => {
     },
   );
 
-  const reset = () => {
-    setParams({
+  const reset = (preserveAccountScope = false) => {
+    setParams(prev => ({
       selectOther: '',
       historyDealBJStartTime: '',
       historyDealBJEndTime: '',
       historyCloseStartTime: '',
       historyCloseEndTime: '',
-      accounts: '',
-    });
-    setOtherParams({
+      historyFuzzyName: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
+      drirectFlag: preserveAccountScope ? prev.drirectFlag : 'a',
+      scopeUserIds: preserveAccountScope ? prev.scopeUserIds : '',
+      scopeSelfIds: preserveAccountScope ? prev.scopeSelfIds : '',
+      scopeExcludeIds: preserveAccountScope ? prev.scopeExcludeIds : '',
+      scopeMode: preserveAccountScope ? prev.scopeMode : EMPTY_ACCOUNT_SCOPE.scopeMode,
+      scopeIncludeSelf: preserveAccountScope ? prev.scopeIncludeSelf : '1',
+    }));
+    if (!preserveAccountScope) {
+      setAccountScope({ ...EMPTY_ACCOUNT_SCOPE });
+    }
+    setOtherParams(prev => ({
       serverType: server?.rows?.[0]?.serviceType?.toString() || '',
       serverId: server?.rows?.[0]?.id || '',
       serverGroupList: '',
@@ -216,10 +250,10 @@ export const TradingHistoryPage = () => {
       ticket: '',
       login: '',
       accountGroupList: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       positionID: '',
       entry: '',
-    });
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
   };
@@ -429,18 +463,21 @@ export const TradingHistoryPage = () => {
       <PageInfo title={t('tradingHistoryPage.tradingHistory')} />
       <TableContentWrapper>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setOtherParams(prev => ({ ...prev, ticket: e }));
-              setPageNum(0);
-            }}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={handleScopeChange} server={serverId} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setOtherParams(prev => ({ ...prev, ticket: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex items-center justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

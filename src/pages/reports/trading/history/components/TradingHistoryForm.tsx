@@ -16,7 +16,6 @@ import { formatDate } from '@/lib/utils';
 import { Dispatch, SetStateAction } from 'react';
 import { BasicParams } from '@/api/types';
 import { TradingHistoryParams } from '@/api/hooks/report';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -28,7 +27,6 @@ type FormData = {
   name: string;
   login: string;
   accountGroupList: string[];
-  accounts: string;
   positionID: string;
   entryList: string[];
   holdDurationBucketList: string[];
@@ -53,7 +51,7 @@ export const TradingHistoryForm = ({
   >;
   setParams: Dispatch<SetStateAction<TradingHistoryParams['params']>>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: TradingHistoryParams['params'];
   otherParams: Omit<TradingHistoryParams, 'params' | keyof BasicParams>;
 }) => {
@@ -67,7 +65,6 @@ export const TradingHistoryForm = ({
       ticket: otherParams.ticket || '',
       name: params.historyFuzzyName || '',
       login: otherParams.login || '',
-      accounts: otherParams.accounts || '',
       positionID: otherParams.positionID || '',
       entryList: otherParams.entry ? otherParams.entry.split(',') : [],
       holdDurationBucketList: params.holdDurationBucket ? params.holdDurationBucket.split(',') : [],
@@ -93,44 +90,42 @@ export const TradingHistoryForm = ({
   const selectedServer = serverList.find(item => item.id === form.watch('serverId'));
 
   const onSubmit = (data: FormData) => {
-    reset();
+    // 抽屉提交时保留工具栏的账户范围，避免整表筛选覆盖公用组件的值
+    reset(true);
     const selectedServer = serverList.find(item => item.id === data.serverId);
     if (!selectedServer) return;
-    // 需要一个函数来处理selectOther的值，当data中除了serverId之外，任意一个字段值不为空（其中openTime和closeTime对应from和to有值）时，selectOther值为‘1’，否则为‘0’
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
-      selectOther: Object.keys(data).some(key => {
-        if (
-          key === 'accountGroupList' ||
-          key === 'serverGroupList' ||
-          key === 'entryList' ||
-          key === 'holdDurationBucketList'
-        ) {
-          return data[key] && data[key].length > 0;
-        }
-        if (key === 'openTime' || key === 'closeTime') {
-          return data[key].from || data[key].to;
-        }
-        if (key !== 'serverId') {
-          return data[key as keyof FormData];
-        }
-        return false;
-      })
-        ? '1'
-        : '0',
+    // 当 data 中除了 serverId 之外任意一个字段有值（日期取 from/to）时，selectOther 置 1
+    const hasOtherFilter = Object.keys(data).some(key => {
+      if (
+        key === 'accountGroupList' ||
+        key === 'serverGroupList' ||
+        key === 'entryList' ||
+        key === 'holdDurationBucketList'
+      ) {
+        return data[key].length > 0;
+      }
+      if (key === 'openTime' || key === 'closeTime') {
+        return data[key].from || data[key].to;
+      }
+      if (key !== 'serverId') {
+        return data[key as keyof FormData];
+      }
+      return false;
+    });
+    setParams(prev => ({
+      ...prev,
+      selectOther: hasOtherFilter ? '1' : '0',
       historyDealBJStartTime: formatDate(data.openTime.from),
       historyDealBJEndTime: formatDate(data.openTime.to),
       historyCloseStartTime: formatDate(data.closeTime.from),
       historyCloseEndTime: formatDate(data.closeTime.to),
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       historyFuzzyName: data.name,
       holdDurationBucket: data.holdDurationBucketList.join(','),
       dealEntry: data.entryList.join(','),
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...prev,
       serverType: selectedServer.serviceType.toString(),
       serverId: selectedServer.id,
       serverGroupList: data.serverGroupList.join(','),
@@ -143,13 +138,14 @@ export const TradingHistoryForm = ({
       ticket: data.ticket,
       login: data.login,
       accountGroupList: data.accountGroupList.join(','),
-      accounts: selectedAccounts.id,
+      accounts: prev.accounts,
       positionID: data.positionID || '',
       entry: '',
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    // 抽屉内的重置只清抽屉字段，工具栏账户范围保持原样
+    reset(true);
     form.reset();
   };
 
@@ -244,7 +240,6 @@ export const TradingHistoryForm = ({
           })) || []
         }
       />
-      <SelectUpperDropdown />
       {selectedServer?.serviceType === 1 && (
         <FormInput
           name="positionID"

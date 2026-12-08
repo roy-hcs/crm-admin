@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { formatDate } from '@/lib/utils';
 import { Dispatch, SetStateAction } from 'react';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -50,7 +49,7 @@ export const PositionOrderForm = ({
   setParams: Dispatch<SetStateAction<PositionOrderParams['params']>>;
   setOtherParams: Dispatch<SetStateAction<Omit<PositionOrderParams, 'params'>>>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: PositionOrderParams['params'];
   otherParams: Omit<PositionOrderParams, 'params'>;
 }) => {
@@ -83,31 +82,31 @@ export const PositionOrderForm = ({
   const { data: dealAccountGroupListData } = useGetDealAccountGroupList();
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
+
       server: data.serverId,
       serverGroupList: data.serverGroupList.join(','),
       type: data.type,
       accountGroupList: data.accountGroupList.join(','),
-      accounts: selectedAccounts.id,
-    });
-    setParams({
+      accounts: otherParams.accounts,
+    }));
+    setParams(prev => ({
+      ...prev,
+
       random: new Date().getTime() + '' + Math.floor(Math.random() * 100 + 1),
       positionFuzzyName: data.name,
       positionFuzzyLogin: data.login,
       positionFuzzySymbol: data.symbol,
       positionFuzzyTicket: data.ticket,
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       positionDealBJStartTime: formatDate(data.openTime.from),
       positionDealBJEndTime: formatDate(data.openTime.to),
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       serverId: '',
       serverGroupList: [],
@@ -212,8 +211,6 @@ export const PositionOrderForm = ({
           })) || []
         }
       />
-      <SelectUpperDropdown />
-
       <FormField
         name="openTime"
         render={() => (

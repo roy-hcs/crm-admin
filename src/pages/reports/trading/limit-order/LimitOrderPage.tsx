@@ -1,4 +1,5 @@
 import { useLimitOrderList, LimitOrderListParams, LimitOrderListItem } from '@/api/hooks/report';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { useServerList } from '@/api/hooks/system/system';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
@@ -123,22 +124,33 @@ export const LimitOrderPage = () => {
     },
     { enabled: otherParams.server !== '' },
   );
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       positionFuzzyType: '',
       positionFuzzyName: '',
       positionFuzzyLogin: '',
       positionFuzzySymbol: '',
       positionFuzzyTicket: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       positionDealBJStartTime: '',
       positionDealBJEndTime: '',
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       server: '',
       serverGroupList: '',
-      accounts: '',
-    });
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setPageNum(0);
   };
   const allColumns = useMemo<CRMColumnDef<LimitOrderListItem, unknown>[]>(
@@ -243,18 +255,21 @@ export const LimitOrderPage = () => {
     <div>
       <PageInfo title={t('limitOrderPage.limitOrder')} />
       <TableContentWrapper>
-        <div className="mb-3 flex items-center justify-between">
-          <RrhInputWithIcon
-            placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setParams(prev => ({ ...prev, positionFuzzyTicket: e }));
-              setPageNum(0);
-            }}
-          />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
+            <RrhInputWithIcon
+              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setParams(prev => ({ ...prev, positionFuzzyTicket: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer
