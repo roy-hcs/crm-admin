@@ -12,6 +12,7 @@ import type { CRMColumnDef } from '@/components/table';
 import { useColumnVisibility } from '@/hooks/useColumnVisibility';
 import { ColumnVisibilityButton } from '@/components/common/ColumnVisibilityButton';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
+import { HasPerm } from '@/components/common/HasPerm';
 import { useDictType, useServerList } from '@/api/hooks/system';
 import { PreferencesDialog } from './components/PreferencesDialog';
 import { ValueIndicatorConfigDialog } from './components/ValueIndicatorConfigDialog';
@@ -250,7 +251,7 @@ export function TransactionAccountSnapshotPage() {
                   <Funnel className="size-4" />
                 </Button>
               }
-              title={t('common.filter')}
+              title={t('transactionAccountSnapshotPage.filter')}
               responsiveDirection={{
                 mobile: 'bottom',
                 desktop: 'right',
@@ -280,25 +281,33 @@ export function TransactionAccountSnapshotPage() {
               onBatchReorder={batchUpdateColumns}
               columns={columns}
             />
-            <DailySnapshotDialog
-              logGeneratedTime={logGeneratedTime || ''}
-              onSuccess={() =>
-                queryClient.invalidateQueries({
-                  queryKey: ['GetSysConfig', SNAPSHOT_GENERATED_TIME_KEY],
-                })
-              }
-            />
-            <PreferencesDialog />
-            <ValueIndicatorConfigDialog />
-            <ExportButton<TradingAccountSnapshotParams>
-              exportFunction={exportSnapshotMutate}
-              params={{
-                params,
-                ...commonParams,
-              }}
-              exportLoading={exportLoading}
-              title={t('transactionAccountSnapshotPage.title')}
-            />
+            <HasPerm perms="system:crmDealAccountLog:snapshot">
+              <DailySnapshotDialog
+                logGeneratedTime={logGeneratedTime || ''}
+                onSuccess={() =>
+                  queryClient.invalidateQueries({
+                    queryKey: ['GetSysConfig', SNAPSHOT_GENERATED_TIME_KEY],
+                  })
+                }
+              />
+            </HasPerm>
+            <HasPerm perms="system:crmDealAccountLog:preferenceSetting">
+              <PreferencesDialog />
+            </HasPerm>
+            <HasPerm perms="system:crmDealAccountLog:meritIndexSetting">
+              <ValueIndicatorConfigDialog />
+            </HasPerm>
+            <HasPerm perms="system:crmDealAccountLog:export">
+              <ExportButton<TradingAccountSnapshotParams>
+                exportFunction={exportSnapshotMutate}
+                params={{
+                  params,
+                  ...commonParams,
+                }}
+                exportLoading={exportLoading}
+                title={t('transactionAccountSnapshotPage.title')}
+              />
+            </HasPerm>
           </div>
         </div>
         <DataTable

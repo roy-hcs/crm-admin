@@ -33,6 +33,21 @@
    判断会把空串当成有效条件，生成 `server in ('')` /
    `create_time < ''`，把数据全部过滤掉。`api.ts` 在提交前剔除空值筛选参数。
 
-## 四、前端联调说明
+## 四、服务端权限缺口（PR 评论发现，需后端补）
 
-本次临时 Mock 数据已按要求删除，页面统一走真实后端接口；仅保留触发事件字典的 9 条兜底选项，用于接口未返回字典时保证偏好设置弹窗可用。
+`CrmDealAccountLogController` 中仅 `view`、`list`、`export` 带
+`@RequiresPermissions`；三个保存接口服务端不设防：
+
+- `POST /system/crmDealAccountLog/saveLogGeneratedTime`
+- `POST /system/crmDealAccountLog/savePreferenceSetting`
+- `POST /system/crmDealAccountLog/saveMeritIndexSetting`
+
+旧 UI 会按 `system:crmDealAccountLog:snapshot` / `preferenceSetting` /
+`meritIndexSetting` 隐藏按钮；新前端已用 `HasPerm`
+做展示层门控，但绕过 UI 直接调接口仍可修改配置。请后端补对应权限注解（含
+`export` 与 `view/list` 的一致性复核）。
+
+## 五、前端联调说明
+
+本次临时 Mock 数据已按要求删除，页面统一走真实后端接口；仅保留触发事件字典的 9 条兜底选项，用于接口未返回字典时保证偏好设置弹窗可用。配置读取已改用统一的
+`apiGetText`（保留 cookie / 重定向 / 错误 toast 行为）。

@@ -10,13 +10,7 @@
  * - POST /system/crmDealAccountLog/saveMeritIndexSetting 保存价值指标配置
  * - GET  /system/config/getConfig                      读取快照时间/生成方式配置
  */
-import {
-  API_BASE_URL,
-  apiFormPost,
-  apiFormPostCustom,
-  apiGet,
-  type FormParams,
-} from '@/api/client';
+import { apiFormPost, apiFormPostCustom, apiGet, apiGetText, type FormParams } from '@/api/client';
 import {
   DEFAULT_SNAPSHOT_GENERATED_MODE,
   SNAPSHOT_GENERATED_MODE_KEY,
@@ -31,21 +25,15 @@ import {
 } from './types';
 
 /**
- * getConfig 返回的是纯文本（如 00:00），不能用 response.json() 解析，
- * 否则非数字配置会解析失败并被兜底成空值。
+ * getConfig 返回纯文本（如 00:00），走统一的 text 请求封装，
+ * 沿用 cookie / 重定向 / 错误 toast 行为；接口异常时回退默认值。
  */
 async function getConfigValue(key: string, fallback: string): Promise<string> {
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/system/config/getConfig?key=${encodeURIComponent(key)}`,
-      { credentials: 'include', headers: { 'X-Requested-With': 'XMLHttpRequest' } },
+    const value = await apiGetText<string>(
+      `/system/config/getConfig?key=${encodeURIComponent(key)}`,
     );
-    if (response.redirected) {
-      window.location.href = response.url;
-      return fallback;
-    }
-    if (!response.ok) return fallback;
-    return (await response.text()).trim() || fallback;
+    return typeof value === 'string' && value.trim() ? value.trim() : fallback;
   } catch {
     return fallback;
   }
