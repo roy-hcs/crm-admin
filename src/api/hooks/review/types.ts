@@ -560,6 +560,10 @@ export type CrmInfoVerifyItem = {
   verifyUserName: string | null;
   sumsubId: string | null;
   sumsubName: string | null;
+  /** 推荐人姓名（姓+名），后端 CAP-31580 在 list 三处查询里返回 */
+  inviterName?: string | null;
+  /** 推荐人账户 ID，与 inviterName 同列展示 */
+  inviterShowId?: string | null;
   params: string | null;
 };
 

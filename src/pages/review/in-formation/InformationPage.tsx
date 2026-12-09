@@ -18,6 +18,7 @@ import { RrhSorter } from '@/components/common/RrhSorter';
 import { RrhButton } from '@/components/common/RrhButton';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
 import { useTabActions } from '@/hooks/useTabActions';
+import { ReferrerAgentCell } from './components/ReferrerAgentCell';
 
 export function InformationPage() {
   const { t } = useTranslation();
@@ -121,6 +122,12 @@ export function InformationPage() {
           );
           return <div>{infoType ? infoType.dictLabel : '-'}</div>;
         },
+      },
+      {
+        // 推荐人/代理：后端 CAP-31580 在 list 三处查询返回 inviterName/inviterShowId
+        id: 'inviter',
+        header: t('information.referrerAgent'),
+        cell: ({ row }) => <ReferrerAgentCell row={row.original} />,
       },
       {
         id: 'status',

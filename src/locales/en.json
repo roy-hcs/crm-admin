@@ -1275,6 +1275,7 @@
     "title": "Information audit",
     "verifyTime": "Finishing time",
     "verifyUserName": "Current reviewer",
+    "referrerAgent": "Referring/Agent",
     "kycOverview": "KYC Overview",
     "kycReview": "KYC review",
     "personalInformationReview": "Personal information review",
