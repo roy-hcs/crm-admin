@@ -1,4 +1,5 @@
 import { PaymentOrderDepositItem } from '@/api/hooks/report';
+import { formatFeeValue, normalizeFeeAmount } from '@/api/hooks/review/feeReduction';
 import { LabelItem } from '@/components/common/LabelItem';
 import { RrhDialog } from '@/components/common/RrhDialog';
 import { RrhOrderStatusTag } from '@/components/common/RrhOrderStatusTag';
@@ -18,6 +19,8 @@ export const PaymentOrderDetailDialog = ({
 }) => {
   const { t } = useTranslation();
   const orderInfo = paymentOrderItem.order;
+  const commissionCurrency =
+    orderInfo.orderType === 1 ? orderInfo.baseCurrency : orderInfo.destCurrency;
   const accountInfo = [
     {
       label: t('walletTransactions.lastName'),
@@ -46,8 +49,16 @@ export const PaymentOrderDetailDialog = ({
       value: `${orderInfo.currencyPair}=${orderInfo.exchangeRate}`,
     },
     {
-      label: t('table.commission'),
-      value: `${orderInfo.commission || 0} ${orderInfo.orderType === 1 ? orderInfo.baseCurrency : orderInfo.destCurrency}`,
+      label: t('feeReduction.standard'),
+      value: formatFeeValue(normalizeFeeAmount(orderInfo.commission), commissionCurrency),
+    },
+    {
+      label: t('feeReduction.reduced'),
+      value: formatFeeValue(normalizeFeeAmount(orderInfo.reduceCommission), commissionCurrency),
+    },
+    {
+      label: t('feeReduction.actual'),
+      value: formatFeeValue(normalizeFeeAmount(orderInfo.actualCommission), commissionCurrency),
     },
     {
       label: t('table.payAmount'),

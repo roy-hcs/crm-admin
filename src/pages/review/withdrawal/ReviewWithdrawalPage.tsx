@@ -29,6 +29,7 @@ import { toast } from 'sonner';
 import { ExportButton } from '@/components/common/ExportButton';
 import { useExportWithdraw } from '@/api/hooks/review/review';
 import { withDrawStatusOptions } from '@/lib/const';
+import { formatFeeValue, resolveFeeTriple } from '@/api/hooks/review/feeReduction';
 
 export const ReviewWithdrawalPage = () => {
   const { t } = useTranslation();
@@ -376,12 +377,30 @@ export const ReviewWithdrawalPage = () => {
       },
       {
         id: 'commission',
-        header: t('table.commission'),
-        cell: ({ row }) => (
-          <div>
-            {row.original.fee} {row.original.feeCurrency}
-          </div>
-        ),
+        header: t('feeReduction.standard'),
+        label: t('feeReduction.standard'),
+        cell: ({ row }) => {
+          const fee = resolveFeeTriple(row.original, 'out');
+          return <div>{formatFeeValue(fee.standard, fee.standardCurrency)}</div>;
+        },
+      },
+      {
+        id: 'reducedCommission',
+        header: t('feeReduction.reduced'),
+        label: t('feeReduction.reduced'),
+        cell: ({ row }) => {
+          const fee = resolveFeeTriple(row.original, 'out');
+          return <div>{formatFeeValue(fee.reduced, fee.reducedCurrency)}</div>;
+        },
+      },
+      {
+        id: 'actualCommission',
+        header: t('feeReduction.actual'),
+        label: t('feeReduction.actual'),
+        cell: ({ row }) => {
+          const fee = resolveFeeTriple(row.original, 'out');
+          return <div>{formatFeeValue(fee.actual, fee.actualCurrency)}</div>;
+        },
       },
       {
         id: 'amountOfReceipt',

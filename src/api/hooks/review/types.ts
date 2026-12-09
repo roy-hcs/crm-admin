@@ -277,6 +277,9 @@ export type WithdrawItem = {
   exceptionRemark: string | null;
   customChannelJson: string | null;
   withdrawBank: string | null;
+  /** 电子钱包 id / 名称（后端 verifyDetail 注入，用于通道列表 payType 判定） */
+  eWallet?: string | null;
+  eWalletName?: string | null;
   accountName: string;
   orderNum: string;
   remark: string | null;
@@ -302,6 +305,10 @@ export type WithdrawItem = {
   withdrawAddress: string | null;
   withdraw: string;
   walletCurrency?: string;
+  /** 手续费三列（标准/减免/实际）；后端未返回时渲染 '--' */
+  reduceFee?: string | number | null;
+  actualFee?: string | number | null;
+  reduceFeeCurrency?: string | null;
 };
 
 export type WithdrawListRes = BasicRes<WithdrawItem>;
@@ -394,6 +401,8 @@ export type DepositListItem = {
   fee: string;
   verifyStep: number;
   feeCurrency: string;
+  /** 入金手续费展示币种（旧页面优先于 feeCurrency） */
+  commissionCurrency?: string | null;
   orderNum: string;
   verifyUser: string | null;
   remark: string | null;
@@ -428,6 +437,10 @@ export type DepositListItem = {
   deposit: string;
   factDepositScale: number;
   status: number;
+  /** 手续费三列（标准/减免/实际）；后端未返回时渲染 '--' */
+  reduceFee?: string | number | null;
+  actualFee?: string | number | null;
+  reduceFeeCurrency?: string | null;
 };
 
 export type ThirdPaymentListRes = BasicRes<ThirdPaymentItem>;
@@ -738,6 +751,37 @@ export type withdrawalDetailItem = WithdrawItem & {
   maxAdvanceScale: number;
   clientIp?: string | null;
   mobile?: string | null;
+  /** 手续费三列展示开关（后端未返回时默认展示） */
+  displayInMoneyFee?: boolean | number | string | null;
+  displayOutMoneyFee?: boolean | number | string | null;
+  /** 出金记录 + 收款账户区块（CAP-31872，由现有 detail 字段映射） */
+  withdrawRecordInfo?: WithdrawRecordInfo | null;
+  receiveAccountInfo?: ReceiveAccountInfo | null;
+};
+
+/** 出金审核详情「出金记录」区块：累计笔数/金额 + 当前记录归属 */
+export type WithdrawRecordInfo = {
+  /** 累计出金笔数（按 detail.subTime 所在周期统计，周期由后端定义） */
+  totalCount?: string | number | null;
+  /** 累计出金金额 */
+  totalAmount?: string | number | null;
+  /** 币种 */
+  currency?: string | null;
+  /** 统计周期文案（如「近 7 天」），后端返回或前端按 days 插值 */
+  periodLabel?: string | null;
+};
+
+/** 出金审核详情「收款账户」区块：与出金方式对应的收款方信息 */
+export type ReceiveAccountInfo = {
+  accountType?: string | null;
+  accountName?: string | null;
+  accountNo?: string | null;
+  bankName?: string | null;
+  branchName?: string | null;
+  swiftCode?: string | null;
+  currency?: string | null;
+  address?: string | null;
+  remark?: string | null;
 };
 
 export type WithdrawOrderInfo = {
@@ -803,6 +847,8 @@ export type WithdrawalReviewDetailRes = {
     blacklistHits?: BlacklistHitItem[] | null;
     digits: number;
     directBroker: string;
+    /** 后端 verifyDetail 返回的最大减免额（减免币种） */
+    maxReduceFee?: string | number | null;
     factWithdrawScale: number;
     isPermission: number;
     rateChange: number;
@@ -863,6 +909,10 @@ export type WithdrawalVerifyParams = {
   ifscCode: string;
   bsbCode: string;
   orderComment: string;
+  /** 手续费三列：审核提交回传，服务端按此落库 */
+  reduceFee?: string;
+  actualFee?: string;
+  reduceFeeCurrency?: string;
   /** 黑名单软提示确认后置 true 重试（仅审核通过时服务端校验，拒绝不受影响） */
   ignoreBlacklistCheck?: boolean;
 };
@@ -883,8 +933,14 @@ export type DepositDetail = {
   orderId: string | null;
   voucher: string;
   fee: string;
+  /** 手续费三列：减免/实际（后端未返回时渲染 '--'） */
+  reduceFee?: string | number | null;
+  actualFee?: string | number | null;
+  reduceFeeCurrency?: string | null;
   verifyStep: number;
   feeCurrency: string;
+  /** 入金手续费展示币种（旧页面优先于 feeCurrency） */
+  commissionCurrency?: string | null;
   orderNum: string;
   verifyUser: string | null;
   remark: string | null;
@@ -920,6 +976,9 @@ export type DepositDetail = {
   payOrder?: string | null;
   digits: number;
   status: number;
+  /** 手续费三列展示开关（后端未返回时默认展示） */
+  displayInMoneyFee?: boolean | number | string | null;
+  displayOutMoneyFee?: boolean | number | string | null;
 };
 
 export type DepositVerifyParams = {
@@ -934,6 +993,11 @@ export type DepositVerifyParams = {
   verifyStep: string;
   isNeedDeposit: string;
   orderComment: string;
+  /**
+   * 入金审核只回传 reduceFee；CrmDepositVerify 没有 actualFee / reduceFeeCurrency
+   * 字段，实际手续费由后端按 fee - reduceFee 计算，前端传了也会被 Spring 丢弃。
+   */
+  reduceFee?: string;
 };
 
 export type DepositReviewDetailRes = {
