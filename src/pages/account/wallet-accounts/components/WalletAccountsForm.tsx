@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { Dispatch, SetStateAction } from 'react';
 import { FormSelect } from '@/components/form/FormSelect';
-import { FormCrmUserSelect } from '@/components/form/FormCrmUserSelect';
 import { WalletAccountsListParams } from '@/api/hooks/account/types';
 import { formatDate } from '@/lib/utils';
 import { BasicParams } from '@/api/types';
@@ -17,7 +16,6 @@ import { RrhForm } from '@/components/form/RrhForm';
 type FormData = {
   threeCons: string;
   currency: string;
-  accounts: string;
   time: { from: string; to: string };
 };
 
@@ -36,7 +34,7 @@ export const WalletAccountsForm = ({
   >;
   walletData: Array<{ id: string; currencyAbbr: string }>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: WalletAccountsListParams['params'];
   otherParams: Omit<WalletAccountsListParams, 'params' | keyof BasicParams>;
 }) => {
@@ -45,17 +43,13 @@ export const WalletAccountsForm = ({
     defaultValues: {
       threeCons: params.threeCons || '',
       currency: otherParams.currency || '',
-      accounts: otherParams.accounts || '',
       time: { from: params.regStartTime || '', to: params.regEndTime || '' },
     },
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    setOtherParams({
-      currency: data.currency,
-      accounts: data.accounts,
-    });
+    reset(true);
+    setOtherParams(prev => ({ ...prev, currency: data.currency }));
     setParams(pre => ({
       ...pre,
       regStartTime: formatDate(data.time.from),
@@ -64,11 +58,10 @@ export const WalletAccountsForm = ({
     }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       threeCons: '',
       currency: '',
-      accounts: '',
       time: { from: '', to: '' },
     });
   };
@@ -101,8 +94,6 @@ export const WalletAccountsForm = ({
           return { label: i.currencyAbbr, value: i.id };
         })}
       />
-
-      <FormCrmUserSelect name="accounts" label={t('CRMAccountPage.AccountRange')} verticalLabel />
 
       <FormField
         name="time"

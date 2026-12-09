@@ -17,7 +17,6 @@ import { DataStatisticsParams } from '@/api/hooks/report';
 import { BasicParams } from '@/api/types';
 import { useGroupFetcher } from '@/hooks/useGroupFetcher';
 import { useServerIdAutoFill } from '@/hooks/useServerIdAutoFill';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 type FormData = {
   serverId: string;
@@ -46,7 +45,7 @@ export const TradingAccountDataStatsForm = ({
     SetStateAction<Omit<DataStatisticsParams, 'params' | keyof BasicParams>>
   >;
   setServerId: (id: string) => void;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: DataStatisticsParams['params'];
   commonParams: Omit<DataStatisticsParams, 'params' | keyof BasicParams>;
   serverOptions: ServerItem[];
@@ -74,22 +73,20 @@ export const TradingAccountDataStatsForm = ({
   useServerIdAutoFill(form, initialServerId, serverOptions);
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
+    reset(true);
+    setParams(prev => ({
+      ...prev,
+
       onlyViewRebateAccount: data.onlyViewRebateAccount,
       serverGroupList: data.serverGroupList,
       fuzzyAccount: data.fuzzyAccount,
       fuzzyName: data.fuzzyName,
       statisticStartTime: formatDate(data.statisticTime.from),
       statisticEndTime: formatDate(data.statisticTime.to),
-      accounts: selectedAccounts.label,
-    });
+      accounts: prev.accounts,
+    }));
     setCommonParams({
-      accounts: selectedAccounts.id,
+      accounts: params.accounts,
       accountGroupList: data.accountGroupList,
       username: data.username,
       directBroker: data.directBroker,
@@ -97,7 +94,7 @@ export const TradingAccountDataStatsForm = ({
     setServerId(data.serverId);
   };
   const onReset = () => {
-    reset();
+    reset(true);
     setServerId(initialServerId || '');
     form.reset();
   };
@@ -149,7 +146,6 @@ export const TradingAccountDataStatsForm = ({
           </FormItem>
         )}
       />
-      <SelectUpperDropdown />
       <FormMultiSelect
         name="accountGroupList"
         label={t('table.accountGroup')}

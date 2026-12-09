@@ -14,7 +14,6 @@ import { useCurrencyList } from '@/api/hooks/system/system';
 import { formatDate } from '@/lib/utils';
 import { CrmUserDealDetailParams } from '@/api/hooks/report';
 import { BasicParams } from '@/api/types';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -46,7 +45,7 @@ export const WalletTransactionsForm = ({
   setCommonParams: Dispatch<
     SetStateAction<Omit<CrmUserDealDetailParams, 'params' | keyof BasicParams>>
   >;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: CrmUserDealDetailParams['params'];
   commonParams: Omit<CrmUserDealDetailParams, 'params' | keyof BasicParams>;
 }) => {
@@ -87,29 +86,27 @@ export const WalletTransactionsForm = ({
   }, [inMethodResp, inMethodDictKey]);
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
+    reset(true);
+    setParams(prev => ({
+      ...prev,
+
       account: data.account,
       selectOther: data.selectOther,
       inMethod: data.inMethod,
       currencyId: data.currencyId,
       operationStart: formatDate(data.operationTime.from, 'YYYY-MM-DD HH:mm'),
       operationEnd: formatDate(data.operationTime.to, 'YYYY-MM-DD HH:mm'),
-      accounts: selectedAccounts.label,
-    });
+      accounts: prev.accounts,
+    }));
     setCommonParams({
       operationType: data.operationType,
       serialNum: data.serialNum,
-      accounts: selectedAccounts.id,
+      accounts: params.accounts,
       mtOrder: data.mtOrder,
     });
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset();
   };
 
@@ -180,7 +177,6 @@ export const WalletTransactionsForm = ({
           </FormItem>
         )}
       />
-      <SelectUpperDropdown />
       <FormInput
         name="mtOrder"
         label={t('walletTransactions.mtOrder')}

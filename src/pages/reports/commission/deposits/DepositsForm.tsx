@@ -16,7 +16,6 @@ import { BasicParams } from '@/api/types';
 import { useGroupFetcher } from '@/hooks/useGroupFetcher';
 import { useServerIdAutoFill } from '@/hooks/useServerIdAutoFill';
 import { FormMultiSelect } from '@/components/form/FormMultiSelect';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -45,7 +44,7 @@ export const DepositsForm = ({
 }: {
   setParams: Dispatch<SetStateAction<TradingParams['params']>>;
   setCommonParams: Dispatch<SetStateAction<Omit<TradingParams, 'params' | keyof BasicParams>>>;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: TradingParams['params'];
   commonParams: Omit<TradingParams, 'params' | keyof BasicParams>;
   setServerId: (id: string) => void;
@@ -74,14 +73,16 @@ export const DepositsForm = ({
   useServerIdAutoFill(form, initialServerId, serverOptions);
 
   const onSubmit = (data: FormData) => {
-    reset();
-    setParams({
+    reset(true);
+    setParams(prev => ({
+      ...prev,
+
       startTraderTime: formatDate(data.tradingTime.from),
       endTraderTime: formatDate(data.tradingTime.to),
       beginVerifyTime: formatDate(data.rebateTime.from),
       endVerifyTime: formatDate(data.rebateTime.to),
-      accounts: JSON.parse(data.accounts || '{"id": "", "label": ""}').id || '',
-    });
+      accounts: prev.accounts,
+    }));
     setCommonParams({
       trderAccount: data.trderAccount,
       taderType: data.taderType,
@@ -95,7 +96,7 @@ export const DepositsForm = ({
 
   const onReset = () => {
     setServerId(initialServerId || '');
-    reset();
+    reset(true);
     form.reset();
   };
 
@@ -175,7 +176,6 @@ export const DepositsForm = ({
           value: it.id,
         }))}
       />
-      <SelectUpperDropdown />
       <div className="bg-background absolute inset-x-0 bottom-0 flex justify-end gap-4 p-4">
         <RrhButton type="reset" variant={'outline'} onClick={onReset}>
           <RefreshCcw className="size-3.5" />

@@ -11,7 +11,6 @@ import { DepositListParams, ThirdPaymentItem } from '@/api/hooks/review';
 import { Dispatch, SetStateAction } from 'react';
 import { CurrencyItem } from '@/api/hooks/system/types';
 import { formatDate } from '@/lib/utils';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { FormCrmRoleSelect } from '@/components/form/FormCrmRoleSelect';
 import { RrhForm } from '@/components/form/RrhForm';
 
@@ -45,7 +44,7 @@ export const ReviewDepositForm = ({
 }: {
   setParams: Dispatch<SetStateAction<DepositListParams['params']>>;
   setOtherParams: Dispatch<SetStateAction<Omit<DepositListParams, 'params'>>>;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   loading: boolean;
   currencyList: CurrencyItem[];
   thirdPaymentList: ThirdPaymentItem[];
@@ -74,12 +73,10 @@ export const ReviewDepositForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
+
       userId: data.name,
       status: data.verifyStatus,
       verifyUserName: data.verifyUserName,
@@ -90,20 +87,22 @@ export const ReviewDepositForm = ({
       orderId: data.payOrderNum,
       channelId: data.channel,
       depositCurrency: data.currency,
-      accounts: selectedAccounts.id,
+      accounts: otherParams.accounts,
       roleId: data.roleId,
       emailOrPhone: data.emailOrPhone,
-    });
-    setParams({
+    }));
+    setParams(prev => ({
+      ...prev,
+
       beginTime: formatDate(data.submitTime.from),
       endTime: formatDate(data.submitTime.to),
       inMoneyAccount: data.inAccountType,
-      accounts: selectedAccounts.label,
-    });
+      accounts: prev.accounts,
+    }));
   };
   const depositMethod = form.watch('depositMethods');
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       name: '',
       depositMethods: '',
@@ -206,8 +205,6 @@ export const ReviewDepositForm = ({
           { label: t('table.wallet'), value: '2' },
         ]}
       />
-
-      <SelectUpperDropdown />
       <FormCrmRoleSelect<FormData>
         verticalLabel
         name="roleId"

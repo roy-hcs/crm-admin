@@ -12,13 +12,10 @@ import { formatDate } from '@/lib/utils';
 import { RrhForm } from '@/components/form/RrhForm';
 import { BasicParams } from '@/api/types';
 import FormMonthPicker from '@/components/form/FormMonthPicker';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { FormSelect } from '@/components/form/FormSelect';
 import { VerifyStatusOptions } from '@/lib/const';
 
 type FormData = {
-  drirectFlag: string;
-  agentUserId: string;
   bonusUser: string;
   bonusMonth: string;
   status: string;
@@ -40,7 +37,7 @@ export const NetBonusRewardRecordsForm = ({
     SetStateAction<Omit<NetBonusRewardRecordsListParams, 'params' | keyof BasicParams>>
   >;
   setParams: Dispatch<SetStateAction<NetBonusRewardRecordsListParams['params']>>;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: NetBonusRewardRecordsListParams['params'];
   otherParams: Omit<NetBonusRewardRecordsListParams, 'params' | keyof BasicParams>;
   loading: boolean;
@@ -52,8 +49,6 @@ export const NetBonusRewardRecordsForm = ({
       bonusMonth: otherParams.bonusMonth || '',
       status: otherParams.status || '',
       orderNo: otherParams.orderNo || '',
-      drirectFlag: params.drirectFlag || '',
-      agentUserId: params.agentUserId || '',
       Time: {
         from: params.beginTime || '',
         to: params.endTime || '',
@@ -70,13 +65,14 @@ export const NetBonusRewardRecordsForm = ({
   });
 
   const onSubmit = (data: FormData) => {
-    reset();
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
       bonusUser: data.bonusUser || '',
       bonusMonth: data.bonusMonth || '',
       status: data.status || '',
       orderNo: data.orderNo || '',
-    });
+    }));
     setParams(pre => ({
       ...pre,
       beginBonusTime: formatDate(data.BonusTime.from),
@@ -85,20 +81,16 @@ export const NetBonusRewardRecordsForm = ({
       endTime: formatDate(data.Time.to),
       beginReviewTime: formatDate(data.ReviewTime.from),
       endReviewTime: formatDate(data.ReviewTime.to),
-      drirectFlag: data.drirectFlag,
-      agentUserId: data.agentUserId,
     }));
   };
 
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       bonusUser: '',
       bonusMonth: '',
       status: '',
       orderNo: '',
-      drirectFlag: '',
-      agentUserId: '',
       Time: { from: '', to: '' },
       ReviewTime: { from: '', to: '' },
       BonusTime: { from: '', to: '' },
@@ -130,21 +122,6 @@ export const NetBonusRewardRecordsForm = ({
         showRowValue={false}
         options={VerifyStatusOptions.map(i => ({ label: t(i.label), value: i.value }))}
       />
-      <div className="flex flex-col gap-2">
-        <label>{t('CRMAccountPage.AccountRange')}</label>
-        <div className="flex w-full gap-1">
-          <SelectUpperDropdown name="agentUserId" className="w-full flex-1" labelShow={false} />
-          <FormSelect
-            name="directFlag"
-            placeholder={t('common.pleaseSelect')}
-            showRowValue={false}
-            options={[
-              { label: t('table.underTheUmbrella'), value: 'a' },
-              { label: t('customerTracking.directBroker'), value: 'd' },
-            ]}
-          />
-        </div>
-      </div>
       <FormInput
         name="orderNo"
         label={t('table.orderNumber')}

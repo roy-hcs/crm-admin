@@ -237,6 +237,13 @@ export type TradingHistoryParams = BasicParams & {
     selectOther?: string;
     historyFuzzyName?: string;
     accounts?: string;
+    /** 账户范围：伞下 a / 直客 d */
+    drirectFlag?: string;
+    scopeUserIds?: string;
+    scopeSelfIds?: string;
+    scopeExcludeIds?: string;
+    scopeMode?: string;
+    scopeIncludeSelf?: string;
     historyDealBJStartTime?: string;
     historyDealBJEndTime?: string;
     historyCloseStartTime?: string;
@@ -1089,37 +1096,3 @@ export type AgencyPreferenceRes = {
     withdrawSubTypes: string;
   };
 };
-
-export type TradingAccountSnapshotParams = BasicParams & {
-  snapshotId?: string;
-  server?: string;
-  account?: string;
-  currency?: string;
-  triggeringEvent?: string;
-  params: {
-    createTimeStart?: string;
-    createTimeEnd?: string;
-  };
-};
-
-export type TradingAccountSnapshotItem = {
-  id: string;
-  serverName: string;
-  account: string;
-  currency: string;
-  triggeringEvent: string | number | null;
-  createTime: string;
-  balance: number | string | null;
-  changeAmount: number | string | null;
-  equity: number | string | null;
-  credit: number | string | null;
-  usedMargin: number | string | null;
-  freeMargin: number | string | null;
-  marginLevel: number | string | null;
-  lever: number | string | null;
-  positionOrders: number | string | null;
-  positionLots: number | string | null;
-  floatingPl: number | string | null;
-};
-
-export type TradingAccountSnapshotRes = BasicRes<TradingAccountSnapshotItem>;

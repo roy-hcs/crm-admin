@@ -1,3 +1,4 @@
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import {
   CrmUserItem,
   CrmUserParams,
@@ -100,30 +101,42 @@ export const CRMAccounts = () => {
     'origin=1',
   );
 
-  const reset = useCallback(() => {
-    setParams({
-      threeCons: '',
-      regEndTime: '',
-      regStartTime: '',
-      fuzzyMobile: '',
-      fuzzyEmail: '',
-      inviter: '',
-      accounts: '',
-      walletCurrency: [],
-    });
-    setOtherParams({
-      status: '',
-      role: '',
-      certiricateNo: '',
-      accountType: '',
-      accounts: '',
-      vipId: '',
-    });
-    setTags('');
-    setPageNum(0);
-    setResetKey(k => k + 1);
-    formRef.current?.onReset();
-  }, []);
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
+
+  const reset = useCallback(
+    (preserveAccountScope = false) => {
+      if (!preserveAccountScope) resetScope();
+      setParams((prev: CrmUserParams['params']) => ({
+        ...(preserveAccountScope ? prev : {}),
+        threeCons: '',
+        regEndTime: '',
+        regStartTime: '',
+        fuzzyMobile: '',
+        fuzzyEmail: '',
+        inviter: '',
+        accounts: preserveAccountScope ? prev.accounts : '',
+        walletCurrency: [],
+      }));
+      setOtherParams((prev: Omit<CrmUserParams, 'params' | keyof BasicParams>) => ({
+        ...(preserveAccountScope ? prev : {}),
+        status: '',
+        role: '',
+        certiricateNo: '',
+        accountType: '',
+        accounts: preserveAccountScope ? prev.accounts : '',
+        vipId: '',
+      }));
+      setTags('');
+      setPageNum(0);
+      setResetKey(k => k + 1);
+      formRef.current?.onReset();
+    },
+    [resetScope],
+  );
 
   const { openTab } = useTabActions();
   const [dialogOpen, setDialogOpen] = useState<DialogType>(null);
@@ -520,8 +533,9 @@ export const CRMAccounts = () => {
         tagUserCountListLoading={tagUserCountListLoading}
       />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="flex gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
             <RrhInputWithIcon
               key={resetKey}
               placeholder={t('common.pleaseInput', { field: t('CRMAccountPage.NameOrAccountId') })}
@@ -558,7 +572,7 @@ export const CRMAccounts = () => {
             </RrhDrawer>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <Button variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </Button>
             <RrhDropdown

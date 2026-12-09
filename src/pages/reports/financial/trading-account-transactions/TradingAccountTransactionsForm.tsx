@@ -19,7 +19,6 @@ import { RrhServerSelector } from '@/components/common/RrhServerSelector';
 import { formatDate } from '@/lib/utils';
 import { CrmUserDealListParams } from '@/api/hooks/report';
 import { BasicParams } from '@/api/types';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 type FormData = {
   serverId: string;
@@ -51,7 +50,7 @@ export const TradingAccountTransactionsForm = ({
   setServerId: (id: string) => void;
   serverOptions: ServerItem[];
   initialServerId?: string;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: CrmUserDealListParams['params'];
   commonParams: Omit<CrmUserDealListParams, 'params' | keyof BasicParams>;
 }) => {
@@ -82,23 +81,21 @@ export const TradingAccountTransactionsForm = ({
   useServerIdAutoFill(form, initialServerId, serverOptions);
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
+    reset(true);
+    setParams(prev => ({
+      ...prev,
+
       historyFuzzyName: data.historyFuzzyName,
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       operationStart: formatDate(data.operationTime.from),
       operationEnd: formatDate(data.operationTime.to),
       fuzzyCrmAccount: data.fuzzyCrmAccount,
-    });
+    }));
     setCommonParams({
       opeTypeList: data.opeTypeList,
       serverGroupList: data.serverGroupList.join(','),
       accountGroupList: data.accountGroupList.join(','),
-      accounts: selectedAccounts.id,
+      accounts: params.accounts,
       ticket: data.ticket,
       login: data.login,
       comment: data.comment,
@@ -106,7 +103,7 @@ export const TradingAccountTransactionsForm = ({
     setServerId(data.serverId);
   };
   const onReset = () => {
-    reset();
+    reset(true);
     setServerId(initialServerId || '');
     form.reset({
       serverId: initialServerId || '',
@@ -196,7 +193,6 @@ export const TradingAccountTransactionsForm = ({
           field: t('tradingAccountTransactions.comment'),
         })}
       />
-      <SelectUpperDropdown />
       <FormField
         name="operationTime"
         render={() => (

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { ReviewWithdrawalForm } from './ReviewWithdrawalForm';
 import { Funnel, Search, RefreshCcw } from 'lucide-react';
@@ -121,22 +122,33 @@ export const ReviewWithdrawalPage = () => {
     return [];
   }, [outMoneyMethodListRes]);
 
-  const reset = () => {
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
     setIds([]);
     tableRef.current?.selectionClear?.();
-    setParams({
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       beginTime: '',
       endTime: '',
       outMoneyAccount: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       finishBeginTime: '',
       finishEndTime: '',
       verifyBeginTime: '',
       verifyEndTime: '',
       payBeginTime: '',
       payEndTime: '',
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       userId: '',
       status: '',
       verifyUserName: '',
@@ -145,14 +157,14 @@ export const ReviewWithdrawalPage = () => {
       login: '',
       orderNum: '',
       exceptionFlag: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       orderId: '',
       inviters: '',
       accountTypes: '',
       channelIds: '',
       roleId: '',
       emailOrPhone: '',
-    });
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
     setSumShow(false);
@@ -637,8 +649,9 @@ export const ReviewWithdrawalPage = () => {
     <div>
       <PageInfo title={t('withdrawalReview.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
             <RrhInputWithIcon
               key={resetKey}
               placeholder={t('common.pleaseInput', { field: t('table.nameOrLastNameOrId') })}
@@ -662,7 +675,7 @@ export const ReviewWithdrawalPage = () => {
               exportLoading={exportLoading}
               title={t('withdrawalReview.title')}
             />
-            <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <Button variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </Button>
             <RrhDrawer

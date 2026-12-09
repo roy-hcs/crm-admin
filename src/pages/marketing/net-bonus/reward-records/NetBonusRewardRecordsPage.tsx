@@ -31,6 +31,12 @@ import { useTabActions } from '@/hooks/useTabActions';
 import { BatchReviewDialog } from './components/BatchReviewDialog';
 import { BatchDeleteDialog } from './components/BatchDeleteDialog';
 import { RrhDeleteAlert } from '@/components/common/RrhDeleteAlert';
+import {
+  AccountScope,
+  EMPTY_ACCOUNT_SCOPE,
+  toAccountScopeRequest,
+  type AccountScopeValue,
+} from '@/components/common/AccountScope';
 
 export const NetBonusRewardRecordsPage = () => {
   const tableRef = useRef<DataTableRef>(null);
@@ -58,6 +64,7 @@ export const NetBonusRewardRecordsPage = () => {
   });
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [accountScope, setAccountScope] = useState<AccountScopeValue>({ ...EMPTY_ACCOUNT_SCOPE });
   const { t } = useTranslation();
   const {
     mutate: getNetBonusRewardRecordsTotal,
@@ -91,17 +98,27 @@ export const NetBonusRewardRecordsPage = () => {
     setSumShow(false);
   }, [data]);
 
-  const reset = () => {
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) setAccountScope({ ...EMPTY_ACCOUNT_SCOPE });
     setParams(pre => ({
       ...pre,
-      agentUserId: '',
-      drirectFlag: 'a',
+      agentUserId: preserveAccountScope ? pre.agentUserId : '',
+      drirectFlag: preserveAccountScope ? pre.drirectFlag : 'a',
       beginTime: '',
       endTime: '',
       beginReviewTime: '',
       endReviewTime: '',
       beginBonusTime: '',
       endBonusTime: '',
+      ...(preserveAccountScope
+        ? {}
+        : {
+            scopeUserIds: '',
+            scopeSelfIds: '',
+            scopeExcludeIds: '',
+            scopeMode: EMPTY_ACCOUNT_SCOPE.scopeMode,
+            scopeIncludeSelf: '1',
+          }),
     }));
     setOtherParams({
       bonusUser: '',
@@ -112,6 +129,24 @@ export const NetBonusRewardRecordsPage = () => {
     setResetKey(k => k + 1);
     setPageNum(0);
   };
+
+  // 后端 CrmNetBonusController 从 params[agentUserId] + params[drirectFlag] 读快捷范围，
+  // 高级 scope 字段同样在 params 内，所以这里把 accounts 写回 agentUserId 而不是顶层。
+  const handleScopeChange = useCallback((next: AccountScopeValue) => {
+    setAccountScope(next);
+    const fields = toAccountScopeRequest(next);
+    setParams(prev => ({
+      ...prev,
+      agentUserId: fields.accounts,
+      drirectFlag: fields.params.drirectFlag || 'a',
+      scopeUserIds: fields.params.scopeUserIds,
+      scopeSelfIds: fields.params.scopeSelfIds,
+      scopeExcludeIds: fields.params.scopeExcludeIds,
+      scopeMode: fields.params.scopeMode,
+      scopeIncludeSelf: fields.params.scopeIncludeSelf,
+    }));
+    setPageNum(0);
+  }, []);
 
   const { openTab } = useTabActions();
 
@@ -382,21 +417,24 @@ export const NetBonusRewardRecordsPage = () => {
     <div>
       <PageInfo title={t('netBonusRewardRecords.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
-            <RrhInputWithIcon
-              key={resetKey}
-              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-              className="h-9"
-              leftIcon={<Search className="size-4 cursor-pointer" />}
-              onLeftIconClick={e => {
-                setOtherParams(prev => ({ ...prev, orderNo: e }));
-                setPageNum(0);
-              }}
-            />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={handleScopeChange} />
+            <div className="w-67 max-w-sm">
+              <RrhInputWithIcon
+                key={resetKey}
+                placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+                className="h-9"
+                leftIcon={<Search className="size-4 cursor-pointer" />}
+                onLeftIconClick={e => {
+                  setOtherParams(prev => ({ ...prev, orderNo: e }));
+                  setPageNum(0);
+                }}
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+          <div className="flex items-center justify-end gap-2">
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

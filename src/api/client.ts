@@ -12,6 +12,7 @@ export async function fetchWithAuth<T>(
   url: string,
   options: RequestInit = {},
   showErrorToast = true,
+  responseType: 'json' | 'text' = 'json',
 ) {
   const isFormData = options.body instanceof FormData;
 
@@ -59,7 +60,7 @@ export async function fetchWithAuth<T>(
     throw new Error(errorMessage);
   }
 
-  return response.json() as Promise<T>;
+  return (responseType === 'text' ? await response.text() : await response.json()) as Promise<T>;
 }
 
 export interface ApiResponse<T = null> {
@@ -78,6 +79,10 @@ export async function apiGet<T = null>(url: string, options?: RequestInit) {
 }
 export async function apiGetCustom<T = null>(url: string, options?: RequestInit) {
   return fetchWithAuth<T>(url, { ...options, method: 'GET' });
+}
+/** 后端返回纯文本（如 /system/config/getConfig）时使用，保留统一的鉴权/重定向/错误提示行为 */
+export async function apiGetText<T = string>(url: string, options?: RequestInit) {
+  return fetchWithAuth<T>(url, { ...options, method: 'GET' }, true, 'text');
 }
 
 export async function apiPost<T = null, D extends ApiPostData = Record<string, unknown>>(

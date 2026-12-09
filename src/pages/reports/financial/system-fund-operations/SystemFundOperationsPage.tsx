@@ -1,4 +1,5 @@
 import { RrhButton } from '@/components/common/RrhButton';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { Funnel, RefreshCcw, Search } from 'lucide-react';
@@ -84,8 +85,17 @@ export const SystemFundOperationsPage = () => {
   useEffect(() => {
     setSumShow(false);
   }, [systemFunOperationRecordList]);
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       name: '',
       login: '',
       ticket: '',
@@ -94,12 +104,14 @@ export const SystemFundOperationsPage = () => {
       operName: '',
       opTypes: undefined,
       accountTypes: undefined,
-      accounts: undefined,
+      accounts: preserveAccountScope ? prev.accounts : '',
       inviters: undefined,
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       type: '',
-    });
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
   };
@@ -188,19 +200,22 @@ export const SystemFundOperationsPage = () => {
     <div>
       <PageInfo title={t('systemFundOperationsPage.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex items-center justify-between">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setParams(prev => ({ ...prev, ticket: e }));
-              setPageNum(0);
-            }}
-          />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', { field: t('table.orderNumber') })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setParams(prev => ({ ...prev, ticket: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex justify-end gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

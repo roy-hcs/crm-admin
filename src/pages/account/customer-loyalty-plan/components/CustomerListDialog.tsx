@@ -3,9 +3,13 @@ import { useCrmUserVipUserList } from '@/api/hooks/account';
 import { CrmUserVipUserItem } from '@/api/hooks/account/types';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDialog } from '@/components/common/RrhDialog';
-import { FormCrmUserSelect } from '@/components/form/FormCrmUserSelect';
-import { FormSelect } from '@/components/form/FormSelect';
 import { RrhForm } from '@/components/form/RrhForm';
+import {
+  AccountScope,
+  EMPTY_ACCOUNT_SCOPE,
+  toAccountScopeRequest,
+  type AccountScopeValue,
+} from '@/components/common/AccountScope';
 import { CRMColumnDef, DataTable } from '@/components/table';
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -17,19 +21,45 @@ import { useTranslation } from 'react-i18next';
 
 type FormValues = {
   name: string;
+};
+
+type Query = FormValues & {
   accounts: string;
   drirectFlag: string;
+  scopeUserIds?: string;
+  scopeSelfIds?: string;
+  scopeExcludeIds?: string;
+  scopeMode?: string;
+  scopeIncludeSelf?: string;
+};
+
+const emptyQuery: Query = {
+  name: '',
+  accounts: '',
+  drirectFlag: 'a',
+  scopeUserIds: '',
+  scopeSelfIds: '',
+  scopeExcludeIds: '',
+  scopeMode: '',
+  scopeIncludeSelf: '',
 };
 
 const CustomerListContent = ({ vipId, onClose }: { vipId: string; onClose: () => void }) => {
   const { t } = useTranslation();
   const { openTab } = useTabActions();
-  const [query, setQuery] = useState<FormValues>({ name: '', accounts: '', drirectFlag: 'a' });
+  const [query, setQuery] = useState<Query>(emptyQuery);
+  const [accountScope, setAccountScope] = useState<AccountScopeValue>({ ...EMPTY_ACCOUNT_SCOPE });
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const form = useForm<FormValues>({
-    defaultValues: { name: '', accounts: '', drirectFlag: 'a' },
-  });
+  const form = useForm<FormValues>({ defaultValues: { name: '' } });
+
+  // 该接口从 params[accounts] 读账户范围，所以 accounts 与 scope 字段都写进 params
+  const handleScopeChange = useCallback((next: AccountScopeValue) => {
+    setAccountScope(next);
+    const fields = toAccountScopeRequest(next);
+    setQuery(prev => ({ ...prev, accounts: fields.accounts, ...fields.params }));
+    setPageNum(0);
+  }, []);
 
   const { data, isLoading } = useCrmUserVipUserList({
     vipId,
@@ -39,6 +69,11 @@ const CustomerListContent = ({ vipId, onClose }: { vipId: string; onClose: () =>
     params: {
       accounts: query.accounts,
       drirectFlag: query.drirectFlag,
+      scopeUserIds: query.scopeUserIds,
+      scopeSelfIds: query.scopeSelfIds,
+      scopeExcludeIds: query.scopeExcludeIds,
+      scopeMode: query.scopeMode,
+      scopeIncludeSelf: query.scopeIncludeSelf,
     },
   });
 
@@ -129,42 +164,35 @@ const CustomerListContent = ({ vipId, onClose }: { vipId: string; onClose: () =>
   );
 
   const onSubmit = (values: FormValues) => {
-    setQuery(values);
+    setQuery(prev => ({ ...prev, name: values.name }));
     setPageNum(0);
   };
 
   const onReset = () => {
-    form.reset({ name: '', accounts: '', drirectFlag: 'a' });
-    setQuery({ name: '', accounts: '', drirectFlag: 'a' });
+    form.reset({ name: '' });
+    setAccountScope({ ...EMPTY_ACCOUNT_SCOPE });
+    setQuery(emptyQuery);
     setPageNum(0);
   };
 
   return (
     <div className="grid gap-4">
       <RrhForm form={form} onSubmit={form.handleSubmit(onSubmit)} onReset={onReset}>
-        <div className="flex flex-wrap items-center gap-2">
-          <FormField
-            name="name"
-            render={({ field }) => (
-              <Input
-                {...field}
-                className="h-9 min-w-48 flex-1"
-                placeholder={t('customerLoyaltyPlan.searchPlaceholder')}
-              />
-            )}
-          />
-          <FormCrmUserSelect name="accounts" className="w-64" />
-          <FormSelect
-            name="drirectFlag"
-            className="w-24"
-            placeholder={t('common.pleaseSelect')}
-            showRowValue={false}
-            options={[
-              { label: t('customerTracking.underTheUmbrella'), value: 'a' },
-              { label: t('customerTracking.directBroker'), value: 'd' },
-            ]}
-          />
-          <div className="ml-auto flex gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={handleScopeChange} />
+            <FormField
+              name="name"
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  className="h-9 min-w-48 flex-1"
+                  placeholder={t('customerLoyaltyPlan.searchPlaceholder')}
+                />
+              )}
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2">
             <RrhButton type="reset" variant="outline">
               <RefreshCcw className="size-3.5" />
               <span>{t('common.Reset')}</span>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { Button } from '@/components/ui/button';
 import { TradingItem, TradingParams, useRebateList, useRebateSum } from '@/api/hooks/report';
@@ -60,14 +61,23 @@ export function FeesPage() {
     { enabled: !!serverId },
   );
 
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, undefined, setPageNum);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       startTraderTime: '',
       endTraderTime: '',
       beginVerifyTime: '',
       endVerifyTime: '',
-      accounts: '',
-    });
+      accounts: preserveAccountScope ? prev.accounts : '',
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
     setPageSize(10);
@@ -184,8 +194,9 @@ export function FeesPage() {
     <div>
       <PageInfo title={t('fees.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex justify-between">
-          <div className="w-67 max-w-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} server={serverId} />
             <RrhInputWithIcon
               key={resetKey}
               placeholder={t('common.pleaseInput', { field: t('trading.mtOrder') })}
@@ -201,7 +212,7 @@ export function FeesPage() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <Button variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </Button>
             <RrhDrawer

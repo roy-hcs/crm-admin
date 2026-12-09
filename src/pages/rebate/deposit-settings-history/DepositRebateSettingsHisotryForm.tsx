@@ -16,7 +16,6 @@ import { formatDate } from '@/lib/utils';
 import { Dispatch, SetStateAction } from 'react';
 import { BasicParams } from '@/api/types';
 import { RebateFeeSettingsHistoryListParams } from '@/api/hooks/rebate';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -51,7 +50,7 @@ export const DepositRebateSettingsHistoryForm = ({
   >;
   setParams: Dispatch<SetStateAction<RebateFeeSettingsHistoryListParams['params']>>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: RebateFeeSettingsHistoryListParams['params'];
   otherParams: Omit<RebateFeeSettingsHistoryListParams, 'params' | keyof BasicParams>;
   setTimeStamp: Dispatch<SetStateAction<number>>;
@@ -89,24 +88,24 @@ export const DepositRebateSettingsHistoryForm = ({
   const selectedServer = serverList.find(item => item.id === form.watch('serverId'));
 
   const onSubmit = (data: FormData) => {
-    reset();
+    reset(true);
     const selectedServer = serverList.find(item => item.id === data.serverId);
     if (!selectedServer) return;
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setParams({
+    setParams(prev => ({
+      ...prev,
+
       historyDealBJStartTimeRingOut: '',
       historyDealBJEndTimeRingOut: '',
       historyDealBJStartTime: formatDate(data.openTime.from, 'YYYY-MM-DD HH:mm'),
       historyDealBJEndTime: formatDate(data.openTime.to, 'YYYY-MM-DD HH:mm'),
-      accounts: selectedAccounts.label,
+      accounts: prev.accounts,
       historyFuzzyName: data.name,
-    });
+    }));
     const timestamp = Date.now();
     setTimeStamp(timestamp);
-    setOtherParams({
+    setOtherParams(prev => ({
+      ...prev,
+
       // 这里需要调整，和外部共用一个timestamp参数，计算返佣时需要使用这个参数,每次查询或刷新时会更新这个时间戳
       timestamp,
       serverId: selectedServer.id,
@@ -121,12 +120,12 @@ export const DepositRebateSettingsHistoryForm = ({
       login: data.login,
       accountGroupList: data.accountGroupList.join(','),
       dealAccountGroupIds: data.accountGroupList.join(','),
-      accounts: selectedAccounts.id,
+      accounts: otherParams.accounts,
       entry: data.entry || '',
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset();
   };
 
@@ -221,8 +220,6 @@ export const DepositRebateSettingsHistoryForm = ({
           })) || []
         }
       />
-      <SelectUpperDropdown />
-
       <FormField
         name="openTime"
         render={() => (

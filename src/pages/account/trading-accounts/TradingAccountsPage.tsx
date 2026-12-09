@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import {
   CrmDealAccountListItem,
@@ -90,20 +91,31 @@ export function TradingAccountsPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [info, setInfo] = useState<CrmDealAccountListItem | null>(null);
 
-  const reset = () => {
-    setParams({
+  const {
+    accountScope,
+    onChange: onAccountScopeChange,
+    resetScope,
+  } = useAccountScopeToolbar(setParams, setOtherParams, setPageNum);
+
+  const reset = (preserveAccountScope = false) => {
+    if (!preserveAccountScope) resetScope();
+    setParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       regStartTime: '',
       regEndTime: '',
       fuzzyAccount: '',
       fuzzyName: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       threeCons: '',
-    });
-    setOtherParams({
+    }));
+    setOtherParams(prev => ({
+      ...(preserveAccountScope ? prev : {}),
+
       serverGroupList: '',
-      accounts: '',
+      accounts: preserveAccountScope ? prev.accounts : '',
       accountGroupList: '',
-    });
+    }));
     setResetKey(k => k + 1);
     setPageNum(0);
     setPageSize(10);
@@ -339,21 +351,24 @@ export function TradingAccountsPage() {
     <div>
       <PageInfo title={t('tradingAccounts.title')} />
       <TableContentWrapper>
-        <div className="mb-3 flex items-center justify-between">
-          <RrhInputWithIcon
-            key={resetKey}
-            placeholder={t('common.pleaseInput', {
-              field: t('tradingAccountTransactions.login'),
-            })}
-            className="h-9"
-            leftIcon={<Search className="size-4 cursor-pointer" />}
-            onLeftIconClick={e => {
-              setParams(prev => ({ ...prev, fuzzyAccount: e }));
-              setPageNum(0);
-            }}
-          />
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <AccountScope value={accountScope} onChange={onAccountScopeChange} server={serverId} />
+            <RrhInputWithIcon
+              key={resetKey}
+              placeholder={t('common.pleaseInput', {
+                field: t('tradingAccountTransactions.login'),
+              })}
+              className="h-9"
+              leftIcon={<Search className="size-4 cursor-pointer" />}
+              onLeftIconClick={e => {
+                setParams(prev => ({ ...prev, fuzzyAccount: e }));
+                setPageNum(0);
+              }}
+            />
+          </div>
           <div className="flex items-center gap-2">
-            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={reset}>
+            <RrhButton variant="ghost" className="size-8 cursor-pointer" onClick={() => reset()}>
               <RefreshCcw className="size-3.5" />
             </RrhButton>
             <RrhDrawer

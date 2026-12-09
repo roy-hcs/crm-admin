@@ -50,6 +50,14 @@
  *      32223/32226/32227），待后端立项落地随周更收进快照。
  *   C5 白名单 2→10 条顶满（上限恰好 10）：P3c 为封闭集合，端点分批落地后 stale 断言
  *   驱动逐条删除、余量自动恢复。扫描器 query 剥离只可能把 MISS 变命中、不产生新 MISS。
+ *
+ * 2026-12-09 补记（同日快照重生，合并 origin/develop 冲突解决）：atlas 2026-12-09 周更
+ * 导出（version 2026-12-09T01-52-45-004Z，新提取器方案A移植首跑）当日重生 admin-paths.json
+ * （952→961 paths）——removePersonal / checkSortUnique 已被新快照收录，上述 a) 两条 atlas
+ * 缺口条目按其自身收口条件**取消登记**（登记即 stale 判红）；CAP-32152（PR #181）带来的
+ * accountScopeAdvancedDefault 豁免条目同日满足其注释定义的收口条件（后端
+ * CrmUserController.java:442 已合入 + 周更导出已收录），合并解决时不保留。C4/白名单终态
+ * = #1/#2 历史遗留 2 条 + P3c 约定契约 6 条 = 8 条（C5 余量 2）。
  */
 export interface AllowlistEntry {
   /** 调用点归一化 method（GET/POST/PUT/DELETE） */
@@ -86,24 +94,6 @@ export const ALLOWLIST: AllowlistEntry[] = [
     date: '2026-11-13',
     expires: '2026-12-22',
     owner: 'kb-sync',
-  },
-  {
-    method: 'POST',
-    path: '/system/spreadLink/removePersonal',
-    reason:
-      'atlas 提取缺口（端点已落地）：POST /system/spreadLink/removePersonal 在 origin/test SpreadLinkController.java:648 存在（旧页删除个人链接弹窗的提交端点，React 侧 spreadLink.ts:95 useRemovePersonalSpreadLink 迁移调用），但 2026-11-15 快照未收录该映射（同 Controller 的 add/edit/list/remove 等均已收录）。下次 atlas weekly 预期自动收进快照，届时 stale 断言判红删本条收口。2026-12-09 人审登记（方案 A 批次，见头部记录）',
-    date: '2026-12-09',
-    expires: '2026-12-22',
-    owner: 'atlas-owner',
-  },
-  {
-    method: 'POST',
-    path: '/system/spreadLink/checkSortUnique',
-    reason:
-      'atlas 提取缺口（端点已落地）：POST /system/spreadLink/checkSortUnique 在 origin/test SpreadLinkController.java:744 存在（排序唯一性校验，同 CrmBankController 同名端点模式；React 侧 spreadLink.ts:129 useCheckSpreadSortUnique 迁移调用），2026-11-15 快照未收录。下次 atlas weekly 预期自动收进，届时 stale 断言判红删本条收口。2026-12-09 人审登记（方案 A 批次，见头部记录）',
-    date: '2026-12-09',
-    expires: '2026-12-22',
-    owner: 'atlas-owner',
   },
   {
     method: 'GET',

@@ -14,9 +14,9 @@ import { DictTypeItem } from '@/api/hooks/system';
 import { crmAccountTypeOptions } from '@/lib/const';
 import { FormMultiSelect } from '@/components/form/FormMultiSelect';
 import { useCallback, useMemo } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { useCrmUsers } from '@/api/hooks/system/system';
 import { FormSearchMultiSelect } from '@/components/form/FormSearchMultiSelect';
-import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
 
 type FormData = {
@@ -44,10 +44,10 @@ export const SystemFundOperationsForm = ({
   adjustInType,
   adjustOutType,
 }: {
-  setParams: (params: SystemFundOperationRecordListParams['params']) => void;
-  setOtherParams: (params: { type?: number | string }) => void;
+  setParams: Dispatch<SetStateAction<SystemFundOperationRecordListParams['params']>>;
+  setOtherParams: Dispatch<SetStateAction<{ type?: number | string }>>;
   loading: boolean;
-  reset: () => void;
+  reset: (preserveAccountScope?: boolean) => void;
   params: SystemFundOperationRecordListParams['params'];
   otherParams: Omit<SystemFundOperationRecordListParams, 'params' | keyof BasicParams>;
   financeType: DictTypeItem[];
@@ -115,15 +115,15 @@ export const SystemFundOperationsForm = ({
   }, [adjustInType, adjustOutType, currentType]);
 
   const onSubmit = (data: FormData) => {
-    reset();
-    const selectedAccounts = JSON.parse(data.accounts || '{"id": "", "label": ""}') as {
-      id: string;
-      label: string;
-    };
-    setOtherParams({
+    reset(true);
+    setOtherParams(prev => ({
+      ...prev,
+
       type: data.type,
-    });
-    setParams({
+    }));
+    setParams(prev => ({
+      ...prev,
+
       name: data.name,
       login: data.login,
       ticket: data.serverOrder,
@@ -132,13 +132,13 @@ export const SystemFundOperationsForm = ({
       operName: data.operator,
       opTypes: data.opTypes?.join(','),
       accountTypes: data.accountTypes?.join(','),
-      accounts: selectedAccounts.id,
+      accounts: prev.accounts,
       inviters: data.inviters?.join(','),
       comment: data.comment,
-    });
+    }));
   };
   const onReset = () => {
-    reset();
+    reset(true);
     form.reset({
       type: '',
       name: '',
@@ -214,8 +214,6 @@ export const SystemFundOperationsForm = ({
         label={t('table.operationPerson')}
         placeholder={t('common.pleaseInput', { field: t('table.operationPerson') })}
       />
-      <SelectUpperDropdown />
-
       <FormInput
         name="serverOrder"
         label={t('table.tradingServerOrderNumber')}
