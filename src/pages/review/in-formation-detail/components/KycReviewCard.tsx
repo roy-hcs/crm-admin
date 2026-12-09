@@ -16,6 +16,8 @@ import { CrmInfoVerifyParams, VerifyLogItem } from '@/api/hooks/review';
 import { RrhStep, RrhStepProps } from '@/components/common/RrhStep';
 import { ImageZoom } from '@/components/common/ImageZoom';
 import { useCrmInfoVerify } from '@/api/hooks/review/review';
+import { BlacklistWarnConfirmDialog } from '@/components/common/BlacklistWarnConfirmDialog';
+import { API_CODE_WARN } from '@/api/client';
 import { toast } from 'sonner';
 
 export type Step = {
@@ -61,6 +63,8 @@ export function KycReviewCard({
 
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // 命中黑名单（code=301 WARN）软提示文案；非空时弹确认框，确认后携带 ignoreBlacklistCheck 重试
+  const [blacklistWarnMsg, setBlacklistWarnMsg] = useState<string | null>(null);
   const { mutateAsync: verifyInfo } = useCrmInfoVerify();
   const form = useForm<FormValues>({
     defaultValues: initialFormValues,
@@ -93,23 +97,17 @@ export function KycReviewCard({
     setOpen(false);
     form.reset();
   };
-  const onConfirm = async () => {
-    const values = form.getValues();
+  const submitVerify = async (params: FormValues) => {
     try {
       setIsSubmitting(true);
-      const params = {
-        id: values.id,
-        infoType: values.infoType,
-        isReVerify: values.isReVerify,
-        status: values.status,
-        remark: values.remark,
-        verifyStep: values.verifyStep,
-      };
       const res = await verifyInfo(params);
       if (res.code === 0) {
         toast.success(t('common.success'));
         onClose(false);
         onSuccess();
+      } else if (res.code === API_CODE_WARN) {
+        // 命中黑名单软提示：服务端未修改审核状态，弹确认框
+        setBlacklistWarnMsg(res.msg);
       } else {
         toast.error(res.msg);
       }
@@ -118,6 +116,27 @@ export function KycReviewCard({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const buildVerifyParams = () => {
+    const values = form.getValues();
+    return {
+      id: values.id,
+      infoType: values.infoType,
+      isReVerify: values.isReVerify,
+      status: values.status,
+      remark: values.remark,
+      verifyStep: values.verifyStep,
+    };
+  };
+
+  const onConfirm = async () => {
+    await submitVerify(buildVerifyParams());
+  };
+
+  const onBlacklistConfirm = async () => {
+    await submitVerify({ ...buildVerifyParams(), ignoreBlacklistCheck: true });
+    setBlacklistWarnMsg(null);
   };
 
   const reviewSteps = [
@@ -259,6 +278,17 @@ export function KycReviewCard({
           </RrhDialog>
         </div>
       ) : null}
+      <BlacklistWarnConfirmDialog
+        open={!!blacklistWarnMsg}
+        onOpenChange={open => {
+          if (!open) {
+            setBlacklistWarnMsg(null);
+          }
+        }}
+        message={blacklistWarnMsg || ''}
+        loading={isSubmitting}
+        onConfirm={onBlacklistConfirm}
+      />
     </div>
   );
 }

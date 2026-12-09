@@ -19,6 +19,13 @@ import { IpWarningBanner } from './components/IpWarningBanner';
 import { CancelWithdrawOrderDialog } from './components/CancelWithdrawOrderDialog';
 import { WithdrawalTimelineCard } from './components/WithdrawalTimelineCard';
 import { CrmAccountActivityListPage } from '@/pages/account/crm-accounts-detail/pages/CrmAccountActivityListPage';
+import { BlacklistHitBanner } from '@/components/common/BlacklistHitBanner';
+import { BlacklistWarnConfirmDialog } from '@/components/common/BlacklistWarnConfirmDialog';
+import { API_CODE_WARN } from '@/api/client';
+import { WithdrawalVerifyParams } from '@/api/hooks/review';
+import { useTabActions } from '@/hooks/useTabActions';
+import { useTabBackNavigation } from '@/hooks/useTabBackNavigation';
+import { toast } from 'sonner';
 
 export type WithdrawalFormData = {
   withdrawAmount: string;
@@ -48,6 +55,8 @@ export const ReviewWithdrawalDetailPage = () => {
   const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const [riskControlExpanded, setRiskControlExpanded] = useState(false);
+  const back = useTabBackNavigation('/review/withdrawal');
+  const { openTab } = useTabActions();
   const withdrawalId = searchParams.get('id');
   const { data: withdrawalRes, isLoading } = useWithdrawalReviewDetail(
     searchParams.get('id') || '',
@@ -57,7 +66,12 @@ export const ReviewWithdrawalDetailPage = () => {
   );
   const withdrawalInfo = withdrawalRes?.data?.detail;
   const isAudit = searchParams.get('type') === 'audit' || withdrawalInfo?.status === 2;
-  const { mutate: withdrawalVerify, isPending } = useWithdrawalVerify();
+  const { mutateAsync: withdrawalVerify, isPending } = useWithdrawalVerify();
+  // 命中黑名单（code=301 WARN）暂存的确认信息与原审核参数，确认后携带 ignoreBlacklistCheck 重试
+  const [blacklistWarn, setBlacklistWarn] = useState<{
+    message: string;
+    params: WithdrawalVerifyParams | null;
+  }>({ message: '', params: null });
   const reviewTabs = [
     { value: 'withdrawalInfo', label: t('review.withdrawalInfo') },
     { value: 'depositRecord', label: t('review.depositRecord') },
@@ -150,6 +164,23 @@ export const ReviewWithdrawalDetailPage = () => {
       };
     }),
   ] as RrhStepProps['steps'];
+  const submitVerify = async (params: WithdrawalVerifyParams) => {
+    try {
+      const res = await withdrawalVerify(params);
+      if (res.code === 0) {
+        toast.success(t('common.success'));
+        back();
+      } else if (res.code === API_CODE_WARN) {
+        // 命中黑名单软提示：服务端未修改审核状态，弹确认框，确认后携带 ignoreBlacklistCheck 重试
+        setBlacklistWarn({ message: res.msg, params });
+      } else {
+        toast.error(res.msg);
+      }
+    } catch {
+      toast.error(t('common.AnErrorOccurred'));
+    }
+  };
+
   const onSubmit = (val: WithdrawalFormData) => {
     if (isPending) return;
     const params = {
@@ -178,12 +209,32 @@ export const ReviewWithdrawalDetailPage = () => {
       bsbCode: val.BSBCode,
       orderComment: withdrawalInfo.orderComment,
     };
-    withdrawalVerify(params);
+    void submitVerify(params);
+  };
+
+  const onBlacklistConfirm = async () => {
+    const { params } = blacklistWarn;
+    if (!params) return;
+    await submitVerify({ ...params, ignoreBlacklistCheck: true });
+    setBlacklistWarn({ message: '', params: null });
+  };
+
+  // 命中来源为"黑名单列表"时的跳转入口（黑名单管理页随 fe-n-05 落地后即生效）
+  const openBlacklistPage = () => {
+    openTab({
+      key: '/system/blacklist',
+      title: t('blacklistHit.listPageTitle'),
+      path: '/system/blacklist',
+    });
   };
   return (
     <div>
       <PageInfo wrapperCls="py-3" title={t('review.withdrawalReviewDetail')} />
       <RrhForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
+        <BlacklistHitBanner
+          hits={withdrawalData.blacklistHits}
+          onOpenBlacklist={openBlacklistPage}
+        />
         {withdrawalData.ipWarningShow && (
           <IpWarningBanner
             withdrawalId={withdrawalId}
@@ -262,6 +313,17 @@ export const ReviewWithdrawalDetailPage = () => {
           )}
         </div>
       </RrhForm>
+      <BlacklistWarnConfirmDialog
+        open={!!blacklistWarn.params}
+        onOpenChange={open => {
+          if (!open) {
+            setBlacklistWarn({ message: '', params: null });
+          }
+        }}
+        message={blacklistWarn.message}
+        loading={isPending}
+        onConfirm={onBlacklistConfirm}
+      />
     </div>
   );
 };

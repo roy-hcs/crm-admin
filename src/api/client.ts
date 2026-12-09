@@ -68,6 +68,9 @@ export interface ApiResponse<T = null> {
   data: T;
 }
 
+/** 旧后端 AjaxResult.Type.WARN(301)：软提示（如审核黑名单命中），不视为成功也不视为错误 */
+export const API_CODE_WARN = 301;
+
 export type ApiPostData = Record<string, unknown> | unknown[] | string | number | boolean | null;
 
 export async function apiGet<T = null>(url: string, options?: RequestInit) {

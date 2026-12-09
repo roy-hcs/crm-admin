@@ -1,4 +1,5 @@
 import {
+  BlacklistHitItem,
   CrmInfoVerifyDetailOneRes,
   CrmInfoVerifyDetailThreeRes,
   CrmInfoVerifyDetailTwoRes,
@@ -7,6 +8,8 @@ import {
 
 export type CrmInfoVerifyDetailQueryData = {
   infoDetails: KycReviewInfoItem[];
+  /** 黑名单命中提示（仅展示）；无命中/开关关闭时为 null。Sumsub 查看路径后端不返回，保持 undefined */
+  blacklistHits?: BlacklistHitItem[] | null;
   istatus?: number;
   pstatus?: number;
   fstatus?: number;
@@ -33,6 +36,7 @@ export const mapDetailOneResponse = (
       verifyLogs: [],
     },
   ],
+  blacklistHits: res.data.blacklistHits ?? null,
 });
 
 export const mapDetailTwoResponse = (
@@ -90,6 +94,7 @@ export const mapDetailThreeResponse = (
   res: CrmInfoVerifyDetailThreeRes,
 ): CrmInfoVerifyDetailQueryData => ({
   infoDetails: res.data.infoDetails || [],
+  blacklistHits: res.data.blacklistHits ?? null,
   istatus: res.data.istatus,
   pstatus: res.data.pstatus,
   fstatus: res.data.fstatus,

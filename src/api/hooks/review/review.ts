@@ -373,7 +373,7 @@ export function useIpWarningDetail(withdrawalId: string, options: { enabled: boo
 export function useWithdrawalVerify() {
   return useMutation({
     mutationFn: (params: WithdrawalVerifyParams) =>
-      apiFormPostCustom(`/system/crmWithdrawVerify/verify`, params),
+      apiFormPost<null>(`/system/crmWithdrawVerify/verify`, params),
   });
 }
 
