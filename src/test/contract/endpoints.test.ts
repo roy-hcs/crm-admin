@@ -205,7 +205,14 @@ type NormalizeResult = { path?: string; skip?: string; slashFixed?: boolean };
 function normalizeUrl(argText: string, fileContent: string): NormalizeResult {
   const t = argText.trim();
   const sm = t.match(/^'((?:[^'\\]|\\.)*)'$/s) || t.match(/^"((?:[^"\\]|\\.)*)"$/s);
-  if (sm) return finish(sm[1].replace(/\\(.)/g, '$1'));
+  if (sm) {
+    // 纯字面量与模板串的 static 段同口径剥 query（模板分支下方 indexOf('?') 截断）：
+    // OpenAPI 契约 path 永不含 query，带 ?key= 的调用点曾因两分支口径不一误判 MISS
+    // （2026-12-09：/system/config/getConfig?key=... ×2，快照裸 path 已存在）。
+    const s = sm[1].replace(/\\(.)/g, '$1');
+    const q = s.indexOf('?');
+    return finish(q >= 0 ? s.slice(0, q) : s);
+  }
   // 贪婪 .*：整参是单个模板时首尾反引号即外层对（嵌套模板在 ${} 内可安全跨越）
   const tm = t.match(/^`(.*)`$/s);
   if (!tm) return { skip: '非字面量首参: ' + t.slice(0, 50) };
