@@ -849,7 +849,12 @@
   "withdrawalReview": {
     "batchReviewResult": "批量审核结果：成功 {{success}} 条，失败 {{failed}} 条",
     "title": "出金审核",
-    "withdrawalReviewDetail": "出金审核详情"
+    "withdrawalReviewDetail": "出金审核详情",
+    "batchSummaryTitle": "批量审核结果",
+    "batchSummarySuccess": "成功 {{count}} 条",
+    "batchSummaryFailed": "失败 {{count}} 条",
+    "batchSummaryHit": "其中命中黑名单（请单独处理）{{count}} 条",
+    "batchSummaryOtherFail": "其他原因 {{count}} 条"
   },
   "depositReview": {
     "title": "入金审核",
@@ -3938,6 +3943,20 @@
       "package": "{0} 个",
       "perm": "{0} 项",
       "link": "{0} 条"
+    }
+  },
+  "blacklistHit": {
+    "title": "黑名单命中",
+    "hitCount": "命中 {{count}} 项",
+    "sourceLocal": "黑名单列表",
+    "sourceGeneral": "通用黑名单",
+    "confirmTitle": "黑名单命中提醒",
+    "listPageTitle": "黑名单列表",
+    "scene": {
+      "PROXY_APPLICATION": "代理申请拦截",
+      "REAL_ACCOUNT_OPEN": "真实开户拦截",
+      "WITHDRAW": "出金申请拦截",
+      "KYC": "KYC 拦截"
     }
   }
 }

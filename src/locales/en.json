@@ -1225,7 +1225,12 @@
   "withdrawalReview": {
     "batchReviewResult": "Batch review result: {{success}} succeeded, {{failed}} failed",
     "title": "Withdrawal review",
-    "withdrawalReviewDetail": "Withdrawal review details"
+    "withdrawalReviewDetail": "Withdrawal review details",
+    "batchSummaryTitle": "Batch review result",
+    "batchSummarySuccess": "{{count}} succeeded",
+    "batchSummaryFailed": "{{count}} failed",
+    "batchSummaryHit": "Blacklist hits (handle separately): {{count}}",
+    "batchSummaryOtherFail": "Other reasons: {{count}}"
   },
   "settings": {
     "indexReviewCount": "Home page to be reviewed total count display",
@@ -3938,6 +3943,20 @@
       "package": "{0} pkg(s)",
       "perm": "{0} item(s)",
       "link": "{0} link(s)"
+    }
+  },
+  "blacklistHit": {
+    "title": "Blacklist Hit",
+    "hitCount": "{{count}} matched",
+    "sourceLocal": "Blacklist",
+    "sourceGeneral": "General blacklist",
+    "confirmTitle": "Blacklist Match Detected",
+    "listPageTitle": "Blacklist",
+    "scene": {
+      "PROXY_APPLICATION": "Proxy application blocked",
+      "REAL_ACCOUNT_OPEN": "Real account opening blocked",
+      "WITHDRAW": "Withdrawal blocked",
+      "KYC": "KYC blocked"
     }
   }
 }

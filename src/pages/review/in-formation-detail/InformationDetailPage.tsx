@@ -10,6 +10,8 @@ import { Customer } from '../account-opening-detail/components/Customer';
 import { RrhCircleLoading } from '@/components/common/RrhCircleLoading';
 import { InformationDetailViewMode, ViewModeToggle } from './components/ViewModeToggle';
 import { buildInformationStatusList } from './informationDetailMappers';
+import { BlacklistHitBanner } from '@/components/common/BlacklistHitBanner';
+import { useTabActions } from '@/hooks/useTabActions';
 import { toast } from 'sonner';
 
 export function InformationDetailPage() {
@@ -61,6 +63,7 @@ export function InformationDetailPage() {
   const fstatus = detailData?.fstatus;
   const bstatus = detailData?.bstatus;
   const [viewMode, setViewMode] = useState<InformationDetailViewMode>('review');
+  const { openTab } = useTabActions();
   const statusList: StatusListType = useMemo(
     () =>
       buildInformationStatusList(t, {
@@ -71,6 +74,14 @@ export function InformationDetailPage() {
       }),
     [bstatus, fstatus, istatus, pstatus, t],
   );
+  // 命中来源为"黑名单列表"时的跳转入口（黑名单管理页随 fe-n-05 落地后即生效）
+  const openBlacklistPage = () => {
+    openTab({
+      key: '/system/blacklist',
+      title: t('blacklistHit.listPageTitle'),
+      path: '/system/blacklist',
+    });
+  };
 
   if (isLoading) {
     return (
@@ -94,6 +105,7 @@ export function InformationDetailPage() {
           />
         </div>
       </div>
+      <BlacklistHitBanner hits={detailData?.blacklistHits} onOpenBlacklist={openBlacklistPage} />
       <div className="pt-3 pb-6">
         <StatusList status={statusList} />
       </div>

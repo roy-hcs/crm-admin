@@ -1,18 +1,18 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDialog } from '@/components/common/RrhDialog';
-import { toast } from 'sonner';
 import { RrhForm } from '@/components/form/RrhForm';
 import { LabelItem } from '@/components/common/LabelItem';
 import { RrhRadioGroup } from '@/components/common/RrhRadioGroup';
 import { RrhTextarea } from '@/components/common/RrhTextarea';
 import { useBatchVerifyWithdraw } from '@/api/hooks/review/review';
+import { classifyBatchResults, BatchSummary } from './batchReview';
 
 type FormValues = {
   status: string;
@@ -54,6 +54,8 @@ export const BatchReviewDialog = ({
     },
   });
   const { mutateAsync: batchVerifyAsync, isPending } = useBatchVerifyWithdraw();
+  // 批量汇总：对齐旧版 batchAudit.html——分类计数（命中黑名单计入失败、不自动重试），全部返回后弹汇总
+  const [summary, setSummary] = useState<BatchSummary | null>(null);
 
   const onSubmit = async (data: FormValues) => {
     try {
@@ -64,32 +66,22 @@ export const BatchReviewDialog = ({
       }));
 
       const settledResults = await Promise.allSettled(params.map(param => batchVerifyAsync(param)));
-      const successCount = settledResults.filter(
-        item => item.status === 'fulfilled' && item.value?.code === 0,
-      ).length;
-      const failedCount = settledResults.length - successCount;
-
-      if (failedCount === 0) {
-        form.reset();
-        toast.success(t('common.success'));
-        onCancel();
-        onSuccess?.();
-        return;
-      }
-
-      if (successCount > 0) {
-        onCancel();
-        onSuccess?.();
-      }
-
-      toast.error(
-        t('withdrawalReview.batchReviewResult', {
-          success: successCount,
-          failed: failedCount,
-        }),
-      );
+      setSummary(classifyBatchResults(settledResults));
     } catch (error) {
       console.error('Error submitting form:', error);
+    }
+  };
+
+  const closeSummary = () => {
+    const { success } = summary || { success: 0 };
+    setSummary(null);
+    if (success > 0) {
+      form.reset({
+        status: '1',
+        remark: '',
+      });
+      onSuccess?.();
+      setOpen(false);
     }
   };
 
@@ -176,6 +168,44 @@ export const BatchReviewDialog = ({
           </div>
         </div>
       </RrhForm>
+
+      {/* 批量审核汇总：分类计数展示（旧版口径：命中黑名单计入失败，只报条数不逐条展示，避免敏感命中值集中暴露） */}
+      <RrhDialog
+        title={t('withdrawalReview.batchSummaryTitle')}
+        open={!!summary}
+        onOpenChange={open => {
+          if (!open) {
+            closeSummary();
+          }
+        }}
+        variant="small"
+        cancelShow={false}
+        confirmText={t('common.Confirm')}
+        onConfirm={closeSummary}
+      >
+        <div className="text-foreground flex flex-col gap-2 text-sm leading-5">
+          <div className="text-[#006400]">
+            {t('withdrawalReview.batchSummarySuccess', { count: summary?.success ?? 0 })}
+          </div>
+          {(summary?.hit ?? 0) + (summary?.otherFail ?? 0) > 0 && (
+            <div className="text-[#dc143c]">
+              {t('withdrawalReview.batchSummaryFailed', {
+                count: (summary?.hit ?? 0) + (summary?.otherFail ?? 0),
+              })}
+            </div>
+          )}
+          {!!summary?.hit && (
+            <div className="ps-4 text-[#dc143c]">
+              {t('withdrawalReview.batchSummaryHit', { count: summary.hit })}
+            </div>
+          )}
+          {!!summary?.otherFail && (
+            <div className="ps-4 text-[#dc143c]">
+              {t('withdrawalReview.batchSummaryOtherFail', { count: summary.otherFail })}
+            </div>
+          )}
+        </div>
+      </RrhDialog>
     </RrhDialog>
   );
 };

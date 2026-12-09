@@ -752,6 +752,25 @@ export type WithdrawOrderInfo = {
   receiptCurrency?: string | null;
 };
 
+/**
+ * 审核详情页顶部黑名单命中提示项（后端 matchForDisplay，仅展示不落命中日志）。
+ * 口径与审核通过前的黑名单软提示一致。
+ */
+export type BlacklistHitItem = {
+  /** 名单类型编码：1-邮箱;2-国家/地区;3-手机号段;4-IP/CIDR;5-证件号;6-姓名生日;7-银行卡;8-钱包地址 */
+  btype: number;
+  /** 名单类型名称（后端已按当前语言解析） */
+  btypeName: string;
+  /** 命中值展示文本（国家/地区解析为名称，其余为原值） */
+  hitValue: string;
+  /** 命中来源：1-黑名单列表（本租户自主维护）;2-通用黑名单（平台公共库） */
+  hitSource: number;
+  /** 拦截场景编码（PROXY_APPLICATION/REAL_ACCOUNT_OPEN/WITHDRAW/KYC） */
+  sceneCode: string | null;
+  /** 加入名单时间（yyyy-MM-dd HH:mm:ss；无法取得时为空） */
+  hitTime: string | null;
+};
+
 export type IpWarningUserItem = {
   userId: string;
   loginName: string;
@@ -780,6 +799,8 @@ export type WithdrawalReviewDetailRes = {
   data: {
     accountId: string;
     detail: withdrawalDetailItem;
+    /** 黑名单命中提示（仅展示）；无命中/开关关闭时为 null */
+    blacklistHits?: BlacklistHitItem[] | null;
     digits: number;
     directBroker: string;
     factWithdrawScale: number;
@@ -842,6 +863,8 @@ export type WithdrawalVerifyParams = {
   ifscCode: string;
   bsbCode: string;
   orderComment: string;
+  /** 黑名单软提示确认后置 true 重试（仅审核通过时服务端校验，拒绝不受影响） */
+  ignoreBlacklistCheck?: boolean;
 };
 export type SumWithdrawalAmountParams = {
   userId: string;
@@ -1235,6 +1258,8 @@ export type AccountOpenVerifyParams = {
   sendPasswordOnly: string;
   directBroker: string;
   verifyStep: string;
+  /** 黑名单软提示确认后置 true 重试 */
+  ignoreBlacklistCheck?: boolean;
 };
 
 export type OpenReviewDetail = {
@@ -1296,6 +1321,8 @@ export type OpenReviewDetailRes = {
   msg: string;
   data: {
     detail: OpenReviewDetail;
+    /** 黑名单命中提示（仅展示）；无命中/开关关闭时为 null */
+    blacklistHits?: BlacklistHitItem[] | null;
     reviewer: LeverageReview | null;
     verifyLogs: VerifyLogItem[];
     allGroup: string[];
@@ -1358,6 +1385,8 @@ export type AgentReviewDetailRes = {
   msg: string;
   data: {
     detail: AgentReviewDetail;
+    /** 黑名单命中提示（仅展示）；无命中/开关关闭时为 null */
+    blacklistHits?: BlacklistHitItem[] | null;
     verifyLogs: VerifyLogItem[];
     reviewer: LeverageReview | null;
     crmIinfoVerifyList: Array<{
@@ -1488,6 +1517,8 @@ export type AagentVerifyParams = {
   verifyStatus: string;
   remark: string;
   verifyStep: string;
+  /** 黑名单软提示确认后置 true 重试 */
+  ignoreBlacklistCheck?: boolean;
 };
 
 export type column = {
@@ -1515,6 +1546,8 @@ export type CrmInfoVerifyDetailOneRes = {
   code: number;
   data: {
     infoName: string;
+    /** 黑名单命中提示（仅展示）；无命中/开关关闭时为 null */
+    blacklistHits?: BlacklistHitItem[] | null;
     columns: column[];
     detail: {
       status: KycStatus;
@@ -1546,6 +1579,8 @@ export type CrmInfoVerifyDetailThreeRes = {
   msg: string;
   data: {
     infoDetails: KycReviewInfoItem[];
+    /** 黑名单命中提示（仅展示）；无命中/开关关闭时为 null */
+    blacklistHits?: BlacklistHitItem[] | null;
     istatus: number;
     pstatus: number;
     fstatus: number;
@@ -1560,6 +1595,8 @@ export type CrmInfoVerifyParams = {
   status: string;
   remark: string;
   verifyStep: string;
+  /** 黑名单软提示确认后置 true 重试 */
+  ignoreBlacklistCheck?: boolean;
 };
 
 /* ---------------- 出金审核详情-风控计算 tab ---------------- */
