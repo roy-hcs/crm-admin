@@ -4,7 +4,7 @@
 > `CRM/crm-admin/src/main/resources/templates/system/spreadPermPackage/`。本文件是 P3b 组件用例的落点清单，**不是预设阻断项**：先有用例，再由 agent 按
 > `land-test-case` 补 testid；此处记录 P3a 已落地的那一批。
 
-## 1. 已落地的 testid（17 个）
+## 1. 已落地的 testid（24 个：23 固定 + 1 模板）
 
 | testid                             | 落点                                              | 文件                    |
 | ---------------------------------- | ------------------------------------------------- | ----------------------- |
@@ -25,6 +25,17 @@
 | `spread-perm-account-type-item`    | 联动返回的账号类型项（动态，多个）                | `PermPackageDialog.tsx` |
 | `spread-perm-count-item`           | `countApplicableUsers` 回显                       | `PermPackageDialog.tsx` |
 | `spread-perm-submit-button`        | 提交（校验不通过拦截）                            | `PermPackageDialog.tsx` |
+| `spread-perm-mode-white`           | 名单模式「白名单」单选（CAP-31975）               | `PermPackageDialog.tsx` |
+| `spread-perm-mode-black`           | 名单模式「黑名单」单选                            | `PermPackageDialog.tsx` |
+| `spread-perm-mode-tip`             | 名单模式说明（白/黑两套文案）                     | `PermPackageDialog.tsx` |
+| `spread-perm-mode-unknown-tip`     | 「无法回显已保存配置」护栏提示（过渡期）          | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-confirm`         | 保存会清空配置的二次确认条                        | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-continue`        | 「仍要保存」                                      | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-cancel`          | 放弃保存                                          | `PermPackageDialog.tsx` |
+
+**模板类（按勾选动态生成，清单只记前缀）**：`spread-perm-type-${1..7}`
+——适用类型 checkbox（1 不限 / 2 角色 / 3 指定用户 / 4 用户下级 / 5 代理下级 /
+6 国家地区 / 7 标签）。
 
 **动态项说明**：行内 3 个按钮在每一行重复出现（固定 testid，未拼后缀），P3b 断言请用
 `getAllByTestId` 或 `within(row)` 定位；`spread-perm-account-type-item`
@@ -58,22 +69,30 @@
 3. **编辑回显范围**：`/list` 行只带主表字段，**不带**
    `applicableUserSettings`；旧页编辑由服务端渲染补出。当前编辑时适用用户配置初始化为空值，需后端提供详情接口或由 P3b 的 MSW
    fixture 补齐。已如实标注，未伪造默认值。
+   > **CAP-31975（drift-11）补充**：名单模式
+   > `applicableUserSettings.applicableMode` 是同一缺口的特例 —— 旧页由
+   > `selectById` 渲染，REST `/list` 的 `selectCrmSpreadPermPackageVo`
+   > 仍只取主表字段。React 侧按「`PermPackageItem.applicableMode`
+   > 存在即回填、缺失按白名单（1）」处理，与后端 `ifnull(applicable_mode,1)` /
+   > `getOrDefault(id,1)` 口径一致；后端把 `applicable_mode`
+   > 加进 list 行或补详情端点后前端无需改动。缺口见
+   > `.workbuddy-ai/docs/DRIFT-11-APPLICABLE-MODE.md` §待后端确认。
 4. **数组字段提交形态**：旧页 select2 multiple 序列化为多值同名参数；React 侧
    `toPermPackageFormParams()` 统一 `join(',')` 成逗号串（后端实体 `serverIds`
    等本身即逗号串，`CrmApplicableUserSettings` 的 `List<String>`
    依赖 Spring 转换器）。该转换需 P3b 用 MSW 断言请求体形状确认。
 
-## 4. 契约层状态（P3a 阶段）
+## 4. 契约层状态（drift-11 复核，已收口）
 
-`admin-paths.json`（atlas `info.version=2026-11-13T04-15-35-768Z`）中权限包只有
-**7 条 path**： `list` / `remove` / `change-status` / `countApplicableUsers` /
-`getServerAccountTypes` / `applicableUserList` / `assignAgent`。
+`admin-paths.json` 中权限包 **12 条 path 全部在快照内**： `list` / `add` /
+`edit` / `remove` / `change-status` / `checkNameUnique` / `checkCodeUnique` /
+`countApplicableUsers` / `getServerAccountTypes` / `applicableUserList` /
+`listEnabled` / `assignAgent`。
 
-本页新增的 5 个调用点（`add` / `edit` / `checkNameUnique` / `checkCodeUnique` /
-`listEnabled`）**不在快照中 ⇒ `pnpm test:contract`
-判红属预期**（P3a 卡 §7.3 停机项）。处置口径：**不塞 `allowlist.ts`
-换绿、不改 atlas 仓**；按 `A0-TASK-CARD.md` §5，补页推 `origin/develop` 后跑一轮
-`weekly/export` → `verify-a0.mjs --after-p3a`（V7）→ 重跑 P2 快照 → 契约才收口。
+P3a 阶段曾缺 `add` / `edit` / `checkNameUnique` / `checkCodeUnique` /
+`listEnabled` 5 条（当时契约判红属预期）；后续快照重生已补齐，
+`pnpm test:contract` 现为 **4 passed**（src 905 文件 / 676 调用点 / skip 3）。
+**未**往 `allowlist.ts` 塞条目，也未改 atlas 仓。
 
 ## 5. 实跑验证（11-14 17:2x）
 

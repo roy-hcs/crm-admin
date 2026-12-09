@@ -3424,7 +3424,16 @@
     "walletCurrency": "钱包币种",
     "queryAccountTypes": "查询账号类型",
     "accountTypeEmpty": "暂无账号类型",
-    "applicableMode": "适用模式",
+    "applicableMode": "名单模式",
+    "applicableModeWhite": "白名单",
+    "applicableModeBlack": "黑名单",
+    "applicableModeWhiteTip": "满足任一条件的用户可适用，其余用户不可适用。",
+    "applicableModeBlackTip": "满足任一条件的用户不可适用，其余用户可适用。",
+    "applicableModeUnknownTip": "无法回显该权限包已保存的适用用户配置与名单模式，保存后会按本次填写的内容覆盖（未填写即视为清空）",
+    "wipeConfirm": {
+      "message": "保存会清空该权限包已保存的适用用户配置（当前无法回显），生效范围可能随之改变。确定继续？",
+      "continue": "仍要保存"
+    },
     "applicableTypes": "适用类型",
     "countryId": "国家/地区",
     "roles": "角色",
@@ -3846,6 +3855,10 @@
         },
         "indirect": {
           "hint": "通过角色/标签/国家等条件生效，无法在此解绑"
+        },
+        "blacklist": {
+          "bindHint": "黑名单模式权限包不支持在此分配，请到权限包内调整适用用户",
+          "unbindHint": "黑名单模式，请到权限包内调整适用用户"
         },
         "select": {
           "hint": "请先在上方搜索并选择要添加的权限包"

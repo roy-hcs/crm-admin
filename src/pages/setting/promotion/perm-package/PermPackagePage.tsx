@@ -70,7 +70,9 @@ export const PermPackagePage = () => {
 
   const onToggleStatus = useCallback(
     async (item: PermPackageItem) => {
-      const next = item.status === '1' ? '0' : '1';
+      // 后端 status 是 Integer（JSON 数字），必须归一后再比较；
+      // 直接 `=== '1'` 会让「停用」永远发 status=1（改不动状态）
+      const next = String(item.status) === '1' ? '0' : '1';
       try {
         await changeStatus({ id: item.id, status: next });
         toast.success(t('common.success'));
@@ -109,8 +111,11 @@ export const PermPackagePage = () => {
       {
         id: 'status',
         header: t('permPackagePage.status'),
+        // 同 onToggleStatus：数字/字符串两种形态都要正确显示
         cell: ({ row }) =>
-          row.original.status === '0' ? t('permPackagePage.disable') : t('permPackagePage.enable'),
+          String(row.original.status) === '0'
+            ? t('permPackagePage.disable')
+            : t('permPackagePage.enable'),
       },
       {
         id: 'applicableUserCount',
@@ -143,7 +148,7 @@ export const PermPackagePage = () => {
               data-testid="spread-perm-change-status-button"
               onClick={() => void onToggleStatus(row.original)}
             >
-              {row.original.status === '1'
+              {String(row.original.status) === '1'
                 ? t('permPackagePage.disable')
                 : t('permPackagePage.enable')}
             </Button>

@@ -154,7 +154,15 @@ export function useCheckCodeUnique() {
   });
 }
 
-/** 7. 适用用户数（旧页 `prefix + "/countApplicableUsers"`，返回 AjaxResult<Integer>） */
+/**
+ * 7. 适用用户数（旧页 `prefix + "/countApplicableUsers"`，返回 AjaxResult<Integer>）
+ *
+ * CAP-31975 起该端点接受 `applicableMode`（1-白/2-黑）并按名单模式换算：
+ * 白名单返回命中数；黑名单返回「全部有效用户 - 命中数」（勾了"不限"则为 0）。
+ * 换算在后端做，前端只负责如实传 mode —— 不要在前端再减一次。
+ * 未勾选任何适用类型时旧页直接显示 0 不发请求（黑名单下无排除规则即对所有人不适用），
+ * 该判断在调用方（PermPackageDialog）做。
+ */
 export function useCountApplicableUsers() {
   return useMutation({
     mutationFn: (settings: PermPackageFormValues['applicableUserSettings']) =>

@@ -3424,7 +3424,16 @@
     "walletCurrency": "Wallet Currency",
     "queryAccountTypes": "Query Account Types",
     "accountTypeEmpty": "No account types",
-    "applicableMode": "Applicable Mode",
+    "applicableMode": "List Mode",
+    "applicableModeWhite": "Whitelist",
+    "applicableModeBlack": "Blacklist",
+    "applicableModeWhiteTip": "Users meeting any of the conditions can apply; the rest cannot.",
+    "applicableModeBlackTip": "Users meeting any of the conditions cannot apply; the rest can.",
+    "applicableModeUnknownTip": "The saved applicable-user settings and list mode of this perm package could not be loaded; saving will overwrite them with what is filled in here (empty means cleared)",
+    "wipeConfirm": {
+      "message": "Saving will clear the applicable-user settings already stored for this perm package (they cannot be displayed here), and the effective scope may change. Continue?",
+      "continue": "Save anyway"
+    },
     "applicableTypes": "Applicable Types",
     "countryId": "Country / Region",
     "roles": "Roles",
@@ -3846,6 +3855,10 @@
         },
         "indirect": {
           "hint": "Granted via role/tag/country rule, cannot be unbound here"
+        },
+        "blacklist": {
+          "bindHint": "Blacklist perm packages cannot be assigned here; adjust applicable users inside the perm package",
+          "unbindHint": "Blacklist mode; adjust applicable users inside the perm package"
         },
         "select": {
           "hint": "Please search and select a perm package to add first"

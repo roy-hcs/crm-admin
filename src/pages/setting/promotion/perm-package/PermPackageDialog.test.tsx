@@ -30,6 +30,7 @@ const captured = {
   checkName: [] as string[],
   checkCode: [] as string[],
   serverTypes: [] as URL[],
+  count: [] as string[],
 };
 
 function registerHandlers() {
@@ -55,6 +56,11 @@ function registerHandlers() {
       captured.serverTypes.push(new URL(request.url));
       // AjaxResult 包装：组件读 accountTypesRes?.data（PermPackageDialog.tsx:132）
       return HttpResponse.json({ code: 0, msg: 'ok', data: { '7': ['MT5', 'MT4'] } });
+    }),
+    http.post('*/api/system/spreadPermPackage/countApplicableUsers', async ({ request }) => {
+      captured.count.push(await request.text());
+      // 后端按名单模式换算（白名单=命中数 / 黑名单=总数-命中数），这里只回一个可辨识的数字
+      return HttpResponse.json({ code: 0, msg: 'ok', data: 42 });
     }),
   );
 }
@@ -100,6 +106,7 @@ beforeEach(() => {
   captured.checkName.length = 0;
   captured.checkCode.length = 0;
   captured.serverTypes.length = 0;
+  captured.count.length = 0;
   registerHandlers();
 });
 
@@ -214,5 +221,311 @@ describe('PermPackageDialog B4：serverIds → 查询账号类型联动（dom pr
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('7: MT5');
     expect(items[1]).toHaveTextContent('7: MT4');
+  });
+});
+
+/**
+ * C1–C3：CAP-31975 适用用户白/黑名单（名单模式）在弹窗侧的落点。
+ * 旧页证据：`spreadPermPackage/{add,edit}.html` 的 `applicableUserSettings.applicableMode`
+ * 单选（1-白/2-黑）+ `switchApplicableMode()` 切换提示 + `refreshApplicableUserCount()`
+ * 在未勾选任何类型时直接显示 0 且不发请求。
+ */
+describe('PermPackageDialog C1：名单模式单选与提示（dom project）', () => {
+  it('默认白名单选中并显示白名单说明；切到黑名单后说明文案随之切换', async () => {
+    renderAddDialog();
+
+    // assert: 默认值来自 EMPTY_PERM_PACKAGE_FORM.applicableUserSettings.applicableMode = 1
+    expect(screen.getByTestId('spread-perm-mode-white')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByTestId('spread-perm-mode-tip')).toHaveTextContent(
+      '满足任一条件的用户可适用，其余用户不可适用。',
+    );
+    // assert: 新增态没有「模式未知」护栏（该提示只对编辑回填缺口生效）
+    expect(screen.queryByTestId('spread-perm-mode-unknown-tip')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('spread-perm-mode-black'));
+
+    // assert: onValueChange → toApplicableMode('2') → setSetting('applicableMode', 2)
+    // 并切到 applicableModeBlackTip（旧页 switchApplicableMode 的同一分流）
+    await waitFor(() =>
+      expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true'),
+    );
+    expect(screen.getByTestId('spread-perm-mode-tip')).toHaveTextContent(
+      '满足任一条件的用户不可适用，其余用户可适用。',
+    );
+  });
+
+  it('编辑态回填：列表行带 applicableMode=2 时黑名单选中（缺字段按白名单）', async () => {
+    cleanup();
+    renderWithProviders(
+      <PermPackageDialog
+        open
+        setOpen={vi.fn()}
+        mode="edit"
+        item={{ id: '9', name: '黑名单包', code: 'BK', applicableMode: 2 }}
+      />,
+    );
+
+    // assert: fromListItem 按存在即回填（item.applicableMode → ApplicableMode）
+    expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('spread-perm-mode-tip')).toHaveTextContent(
+      '满足任一条件的用户不可适用，其余用户可适用。',
+    );
+  });
+
+  it('编辑态缺 applicableMode 字段：按白名单回填并提示「保存将按白名单生效」', async () => {
+    cleanup();
+    renderWithProviders(
+      <PermPackageDialog
+        open
+        setOpen={vi.fn()}
+        mode="edit"
+        item={{ id: '10', name: '历史包', code: 'HIS' }}
+      />,
+    );
+
+    // assert: toApplicableMode(undefined) → 1，与后端「NULL/无设置按白名单」口径一致
+    expect(screen.getByTestId('spread-perm-mode-white')).toHaveAttribute('aria-checked', 'true');
+    // assert: 缺口护栏——拿不到已存模式时必须显式提示，避免黑名单包被静默改白名单（权限放大）
+    expect(screen.getByTestId('spread-perm-mode-unknown-tip')).toBeInTheDocument();
+  });
+});
+
+describe('PermPackageDialog C2：统计适用人数按名单模式提交（dom project）', () => {
+  it('未勾选任何适用类型：直接显示 0 且不发请求（旧页同口径）', async () => {
+    renderAddDialog();
+
+    fireEvent.click(screen.getByRole('button', { name: '统计适用用户数' }));
+
+    // assert: onCountUsers 的 applicableTypes.length === 0 短路（不发 countApplicableUsers）
+    expect(await screen.findByText('适用用户数：0')).toBeInTheDocument();
+    expect(captured.count).toHaveLength(0);
+  });
+
+  it('勾选类型后：请求体带 applicableMode，切换黑名单后同一按钮带 2', async () => {
+    renderAddDialog();
+
+    fireEvent.click(screen.getByLabelText('不限'));
+    fireEvent.click(screen.getByRole('button', { name: '统计适用用户数' }));
+
+    await waitFor(() => expect(captured.count).toHaveLength(1));
+    // assert: 白名单请求体 applicableMode=1 + 勾选的类型 1（useCountApplicableUsers 平铺参数）
+    const whiteBody = new URLSearchParams(captured.count[0]);
+    expect(whiteBody.get('applicableMode')).toBe('1');
+    expect(whiteBody.getAll('applicableTypes')).toEqual(['1']);
+    expect(await screen.findByText('适用用户数：42')).toBeInTheDocument();
+
+    // 切黑名单：旧页会清掉上次结果并重算，这里清空结果、保留手动统计
+    fireEvent.click(screen.getByTestId('spread-perm-mode-black'));
+    await waitFor(() =>
+      expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true'),
+    );
+    // assert: 切模式后旧结果被清空，避免白名单人数被当黑名单人数展示
+    expect(screen.getByText('适用用户数：-')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '统计适用用户数' }));
+    await waitFor(() => expect(captured.count).toHaveLength(2));
+    // assert: 黑名单请求体 applicableMode=2（换算在后端，前端只传 mode）
+    expect(new URLSearchParams(captured.count[1]).get('applicableMode')).toBe('2');
+  });
+
+  it('提交表单时 applicableUserSettings[applicableMode] 随选择提交（不是固定 1）', async () => {
+    renderAddDialog();
+
+    fireEvent.change(screen.getByTestId('spread-perm-name-field'), {
+      target: { value: '黑名单测试包' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-mode-black'));
+    await waitFor(() =>
+      expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true'),
+    );
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    await waitFor(() => expect(captured.add).toHaveLength(1));
+    // assert: toPermPackageFormParams 把 settings.applicableMode 原样带出（嵌套键方括号形态）
+    const body = new URLSearchParams(captured.add[0]);
+    expect(body.get('applicableUserSettings[applicableMode]')).toBe('2');
+  });
+});
+
+/**
+ * C3：「不限」与其它适用类型互斥（旧页 `toggleApplicablePanel` 规则）。
+ * 缺了这段时 UI 会显示「不限 + 角色」同时勾选，而后端 `buildTypeToRelateIds`
+ * 以「不限」为准丢弃其它类型 —— 黑名单下「不限」= 排除所有人，UI 与生效范围相反。
+ */
+describe('PermPackageDialog C3：适用类型互斥（dom project）', () => {
+  it('勾「不限」清掉其它类型；勾其它类型取消「不限」', async () => {
+    renderAddDialog();
+    const unlimited = screen.getByTestId('spread-perm-type-1') as HTMLInputElement;
+    const role = screen.getByTestId('spread-perm-type-2') as HTMLInputElement;
+
+    fireEvent.click(role);
+    expect(role.checked).toBe(true);
+    expect(unlimited.checked).toBe(false);
+
+    // 勾「不限」→ 其它类型全部取消
+    fireEvent.click(unlimited);
+    expect(unlimited.checked).toBe(true);
+    expect(role.checked).toBe(false);
+
+    // 再勾其它类型 → 「不限」被取消
+    fireEvent.click(role);
+    expect(role.checked).toBe(true);
+    expect(unlimited.checked).toBe(false);
+  });
+
+  it('互斥后的集合随表单提交（applicableTypes 只带一个值）', async () => {
+    renderAddDialog();
+
+    fireEvent.change(screen.getByTestId('spread-perm-name-field'), {
+      target: { value: '互斥测试包' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-type-2'));
+    fireEvent.click(screen.getByTestId('spread-perm-type-1'));
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    await waitFor(() => expect(captured.add).toHaveLength(1));
+    const body = new URLSearchParams(captured.add[0]);
+    // assert: 后端 buildTypeToRelateIds 只会落「不限」一行，前端提交形状与之一致
+    expect(body.getAll('applicableUserSettings[applicableTypes]')).toEqual(['1']);
+  });
+});
+
+/**
+ * C5：编辑态「保存会清空已存配置」的二次确认（P0 止损）。
+ * 背景：`saveDetails` 对空 `applicableUserSettings` 无 null 守卫，且
+ * `deleteByBusinessCodeAndBusinessIdNotIn` 空集合时退化为「删除该业务全部行」
+ * → 保存后适用人数归零。后端补 detail/list 字段前，前端只能拦一次确认。
+ */
+describe('PermPackageDialog C5：编辑态清空配置的二次确认（dom project）', () => {
+  const renderEditDialog = (item: {
+    id: string;
+    name: string;
+    code: string;
+    applicableMode?: number;
+  }) => {
+    cleanup();
+    renderWithProviders(<PermPackageDialog open setOpen={vi.fn()} mode="edit" item={item} />);
+  };
+
+  it('未回显配置时：点确认不提交，先出确认条；点「仍要保存」才发 edit', async () => {
+    renderEditDialog({ id: '7', name: '历史包', code: 'HIS' });
+
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    // assert: 首次点击只弹确认条，不发出 edit（needsWipeConfirm && !wipeConfirmed 分支）
+    expect(screen.getByTestId('spread-perm-wipe-confirm')).toBeInTheDocument();
+    expect(captured.edit).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId('spread-perm-wipe-continue'));
+
+    // assert: 明确确认后才提交
+    await waitFor(() => expect(captured.edit).toHaveLength(1));
+    expect(new URLSearchParams(captured.edit[0]).get('id')).toBe('7');
+  });
+
+  it('点「取消」收起确认条，仍不提交', async () => {
+    renderEditDialog({ id: '8', name: '历史包2', code: 'HIS2' });
+
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+    fireEvent.click(screen.getByTestId('spread-perm-wipe-cancel'));
+
+    expect(screen.queryByTestId('spread-perm-wipe-confirm')).toBeNull();
+    expect(captured.edit).toHaveLength(0);
+  });
+
+  it('只补了 applicableMode（无完整 settings）时：仍需确认，不静默提交', async () => {
+    renderEditDialog({ id: '9', name: '黑名单包', code: 'BK', applicableMode: 2 });
+
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    // assert: 只有 mode 回显 ⇒ 其余字段仍是空，提交会覆盖成空 → 必须确认
+    expect(screen.getByTestId('spread-perm-wipe-confirm')).toBeInTheDocument();
+    expect(captured.edit).toHaveLength(0);
+  });
+
+  it('后端带回完整 applicableUserSettings 时：不拦截，直接提交原值', async () => {
+    renderEditDialog({
+      id: '10',
+      name: '黑名单包',
+      code: 'BK10',
+      applicableUserSettings: { applicableMode: 2, applicableTypes: [3], userIds: ['u1'] },
+    } as never);
+
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    // assert: 整份配置可回显 ⇒ 提交即原值，不需要二次确认
+    await waitFor(() => expect(captured.edit).toHaveLength(1));
+    expect(screen.queryByTestId('spread-perm-wipe-confirm')).toBeNull();
+  });
+});
+
+/** C6：统计结果不陈旧 —— 改了适用类型就清掉上一次数字 */
+describe('PermPackageDialog C6：统计结果随类型变化失效（dom project）', () => {
+  it('统计出 42 后再勾一个类型：数字清空为 -', async () => {
+    renderAddDialog();
+
+    fireEvent.click(screen.getByTestId('spread-perm-type-2'));
+    fireEvent.click(screen.getByRole('button', { name: '统计适用用户数' }));
+    await screen.findByText('适用用户数：42');
+
+    fireEvent.click(screen.getByTestId('spread-perm-type-7'));
+    expect(screen.getByText('适用用户数：-')).toBeInTheDocument();
+  });
+});
+
+/**
+ * C7：后端在 `/list` 行带出完整 `applicableUserSettings` 后的整份回填。
+ * 这是 CAP-31975 补字段的**推荐形态**：一次解决「模式回显」+「保存清空配置」。
+ * 前端不区分后端补的是 mode 还是完整 settings，两者都能吃。
+ */
+describe('PermPackageDialog C7：完整 settings 回填（dom project）', () => {
+  it('回填模式/类型/角色/标签/国家/用户，且不再出护栏与二次确认', async () => {
+    cleanup();
+    renderWithProviders(
+      <PermPackageDialog
+        open
+        setOpen={vi.fn()}
+        mode="edit"
+        item={{
+          id: '11',
+          name: '黑名单包',
+          code: 'BK11',
+          status: 1,
+          applicableUserSettings: {
+            applicableMode: 2,
+            // 后端 List<Integer> → JSON 数字数组，前端必须能归一成 string[]
+            applicableTypes: [3, 7],
+            roles: ['r1'],
+            tags: ['t1', 't2'],
+            countryId: 'CN',
+            userIds: ['u1'],
+            userSubIds: [],
+            agentSubIds: [],
+          },
+        }}
+      />,
+    );
+
+    // assert: 模式回填（settings.applicableMode 优先于顶层 applicableMode）
+    expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true');
+    // assert: 类型按数字数组回填成勾选态
+    expect((screen.getByTestId('spread-perm-type-3') as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByTestId('spread-perm-type-7') as HTMLInputElement).checked).toBe(true);
+    // assert: 已回显 ⇒ 不再显示「配置无法回显」护栏
+    expect(screen.queryByTestId('spread-perm-mode-unknown-tip')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    // assert: 已回显 ⇒ 不弹二次确认，直接提交；且提交的是原值（不是空）
+    await waitFor(() => expect(captured.edit).toHaveLength(1));
+    expect(screen.queryByTestId('spread-perm-wipe-confirm')).toBeNull();
+    const body = new URLSearchParams(captured.edit[0]);
+    expect(body.get('applicableUserSettings[applicableMode]')).toBe('2');
+    expect(body.get('applicableUserSettings[applicableTypes]')).toBe('3,7');
+    expect(body.get('applicableUserSettings[roles]')).toBe('r1');
+    expect(body.get('applicableUserSettings[tags]')).toBe('t1,t2');
+    expect(body.get('applicableUserSettings[countryId]')).toBe('CN');
+    expect(body.get('applicableUserSettings[userIds]')).toBe('u1');
   });
 });

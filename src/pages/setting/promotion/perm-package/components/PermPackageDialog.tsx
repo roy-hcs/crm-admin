@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { RrhDialog } from '@/components/common/RrhDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import {
   useAddPermPackage,
@@ -15,6 +16,7 @@ import {
 } from '@/api/hooks/setting/spreadPermPackage';
 import {
   EMPTY_PERM_PACKAGE_FORM,
+  type ApplicableMode,
   type ApplicableUserSettingsForm,
   type PermPackageDialogMode,
   type PermPackageFormValues,
@@ -41,18 +43,34 @@ const csv = (value?: string): string[] =>
     : [];
 
 /**
+ * 名单模式归一：只有明确的 2 才是黑名单，其余（undefined/null/历史脏值）按白名单。
+ * 与后端口径一致（`applicable_mode` NULL → 白名单；`getOrDefault(id, 1)`）。
+ */
+const toApplicableMode = (value?: number | string | null): ApplicableMode =>
+  String(value) === '2' ? 2 : 1;
+
+/**
  * 列表行 → 表单值。
  *
  * 【口径差异 ③ / docs/testids.md §3.3】旧 RuoYi 编辑页由服务端渲染补出
- * `applicableUserSettings`（适用用户配置），但 REST `/list` 的行只带主表字段、
- * **不带该结构**，本仓也暂无详情接口。因此编辑时该配置保持 EMPTY 默认值，
- * 未伪造任何默认值、未自行猜字段。
- * ⚠️ 已知影响：编辑态打开后若不重新选择适用用户配置就保存，会把该配置提交为空。
- * 收口方式（二选一，待人裁定）：① 后端提供详情接口后在此处回填；
- * ② P3b 用 MSW fixture 覆盖编辑回显场景，把缺口显式变成待断言行为。
- * 排查入口：`fromListItem` → EMPTY_PERM_PACKAGE_FORM → toPermPackageFormParams。
+ * `applicableUserSettings`（适用用户配置），REST `/list` 的行原本只带主表字段。
+ * 现在同时兼容后端两种补法，**后端改完前端无需再动**：
+ *
+ *  ① 行带完整 `applicableUserSettings`（推荐）：整份回填（模式 + 类型 + 角色/标签/
+ *     国家/用户/下级），提交即原值，不会清空配置；
+ *  ② 行只带 `applicableMode`：仅回填模式，其余保持空 → 保存会覆盖成空，
+ *     因此 `needsWipeConfirm` 会拦一次二次确认，并显示黄色护栏提示；
+ *  ③ 两者都没有（当前线上状态）：按白名单回填 + 护栏 + 二次确认。
+ *
+ * 判定「是否已回显」统一用 `hasEchoedSettings`，不要在各处重复写条件。
+ * 排查入口：`fromListItem` → `hasEchoedSettings` → `needsWipeConfirm`。
  */
+/** 后端返回的 settings 可能是数字数组（`List<Integer>`）或字符串，统一转 string[] */
+const toIdList = (value?: Array<string | number> | null): string[] =>
+  Array.isArray(value) ? value.map(String) : [];
+
 function fromListItem(item: PermPackageItem): PermPackageFormValues {
+  const settings = item.applicableUserSettings;
   return {
     ...EMPTY_PERM_PACKAGE_FORM,
     id: String(item.id ?? ''),
@@ -61,13 +79,34 @@ function fromListItem(item: PermPackageItem): PermPackageFormValues {
     remark: item.remark ?? '',
     purpose: item.purpose ?? '',
     purposeDisabled: item.purposeDisabled ?? '',
-    status: item.status ?? '1',
+    status: String(item.status ?? '1'),
     serverIds: csv(item.serverIds),
     accountGroupIds: csv(item.accountGroupIds),
     lever: item.lever ?? '',
     defaultRoleIds: csv(item.defaultRoleIds),
     walletCurrency: item.walletCurrency ?? '',
+    applicableUserSettings: {
+      ...EMPTY_PERM_PACKAGE_FORM.applicableUserSettings,
+      applicableMode: toApplicableMode(settings?.applicableMode ?? item.applicableMode),
+      applicableTypes: toIdList(settings?.applicableTypes),
+      roles: toIdList(settings?.roles),
+      tags: toIdList(settings?.tags),
+      countryId: settings?.countryId ?? '',
+      userIds: toIdList(settings?.userIds),
+      userSubIds: toIdList(settings?.userSubIds),
+      agentSubIds: toIdList(settings?.agentSubIds),
+    },
   };
+}
+
+/**
+ * 列表行是否带了可用于回填的适用用户配置。
+ * - 有 `applicableUserSettings`（哪怕空对象）→ 视为已回显，提交是原值，无需确认；
+ * - 只有 `applicableMode` → 只回显了模式，其余字段仍会被覆盖成空，需要确认；
+ * - 都没有 → 同上，且模式只能按白名单兜底。
+ */
+function hasEchoedSettings(item?: PermPackageItem): boolean {
+  return !!item && item.applicableUserSettings != null;
 }
 
 export const PermPackageDialog = ({
@@ -90,6 +129,9 @@ export const PermPackageDialog = ({
   const [codeDuplicated, setCodeDuplicated] = useState(false);
   const [showAccountTypes, setShowAccountTypes] = useState(false);
   const [userCount, setUserCount] = useState<number | null>(null);
+  /** 二次确认：编辑态未回显已存配置时，提交会清空整份适用用户设置 */
+  const [wipeConfirming, setWipeConfirming] = useState(false);
+  const [wipeConfirmed, setWipeConfirmed] = useState(false);
 
   const { mutateAsync: add } = useAddPermPackage();
   const { mutateAsync: edit } = useEditPermPackage();
@@ -109,6 +151,8 @@ export const PermPackageDialog = ({
     setCodeDuplicated(false);
     setShowAccountTypes(false);
     setUserCount(null);
+    setWipeConfirming(false);
+    setWipeConfirmed(false);
   }, [open, mode, item]);
 
   const setField = useCallback(
@@ -158,13 +202,33 @@ export const PermPackageDialog = ({
   }, [checkCode, form.code, form.id]);
 
   const onCountUsers = useCallback(async () => {
+    // 旧页 CAP-31975 口径：未勾选任何适用类型时不发请求、直接显示 0
+    // （白名单下命中 0 人；黑名单下没有排除规则、也不会落 applicable_mode=2 的设置行，
+    //  反查权限包的 SQL 要求 exists(applicable_mode=2)，因此同样对所有人不适用）
+    if (form.applicableUserSettings.applicableTypes.length === 0) {
+      setUserCount(0);
+      return;
+    }
     try {
       const result = await countUsers(form.applicableUserSettings);
-      setUserCount(result?.data ?? null);
+      setUserCount(typeof result?.data === 'number' ? result.data : null);
     } catch {
       setUserCount(null);
     }
   }, [countUsers, form.applicableUserSettings]);
+
+  /**
+   * 切换名单模式（1-白名单 / 2-黑名单）。
+   * 旧页切换后会防抖重算适用人数；本弹窗的统计一直是手动按钮（与角色/标签等字段一致），
+   * 因此这里只清空上一次结果，避免把白名单人数当作黑名单人数继续展示。
+   */
+  const onApplicableModeChange = useCallback(
+    (mode: ApplicableMode) => {
+      setSetting('applicableMode', mode);
+      setUserCount(null);
+    },
+    [setSetting],
+  );
 
   /** 旧页约束：name 必填/32、code 64、remark 200、lang-name 50、lang-remark 200 */
   const validate = useCallback((): Record<string, string> => {
@@ -184,10 +248,17 @@ export const PermPackageDialog = ({
     return next;
   }, [codeDuplicated, form, nameDuplicated, t]);
 
-  const onConfirm = useCallback(async () => {
-    const nextErrors = validate();
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+  /**
+   * 编辑态且列表行没带 `applicableMode`（= 后端未回显 `applicableUserSettings`）时，
+   * 提交会把整份配置覆盖成空：`saveDetails` 对空集合没有 null 守卫，
+   * `deleteByBusinessCodeAndBusinessIdNotIn` 空集合时退化为「删除该业务全部行」，
+   * 随后 `countApplicableUsers` 因无设置行返回 0 → 该权限包变成「谁都不适用」。
+   * 前端无法根治（不传字段同样被清空），只能拦一次让操作者知情。
+   * 后端补 detail 端点 / list 字段后，本条件自动不再成立。
+   */
+  const needsWipeConfirm = mode === 'edit' && !!item && !hasEchoedSettings(item);
+
+  const submit = useCallback(async () => {
     try {
       if (mode === 'add') await add(form);
       else await edit(form);
@@ -197,10 +268,27 @@ export const PermPackageDialog = ({
     } catch {
       toast.error(t('common.AnErrorOccurred'));
     }
-  }, [add, edit, form, mode, onSuccess, setOpen, t, validate]);
+  }, [add, edit, form, mode, onSuccess, setOpen, t]);
+
+  const onConfirm = useCallback(async () => {
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    if (needsWipeConfirm && !wipeConfirmed) {
+      setWipeConfirming(true);
+      return;
+    }
+    await submit();
+  }, [validate, needsWipeConfirm, wipeConfirmed, submit]);
+
+  const onConfirmWipe = useCallback(async () => {
+    setWipeConfirmed(true);
+    setWipeConfirming(false);
+    await submit();
+  }, [submit]);
 
   const textField = (
-    key: 'purpose' | 'purposeDisabled' | 'lever' | 'walletCurrency' | 'id',
+    key: 'purpose' | 'purposeDisabled' | 'lever' | 'walletCurrency',
     label: string,
   ) => (
     <label className="flex flex-col gap-1 text-sm" key={key}>
@@ -238,7 +326,10 @@ export const PermPackageDialog = ({
       <Input
         value={form.applicableUserSettings[key].join(',')}
         placeholder={t('permPackagePage.csvHint')}
-        onChange={event => setSetting(key, csv(event.target.value))}
+        onChange={event => {
+          setSetting(key, csv(event.target.value));
+          setUserCount(null);
+        }}
       />
     </label>
   );
@@ -313,7 +404,6 @@ export const PermPackageDialog = ({
           </label>
           {textField('purpose', t('permPackagePage.purpose'))}
           {textField('purposeDisabled', t('permPackagePage.purposeDisabled'))}
-          {textField('id', 'ID')}
         </section>
 
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -356,20 +446,65 @@ export const PermPackageDialog = ({
 
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <h3 className="text-sm font-semibold md:col-span-2">{t('permPackagePage.userScope')}</h3>
-          <label className="flex flex-col gap-1 text-sm">
+          {/* 名单模式（CAP-31975）：旧页 `applicableUserSettings.applicableMode` 单选，1-白/2-黑。
+              此前为固定 hidden=1，React P3a 用一个数字输入框临时承接；这里换成与旧页一致的单选 +
+              模式说明，切换后清空上次统计结果。 */}
+          <div className="flex flex-col gap-1 text-sm md:col-span-2">
             <span>{t('permPackagePage.applicableMode')}</span>
-            <Input
-              type="number"
-              min={0}
-              value={form.applicableUserSettings.applicableMode}
-              onChange={event => setSetting('applicableMode', Number(event.target.value))}
-            />
-          </label>
+            <RadioGroup
+              value={String(form.applicableUserSettings.applicableMode)}
+              className="flex flex-wrap gap-x-6 gap-y-2"
+              onValueChange={next => onApplicableModeChange(toApplicableMode(next))}
+            >
+              <div className="flex items-center gap-1.5">
+                <RadioGroupItem
+                  id="perm-package-mode-white"
+                  value="1"
+                  data-testid="spread-perm-mode-white"
+                />
+                <label
+                  htmlFor="perm-package-mode-white"
+                  className="cursor-pointer text-sm select-none"
+                >
+                  {t('permPackagePage.applicableModeWhite')}
+                </label>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <RadioGroupItem
+                  id="perm-package-mode-black"
+                  value="2"
+                  data-testid="spread-perm-mode-black"
+                />
+                <label
+                  htmlFor="perm-package-mode-black"
+                  className="cursor-pointer text-sm select-none"
+                >
+                  {t('permPackagePage.applicableModeBlack')}
+                </label>
+              </div>
+            </RadioGroup>
+            <span className="text-muted-foreground text-xs" data-testid="spread-perm-mode-tip">
+              {form.applicableUserSettings.applicableMode === 2
+                ? t('permPackagePage.applicableModeBlackTip')
+                : t('permPackagePage.applicableModeWhiteTip')}
+            </span>
+            {/* 临时护栏（后端补 list/detail 字段后可删）：编辑态拿不到已保存的名单模式时，
+                默认值会让黑名单包看起来是白名单，直接保存会把权限放大。这里显式提示，
+                而不是静默按白名单提交。条件成立才渲染，后端补字段后自然消失。 */}
+            {mode === 'edit' && item && !hasEchoedSettings(item) && (
+              <span className="text-xs text-amber-600" data-testid="spread-perm-mode-unknown-tip">
+                {t('permPackagePage.applicableModeUnknownTip')}
+              </span>
+            )}
+          </div>
           <label className="flex flex-col gap-1 text-sm">
             <span>{t('permPackagePage.countryId')}</span>
             <Input
               value={form.applicableUserSettings.countryId}
-              onChange={event => setSetting('countryId', event.target.value)}
+              onChange={event => {
+                setSetting('countryId', event.target.value);
+                setUserCount(null);
+              }}
             />
           </label>
           <fieldset className="flex flex-wrap gap-3 md:col-span-2">
@@ -379,13 +514,21 @@ export const PermPackageDialog = ({
                 <input
                   type="checkbox"
                   value={option.value}
+                  data-testid={`spread-perm-type-${option.value}`}
                   checked={form.applicableUserSettings.applicableTypes.includes(option.value)}
                   onChange={event => {
                     const current = form.applicableUserSettings.applicableTypes;
-                    const next = event.target.checked
-                      ? [...current, option.value]
-                      : current.filter(value => value !== option.value);
+                    // 旧页 toggleApplicablePanel 的互斥规则：勾「不限」清掉其它类型，
+                    // 勾其它类型取消「不限」。缺了这段会让 UI 显示「不限 + 角色」同时勾选，
+                    // 而后端 buildTypeToRelateIds 会以「不限」为准丢弃其它类型 ——
+                    // 黑名单下「不限」= 排除所有人，UI 与实际生效范围正好相反。
+                    const next = !event.target.checked
+                      ? current.filter(value => value !== option.value)
+                      : option.value === '1'
+                        ? ['1']
+                        : [...current.filter(value => value !== '1'), option.value];
                     setSetting('applicableTypes', next);
+                    setUserCount(null);
                   }}
                 />
                 {t(`permPackagePage.${option.label}`)}
@@ -486,6 +629,36 @@ export const PermPackageDialog = ({
           ))}
           {errors.languages && <span className="text-destructive text-xs">{errors.languages}</span>}
         </section>
+
+        {wipeConfirming && (
+          <div
+            data-testid="spread-perm-wipe-confirm"
+            className="rounded-md border border-amber-500 bg-amber-50 p-3 text-sm dark:bg-amber-950/30"
+          >
+            <p className="mb-2 text-amber-700 dark:text-amber-300">
+              {t('permPackagePage.wipeConfirm.message')}
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="spread-perm-wipe-cancel"
+                onClick={() => setWipeConfirming(false)}
+              >
+                {t('common.Cancel')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                data-testid="spread-perm-wipe-continue"
+                onClick={() => void onConfirmWipe()}
+              >
+                {t('permPackagePage.wipeConfirm.continue')}
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="flex justify-end gap-2 border-t pt-3">
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>
