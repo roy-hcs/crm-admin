@@ -11,6 +11,7 @@ import { ImageZoom } from '@/components/common/ImageZoom';
 import { ToolTip } from '@/components/common/ToolTip';
 import { LabelItem } from '@/components/common/LabelItem';
 import { InfoItem } from '@/components/common/InfoItem';
+import { FeeTripleFields } from './FeeTripleFields';
 
 export const DepositInfoCard: FC<{
   depositData: DepositReviewDetailRes['data'];
@@ -164,21 +165,8 @@ export const DepositInfoCard: FC<{
           )}
         />
 
-        <FormField
-          name="fee"
-          render={({ field }) => (
-            <LabelItem
-              label={t('table.commission')}
-              ContentDom={
-                <RrhInputWithUnit
-                  unit={depositInfo.feeCurrency}
-                  disabled={true}
-                  value={field.value}
-                />
-              }
-            />
-          )}
-        />
+        {/* 手续费三列：标准 / 减免 / 实际（drift-03） */}
+        <FeeTripleFields detail={depositInfo} />
 
         <FormField
           name="rate"

@@ -13,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DepositRecordPage } from './components/DepositRecordPage';
 import { WithdrawalRecordPage } from './components/WithdrawalRecordPage';
 import { PageInfo } from '@/components/common/PageInfo';
+import { RrhButton } from '@/components/common/RrhButton';
+import { HasPerm } from '@/components/common/HasPerm';
 import { RrhForm } from '@/components/form/RrhForm';
 import { RiskControlTab } from './components/risk-control/RiskControlTab';
 import { IpWarningBanner } from './components/IpWarningBanner';
@@ -26,11 +28,15 @@ import { WithdrawalVerifyParams } from '@/api/hooks/review';
 import { useTabActions } from '@/hooks/useTabActions';
 import { useTabBackNavigation } from '@/hooks/useTabBackNavigation';
 import { toast } from 'sonner';
+import { ManualDistributionDialog } from './components/manual-distribution/ManualDistributionDialog';
 
 export type WithdrawalFormData = {
   withdrawAmount: string;
   expectWithdraw: string;
   commission: string;
+  reduceFee: string;
+  actualFee: string;
+  reduceFeeCurrency: string;
   rate: string;
   amountOfReceipt: string;
   paymentCurrency: string;
@@ -57,13 +63,15 @@ export const ReviewWithdrawalDetailPage = () => {
   const [riskControlExpanded, setRiskControlExpanded] = useState(false);
   const back = useTabBackNavigation('/review/withdrawal');
   const { openTab } = useTabActions();
+  const [distributionOpen, setDistributionOpen] = useState(false);
   const withdrawalId = searchParams.get('id');
-  const { data: withdrawalRes, isLoading } = useWithdrawalReviewDetail(
-    searchParams.get('id') || '',
-    {
-      enabled: !!withdrawalId,
-    },
-  );
+  const {
+    data: withdrawalRes,
+    isLoading,
+    refetch: refetchWithdrawalDetail,
+  } = useWithdrawalReviewDetail(searchParams.get('id') || '', {
+    enabled: !!withdrawalId,
+  });
   const withdrawalInfo = withdrawalRes?.data?.detail;
   const isAudit = searchParams.get('type') === 'audit' || withdrawalInfo?.status === 2;
   const { mutateAsync: withdrawalVerify, isPending } = useWithdrawalVerify();
@@ -84,6 +92,9 @@ export const ReviewWithdrawalDetailPage = () => {
       withdrawAmount: '',
       expectWithdraw: '',
       commission: '',
+      reduceFee: '',
+      actualFee: '',
+      reduceFeeCurrency: '',
       rate: '',
       amountOfReceipt: '',
       paymentCurrency: '',
@@ -110,6 +121,9 @@ export const ReviewWithdrawalDetailPage = () => {
         withdrawAmount: withdrawalInfo.withdraw,
         expectWithdraw: '',
         commission: withdrawalInfo.fee,
+        reduceFee: withdrawalInfo.reduceFee != null ? String(withdrawalInfo.reduceFee) : '',
+        actualFee: withdrawalInfo.actualFee != null ? String(withdrawalInfo.actualFee) : '',
+        reduceFeeCurrency: withdrawalInfo.reduceFeeCurrency || withdrawalInfo.feeCurrency || '',
         rate: withdrawalInfo.rate?.toString(),
         amountOfReceipt: withdrawalInfo.factWithdraw || '',
         paymentCurrency: withdrawalInfo.targetCurrency,
@@ -132,9 +146,11 @@ export const ReviewWithdrawalDetailPage = () => {
     }
   }, [form, withdrawalInfo]);
   if (isLoading) {
-    <div className="h-100">
-      <RrhCircleLoading />;
-    </div>;
+    return (
+      <div className="h-100">
+        <RrhCircleLoading />
+      </div>
+    );
   }
 
   if (!withdrawalId || !withdrawalInfo) {
@@ -189,6 +205,9 @@ export const ReviewWithdrawalDetailPage = () => {
       remark: val.reviewRemarks,
       withdraw: val.withdrawAmount,
       fee: val.commission,
+      reduceFee: val.reduceFee,
+      actualFee: val.actualFee,
+      reduceFeeCurrency: val.reduceFeeCurrency,
       expectWithdraw: val.expectWithdraw,
       // 注意精度取舍truncateDecimal(factWithdraw, factWithdrawScale)
       factWithdraw: val.amountOfReceipt,
@@ -302,6 +321,14 @@ export const ReviewWithdrawalDetailPage = () => {
                 {(withdrawalInfo.status === 1 || withdrawalInfo.status === 4) && (
                   <CancelWithdrawOrderDialog withdrawalId={withdrawalId} />
                 )}
+                {([5, 17].includes(withdrawalInfo.method) || !!withdrawalData.order) &&
+                  (withdrawalInfo.status === 1 || withdrawalInfo.status === 4) && (
+                    <HasPerm perms="system:crmWithdrawVerify:execute">
+                      <RrhButton className="w-full" onClick={() => setDistributionOpen(true)}>
+                        {t('manualDistribution.title')}
+                      </RrhButton>
+                    </HasPerm>
+                  )}
                 {isAudit && (
                   <ReviewInfoCard
                     withdrawalInfo={withdrawalInfo}
@@ -313,6 +340,12 @@ export const ReviewWithdrawalDetailPage = () => {
           )}
         </div>
       </RrhForm>
+      <ManualDistributionDialog
+        open={distributionOpen}
+        onOpenChange={setDistributionOpen}
+        detail={withdrawalInfo}
+        onSuccess={() => void refetchWithdrawalDetail()}
+      />
       <BlacklistWarnConfirmDialog
         open={!!blacklistWarn.params}
         onOpenChange={open => {

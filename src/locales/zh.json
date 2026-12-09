@@ -3958,5 +3958,41 @@
       "WITHDRAW": "出金申请拦截",
       "KYC": "KYC 拦截"
     }
+  },
+  "feeReduction": {
+    "standard": "标准手续费",
+    "reduced": "减免手续费",
+    "actual": "实际手续费",
+    "calcTip": "实际手续费按标准手续费减减免手续费计算，保留 5 位小数；减免为 0 时实际手续费等于标准手续费。"
+  },
+  "manualDistribution": {
+    "title": "三方出金手动分发",
+    "selectChannel": "选择支付通道",
+    "offlineChannel": "线下出金",
+    "selectedChannel": "已选通道",
+    "feeInfo": "手续费信息",
+    "bankCode": "银行代码",
+    "channelUnavailable": "该通道当前不可用",
+    "feeCalcFailed": "手续费试算失败，请重试",
+    "feeCalcFirst": "请先完成手续费试算",
+    "amountRange": "金额范围",
+    "amountOutOfRange": "出金金额超出该通道允许范围",
+    "feeInvalid": "手续费金额无效",
+    "feeExceedsPrincipal": "手续费不能大于或等于出金金额",
+    "distribute": "执行打款",
+    "vouchers": "支付凭证",
+    "voucherZoom": "放大查看",
+    "payAmount": "支付金额",
+    "rate": "汇率",
+    "remark": "备注",
+    "submitSuccess": "分发提交成功"
+  },
+  "withdrawRecordInfo": {
+    "title": "出金记录",
+    "period": "统计周期",
+    "last7Days": "近 7 天",
+    "totalCount": "累计出金笔数",
+    "totalAmount": "累计出金金额",
+    "receiveAccount": "收款账户"
   }
 }

@@ -3958,5 +3958,41 @@
       "WITHDRAW": "Withdrawal blocked",
       "KYC": "KYC blocked"
     }
+  },
+  "feeReduction": {
+    "standard": "Standard fee",
+    "reduced": "Fee reduction",
+    "actual": "Actual fee",
+    "calcTip": "Actual fee equals standard fee minus reduction, rounded to 5 decimals. When the reduction is 0, the actual fee equals the standard fee."
+  },
+  "manualDistribution": {
+    "title": "Manual third-party payout",
+    "selectChannel": "Select payment channel",
+    "offlineChannel": "Offline payout",
+    "selectedChannel": "Selected channel",
+    "feeInfo": "Fee details",
+    "bankCode": "Bank code",
+    "channelUnavailable": "This channel is currently unavailable",
+    "feeCalcFailed": "Fee calculation failed. Please try again.",
+    "feeCalcFirst": "Calculate the fee before proceeding",
+    "amountRange": "Amount range",
+    "amountOutOfRange": "Payout amount is outside this channel's allowed range",
+    "feeInvalid": "Invalid fee amount",
+    "feeExceedsPrincipal": "Fee must be less than the payout amount",
+    "distribute": "Execute payout",
+    "vouchers": "Payment vouchers",
+    "voucherZoom": "View larger",
+    "payAmount": "Payout amount",
+    "rate": "Exchange rate",
+    "remark": "Remark",
+    "submitSuccess": "Payout submitted successfully"
+  },
+  "withdrawRecordInfo": {
+    "title": "Withdrawal records",
+    "period": "Statistics period",
+    "last7Days": "Last 7 days",
+    "totalCount": "Total withdrawals",
+    "totalAmount": "Total withdrawal amount",
+    "receiveAccount": "Receiving account"
   }
 }

@@ -26,6 +26,7 @@ import { useCurrencyList } from '@/api/hooks/system/system';
 import { RrhSorter } from '@/components/common/RrhSorter';
 import { useTabActions } from '@/hooks/useTabActions';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
+import { formatFeeValue, resolveFeeTriple } from '@/api/hooks/review/feeReduction';
 
 export const ReviewDepositPage = () => {
   const { t } = useTranslation();
@@ -292,13 +293,30 @@ export const ReviewDepositPage = () => {
       },
       {
         id: 'commission',
-        header: t('table.commission'),
-        label: t('table.commission'),
-        cell: ({ row }) => (
-          <div>
-            {row.original.fee} {row.original.feeCurrency}
-          </div>
-        ),
+        header: t('feeReduction.standard'),
+        label: t('feeReduction.standard'),
+        cell: ({ row }) => {
+          const fee = resolveFeeTriple(row.original, 'in');
+          return <div>{formatFeeValue(fee.standard, fee.currency)}</div>;
+        },
+      },
+      {
+        id: 'reducedCommission',
+        header: t('feeReduction.reduced'),
+        label: t('feeReduction.reduced'),
+        cell: ({ row }) => {
+          const fee = resolveFeeTriple(row.original, 'in');
+          return <div>{formatFeeValue(fee.reduced, fee.currency)}</div>;
+        },
+      },
+      {
+        id: 'actualCommission',
+        header: t('feeReduction.actual'),
+        label: t('feeReduction.actual'),
+        cell: ({ row }) => {
+          const fee = resolveFeeTriple(row.original, 'in');
+          return <div>{formatFeeValue(fee.actual, fee.currency)}</div>;
+        },
       },
       {
         id: 'amountOfReceipt',
