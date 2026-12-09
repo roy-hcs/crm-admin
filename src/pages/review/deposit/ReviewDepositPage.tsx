@@ -297,7 +297,7 @@ export const ReviewDepositPage = () => {
         label: t('feeReduction.standard'),
         cell: ({ row }) => {
           const fee = resolveFeeTriple(row.original, 'in');
-          return <div>{formatFeeValue(fee.standard, fee.currency)}</div>;
+          return <div>{formatFeeValue(fee.standard, fee.standardCurrency)}</div>;
         },
       },
       {
@@ -306,7 +306,7 @@ export const ReviewDepositPage = () => {
         label: t('feeReduction.reduced'),
         cell: ({ row }) => {
           const fee = resolveFeeTriple(row.original, 'in');
-          return <div>{formatFeeValue(fee.reduced, fee.currency)}</div>;
+          return <div>{formatFeeValue(fee.reduced, fee.reducedCurrency)}</div>;
         },
       },
       {
@@ -315,7 +315,7 @@ export const ReviewDepositPage = () => {
         label: t('feeReduction.actual'),
         cell: ({ row }) => {
           const fee = resolveFeeTriple(row.original, 'in');
-          return <div>{formatFeeValue(fee.actual, fee.currency)}</div>;
+          return <div>{formatFeeValue(fee.actual, fee.actualCurrency)}</div>;
         },
       },
       {

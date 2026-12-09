@@ -3979,6 +3979,8 @@
     "amountOutOfRange": "Payout amount is outside this channel's allowed range",
     "feeInvalid": "Invalid fee amount",
     "feeExceedsPrincipal": "Fee must be less than the payout amount",
+    "reduceFeeInvalid": "Fee reduction must be a non-negative number",
+    "reduceFeeExceedsStandard": "Fee reduction cannot exceed the standard fee",
     "distribute": "Execute payout",
     "vouchers": "Payment vouchers",
     "voucherZoom": "View larger",

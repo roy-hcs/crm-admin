@@ -199,6 +199,20 @@ export const ReviewWithdrawalDetailPage = () => {
 
   const onSubmit = (val: WithdrawalFormData) => {
     if (isPending) return;
+    // 与旧页面 saveFeeEdit 一致：手续费不能为负，且不能大于等于出金金额
+    const feeNum = Number(val.commission);
+    if (!Number.isFinite(feeNum) || feeNum < 0) {
+      toast.error(t('manualDistribution.feeInvalid'));
+      return;
+    }
+    const principal =
+      withdrawalInfo.feeCurrency === withdrawalInfo.targetCurrency
+        ? Number(val.expectWithdraw || withdrawalInfo.expectWithdraw)
+        : Number(val.withdrawAmount);
+    if (Number.isFinite(principal) && feeNum >= principal) {
+      toast.error(t('manualDistribution.feeExceedsPrincipal'));
+      return;
+    }
     const params = {
       id: withdrawalId,
       status: val.reviewStatus,
@@ -321,14 +335,14 @@ export const ReviewWithdrawalDetailPage = () => {
                 {(withdrawalInfo.status === 1 || withdrawalInfo.status === 4) && (
                   <CancelWithdrawOrderDialog withdrawalId={withdrawalId} />
                 )}
-                {([5, 17].includes(withdrawalInfo.method) || !!withdrawalData.order) &&
-                  (withdrawalInfo.status === 1 || withdrawalInfo.status === 4) && (
-                    <HasPerm perms="system:crmWithdrawVerify:execute">
-                      <RrhButton className="w-full" onClick={() => setDistributionOpen(true)}>
-                        {t('manualDistribution.title')}
-                      </RrhButton>
-                    </HasPerm>
-                  )}
+                {/* 旧页面操作区在 status 1/3/4 展示（status=3 支付失败也允许重新执行） */}
+                {[1, 3, 4].includes(withdrawalInfo.status) && (
+                  <HasPerm perms="system:crmWithdrawVerify:execute">
+                    <RrhButton className="w-full" onClick={() => setDistributionOpen(true)}>
+                      {t('manualDistribution.title')}
+                    </RrhButton>
+                  </HasPerm>
+                )}
                 {isAudit && (
                   <ReviewInfoCard
                     withdrawalInfo={withdrawalInfo}

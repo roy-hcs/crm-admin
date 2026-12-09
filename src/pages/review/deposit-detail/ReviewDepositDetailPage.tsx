@@ -33,8 +33,6 @@ export const ReviewDepositDetailPage = () => {
       deposit: '',
       fee: '',
       reduceFee: '',
-      actualFee: '',
-      reduceFeeCurrency: '',
       expectDeposit: '',
       factDeposit: '',
       rate: '',
@@ -54,8 +52,6 @@ export const ReviewDepositDetailPage = () => {
         deposit: String(depositInfo.deposit),
         fee: depositInfo.fee ? String(depositInfo.fee) : '',
         reduceFee: depositInfo.reduceFee != null ? String(depositInfo.reduceFee) : '',
-        actualFee: depositInfo.actualFee != null ? String(depositInfo.actualFee) : '',
-        reduceFeeCurrency: depositInfo.reduceFeeCurrency || depositInfo.feeCurrency || '',
         expectDeposit: depositInfo.expectDeposit ? String(depositInfo.expectDeposit) : '',
         factDeposit: String(depositInfo.factDeposit),
         rate: depositInfo.rate ? String(depositInfo.rate) : '',
@@ -67,9 +63,11 @@ export const ReviewDepositDetailPage = () => {
   }, [form, depositInfo]);
 
   if (isLoading) {
-    <div className="h-100">
-      <RrhCircleLoading />;
-    </div>;
+    return (
+      <div className="h-100">
+        <RrhCircleLoading />
+      </div>
+    );
   }
 
   if (!depositId || !depositInfo) {
@@ -110,8 +108,6 @@ export const ReviewDepositDetailPage = () => {
       deposit: val.deposit,
       fee: val.fee,
       reduceFee: val.reduceFee,
-      actualFee: val.actualFee,
-      reduceFeeCurrency: val.reduceFeeCurrency,
       expectDeposit: val.expectDeposit,
       factDeposit: val.factDeposit,
       rate: val.rate,

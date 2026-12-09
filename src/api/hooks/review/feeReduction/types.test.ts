@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateActualFee, formatFeeValue, normalizeFeeAmount, resolveFeeTriple } from './types';
+import {
+  calculateActualFee,
+  calculateActualFeeByCurrency,
+  calculateFeeReduction,
+  formatFeeValue,
+  normalizeFeeAmount,
+  resolveFeeTriple,
+} from './types';
 
 describe('手续费三列计算与展示', () => {
   it('减免为 0 或未返回时，实际手续费取标准', () => {
@@ -15,6 +22,65 @@ describe('手续费三列计算与展示', () => {
 
   it('实际手续费不会为负数', () => {
     expect(calculateActualFee('1', '2')).toBe('0');
+  });
+
+  it('负减免按无减免处理，不会放大实际手续费', () => {
+    expect(calculateActualFee('10', '-2')).toBe('10');
+  });
+
+  it('跨币种按 currencyPair 换算减免与实际手续费', () => {
+    const capped = calculateFeeReduction({
+      fee: '10',
+      maxReduceFee: '30',
+      feeCurrency: 'USD',
+      reduceFeeCurrency: 'CNY',
+      rate: '7',
+      currencyPair: 'USD/CNY',
+    });
+    expect(capped).toEqual({ reduceFee: '30', actualFee: '5.71428' });
+
+    expect(
+      calculateActualFeeByCurrency({
+        fee: '10',
+        reduceFee: '20',
+        feeCurrency: 'USD',
+        reduceFeeCurrency: 'CNY',
+        rate: '7',
+        currencyPair: 'USD/CNY',
+      }),
+    ).toBe('7.14285');
+  });
+
+  it('入金三列统一使用 commissionCurrency，出金详情按列区分币种', () => {
+    const deposit = resolveFeeTriple(
+      {
+        fee: '10',
+        reduceFee: '2',
+        actualFee: '8',
+        feeCurrency: 'USD',
+        commissionCurrency: 'EUR',
+      },
+      'in',
+      'detail',
+    );
+    expect(deposit.standardCurrency).toBe('EUR');
+    expect(deposit.reducedCurrency).toBe('EUR');
+    expect(deposit.actualCurrency).toBe('EUR');
+
+    const withdraw = resolveFeeTriple(
+      {
+        fee: '10',
+        reduceFee: '2',
+        actualFee: '8',
+        feeCurrency: 'USD',
+        reduceFeeCurrency: 'EUR',
+      },
+      'out',
+      'detail',
+    );
+    expect(withdraw.standardCurrency).toBe('USD');
+    expect(withdraw.reducedCurrency).toBe('EUR');
+    expect(withdraw.actualCurrency).toBe('USD');
   });
 
   it('字符串金额保留后端精度，避免 10.00 显示为 10', () => {

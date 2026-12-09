@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { useUploadFile } from '@/api/hooks/system/system';
-import { calculateActualFee } from '@/api/hooks/review/feeReduction';
+import {
+  calculateActualFeeByCurrency,
+  convertFeeAmount,
+  formatFeeValue,
+  normalizeFeeAmount,
+} from '@/api/hooks/review/feeReduction';
 import {
   useCalculateWithdrawFeeThird,
   useInitiateDeduction,
@@ -187,7 +192,45 @@ export const ManualDistributionDialog = ({
   }, [open, selected, isOffline, current, detail, calculateFee, t]);
 
   const feeCurrency = calc?.feeCurrency || detail.feeCurrency || '';
-  const actualFee = calculateActualFee(calc?.fee ?? detail.fee ?? null, reduceFee);
+  const reduceFeeCurrency = detail.reduceFeeCurrency || feeCurrency;
+  const standardFee = calc?.fee ?? detail.fee ?? null;
+  const reduceFeeText = reduceFee.trim();
+  const rate = calc?.rate ?? detail.rate;
+  const currencyPair = calc?.currencyPair ?? detail.currencyPair;
+
+  // 减免手续费是资金字段：必须为非负数字；同币种下不得超过标准手续费。
+  // 跨币种时先把标准手续费换算到减免币种再比较，避免直接按数字大小误判。
+  const reduceFeeError = useMemo(() => {
+    if (reduceFeeText === '') return t('manualDistribution.reduceFeeInvalid');
+    const reduceNum = Number(reduceFeeText);
+    if (!Number.isFinite(reduceNum) || reduceNum < 0) {
+      return t('manualDistribution.reduceFeeInvalid');
+    }
+    const standardNum = Number(standardFee);
+    if (!Number.isFinite(standardNum) || standardNum < 0) return null;
+    const standardInReduceCurrency = convertFeeAmount(
+      standardNum,
+      feeCurrency,
+      reduceFeeCurrency,
+      rate,
+      currencyPair,
+    );
+    if (standardInReduceCurrency !== null && reduceNum > standardInReduceCurrency) {
+      return t('manualDistribution.reduceFeeExceedsStandard');
+    }
+    return null;
+  }, [currencyPair, feeCurrency, rate, reduceFeeCurrency, reduceFeeText, standardFee, t]);
+
+  const actualFee = reduceFeeError
+    ? null
+    : calculateActualFeeByCurrency({
+        fee: standardFee,
+        reduceFee: reduceFeeText,
+        feeCurrency,
+        reduceFeeCurrency,
+        rate,
+        currencyPair,
+      });
 
   const handleUpload = async (file: File | undefined) => {
     if (!file) return;
@@ -217,10 +260,18 @@ export const ManualDistributionDialog = ({
       toast.error(`${t('manualDistribution.amountOutOfRange')}：${amountRange.rangeText}`);
       return;
     }
-    // 老页面 paymentSubmit()：手续费需非负且小于本金，否则拒绝提交
+    if (reduceFeeError) {
+      toast.error(reduceFeeError);
+      return;
+    }
+    // 老页面 paymentSubmit()：手续费需非负且小于本金，否则拒绝提交。
+    // 本金基准与旧页一致：手续费币种 == 收款币种时用 targetWithdraw（期望到账），
+    // 否则用 withdraw（出金金额）。
     const feeNum = Number(submitFee);
     const principal =
-      feeCurrency === detail.targetCurrency ? Number(detail.factWithdraw) : Number(detail.withdraw);
+      feeCurrency === detail.targetCurrency
+        ? Number(detail.expectWithdraw ?? detail.factWithdraw)
+        : Number(detail.withdraw);
     if (!Number.isFinite(feeNum) || feeNum < 0) {
       toast.error(t('manualDistribution.feeInvalid'));
       return;
@@ -229,13 +280,25 @@ export const ManualDistributionDialog = ({
       toast.error(t('manualDistribution.feeExceedsPrincipal'));
       return;
     }
+    const submitActualFee = calculateActualFeeByCurrency({
+      fee: submitFee,
+      reduceFee: reduceFeeText,
+      feeCurrency,
+      reduceFeeCurrency,
+      rate,
+      currencyPair,
+    });
+    if (submitActualFee == null) {
+      toast.error(t('manualDistribution.feeInvalid'));
+      return;
+    }
 
     const base: Parameters<typeof initiate>[0] = {
       id: detail.id,
       withdraw: detail.withdraw,
       fee: String(submitFee),
-      reduceFee: reduceFee || '0',
-      actualFee: actualFee ?? '0',
+      reduceFee: reduceFeeText || '0',
+      actualFee: submitActualFee,
       feeCurrency,
       method: detail.method,
     };
@@ -387,14 +450,16 @@ export const ManualDistributionDialog = ({
             <LabelItem
               label={t('feeReduction.standard')}
               ContentDom={
-                <InfoItem info={`${calc?.fee ?? detail.fee ?? '--'} ${feeCurrency}`.trim()} />
+                <InfoItem
+                  info={formatFeeValue(normalizeFeeAmount(calc?.fee ?? detail.fee), feeCurrency)}
+                />
               }
             />
             <LabelItem
               label={t('feeReduction.reduced')}
               ContentDom={
                 <RrhInputWithUnit
-                  unit={detail.reduceFeeCurrency || feeCurrency}
+                  unit={reduceFeeCurrency}
                   value={reduceFee}
                   onChange={event => setReduceFee(event.target.value)}
                 />
@@ -402,9 +467,10 @@ export const ManualDistributionDialog = ({
             />
             <LabelItem
               label={t('feeReduction.actual')}
-              ContentDom={<InfoItem info={`${actualFee ?? '--'} ${feeCurrency}`.trim()} />}
+              ContentDom={<InfoItem info={formatFeeValue(actualFee, feeCurrency)} />}
             />
           </div>
+          {reduceFeeError && <div className="text-destructive mt-2 text-xs">{reduceFeeError}</div>}
           {calc?.rate != null && (
             <div className="text-muted-foreground mt-2 text-xs">
               {t('manualDistribution.rate')}: {String(calc.rate)}
@@ -470,7 +536,7 @@ export const ManualDistributionDialog = ({
           </RrhButton>
           <RrhButton
             type="button"
-            disabled={submitting || calculating}
+            disabled={submitting || calculating || !!reduceFeeError}
             onClick={() => void handleSubmit()}
           >
             {t('manualDistribution.distribute')}

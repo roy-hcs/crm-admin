@@ -14,20 +14,19 @@ import { ToolTip } from '@/components/common/ToolTip';
  */
 export const FeeTripleFields: FC<{ detail: DepositDetail }> = ({ detail }) => {
   const { t } = useTranslation();
-  const fee = resolveFeeTriple(detail, 'in');
+  const fee = resolveFeeTriple(detail, 'in', 'detail');
 
   if (!fee.visible) return null;
 
-  const unit = fee.currency || detail.feeCurrency;
   return (
     <>
       <LabelItem
         label={t('feeReduction.standard')}
-        ContentDom={<InfoItem info={formatFeeValue(fee.standard, unit)} />}
+        ContentDom={<InfoItem info={formatFeeValue(fee.standard, fee.standardCurrency)} />}
       />
       <LabelItem
         label={t('feeReduction.reduced')}
-        ContentDom={<InfoItem info={formatFeeValue(fee.reduced, unit)} />}
+        ContentDom={<InfoItem info={formatFeeValue(fee.reduced, fee.reducedCurrency)} />}
       />
       <LabelItem
         label={
@@ -38,7 +37,7 @@ export const FeeTripleFields: FC<{ detail: DepositDetail }> = ({ detail }) => {
             </ToolTip>
           </span>
         }
-        ContentDom={<InfoItem info={formatFeeValue(fee.actual, unit)} />}
+        ContentDom={<InfoItem info={formatFeeValue(fee.actual, fee.actualCurrency)} />}
       />
     </>
   );

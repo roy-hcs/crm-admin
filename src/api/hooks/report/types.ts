@@ -397,6 +397,10 @@ export type PaymentOrderDepositItem = {
     accountType: number;
     depositAmount: number;
     commission: number;
+    /** 减免手续费（后端 detailInfo 返回，旧字段名 reduceCommission） */
+    reduceCommission?: number | string | null;
+    /** 实际手续费 = commission - reduceCommission（后端计算） */
+    actualCommission?: number | string | null;
     payAmount: number;
     payUrl: string | null;
     payTime: string | null;

@@ -3979,6 +3979,8 @@
     "amountOutOfRange": "出金金额超出该通道允许范围",
     "feeInvalid": "手续费金额无效",
     "feeExceedsPrincipal": "手续费不能大于或等于出金金额",
+    "reduceFeeInvalid": "减免手续费必须为非负数字",
+    "reduceFeeExceedsStandard": "减免手续费不能大于标准手续费",
     "distribute": "执行打款",
     "vouchers": "支付凭证",
     "voucherZoom": "放大查看",

@@ -401,6 +401,8 @@ export type DepositListItem = {
   fee: string;
   verifyStep: number;
   feeCurrency: string;
+  /** 入金手续费展示币种（旧页面优先于 feeCurrency） */
+  commissionCurrency?: string | null;
   orderNum: string;
   verifyUser: string | null;
   remark: string | null;
@@ -845,6 +847,8 @@ export type WithdrawalReviewDetailRes = {
     blacklistHits?: BlacklistHitItem[] | null;
     digits: number;
     directBroker: string;
+    /** 后端 verifyDetail 返回的最大减免额（减免币种） */
+    maxReduceFee?: string | number | null;
     factWithdrawScale: number;
     isPermission: number;
     rateChange: number;
@@ -935,6 +939,8 @@ export type DepositDetail = {
   reduceFeeCurrency?: string | null;
   verifyStep: number;
   feeCurrency: string;
+  /** 入金手续费展示币种（旧页面优先于 feeCurrency） */
+  commissionCurrency?: string | null;
   orderNum: string;
   verifyUser: string | null;
   remark: string | null;
@@ -987,10 +993,11 @@ export type DepositVerifyParams = {
   verifyStep: string;
   isNeedDeposit: string;
   orderComment: string;
-  /** 手续费三列：审核提交回传，服务端按此落库 */
+  /**
+   * 入金审核只回传 reduceFee；CrmDepositVerify 没有 actualFee / reduceFeeCurrency
+   * 字段，实际手续费由后端按 fee - reduceFee 计算，前端传了也会被 Spring 丢弃。
+   */
   reduceFee?: string;
-  actualFee?: string;
-  reduceFeeCurrency?: string;
 };
 
 export type DepositReviewDetailRes = {

@@ -7,7 +7,7 @@
  * - displayInMoneyFee / displayOutMoneyFee 控制详情是否展示
  * - 实时联动计算按 5 位小数；减免为 0 时实际手续费直接取标准
  *
- * 后端字段尚未确认返回时，这些字段全部可选，页面渲染 '--'，不阻断审核流程。
+ * 字段均为可选以兼容旧数据；缺失时页面渲染 '--'，不阻断审核流程。
  */
 
 /** 后端金额字段可能是字符串、数字或 null */
@@ -22,6 +22,8 @@ export interface FeeTripleSource {
   /** 实际手续费；未返回时前端按规则推导 */
   actualFee?: FeeAmount;
   feeCurrency?: string | null;
+  /** 入金手续费的展示币种（旧版入金列表/详情优先使用该字段） */
+  commissionCurrency?: string | null;
   /** 减免手续费币种（CAP-17654 续新增，可能与标准手续费币种不同） */
   reduceFeeCurrency?: string | null;
   /** 入金审核详情展示开关 */
@@ -41,7 +43,10 @@ export interface FeeTriple {
   standard: string;
   reduced: string | null;
   actual: string | null;
-  currency: string;
+  /** 三列可能使用不同币种，按旧页面逐列展示 */
+  standardCurrency: string;
+  reducedCurrency: string;
+  actualCurrency: string;
   visible: boolean;
 }
 
@@ -65,9 +70,153 @@ export function normalizeFeeAmount(value: FeeAmount, scale = FEE_CALC_SCALE): st
   return Number(num.toFixed(scale)).toString();
 }
 
+function truncateFeeAmount(value: number, scale: number): number {
+  const factor = 10 ** scale;
+  return Math.trunc(Number((value * factor).toFixed(6))) / factor;
+}
+
 /**
- * 实际手续费 = 标准 - 减免。
- * 减免未返回 / 为 0 时直接取标准（§16 的 0 边界修复），并按 5 位精度截断。
+ * 按 currencyPair 方向换算金额（A/B 表示 1 A = rate B）。
+ * 同币种、汇率无效或币种对方向不匹配时返回原金额，与旧页面
+ * convertByCurrencyPair 保持一致。
+ */
+export function convertFeeAmount(
+  amount: FeeAmount,
+  fromCurrency: string | null | undefined,
+  toCurrency: string | null | undefined,
+  rate: FeeAmount,
+  currencyPair: string | null | undefined,
+  scale = FEE_CALC_SCALE,
+): number | null {
+  const value = toNumber(amount);
+  if (value === null) return null;
+  const from = fromCurrency?.trim();
+  const to = toCurrency?.trim();
+  if (!from || !to || from === to) return value;
+
+  const rateNum = toNumber(rate);
+  const [source, target] = (currencyPair ?? '').split('/').map(item => item.trim());
+  if (rateNum === null || rateNum <= 0 || !source || !target) return value;
+
+  let converted = value;
+  if (source === from && target === to) {
+    converted = value * rateNum;
+  } else if (source === to && target === from) {
+    converted = value / rateNum;
+  }
+  return truncateFeeAmount(converted, scale);
+}
+
+export interface FeeActualInput {
+  fee: FeeAmount;
+  reduceFee: FeeAmount;
+  feeCurrency?: string | null;
+  reduceFeeCurrency?: string | null;
+  rate?: FeeAmount;
+  currencyPair?: string | null;
+  scale?: number;
+}
+
+/**
+ * 跨币种计算实际手续费：先把标准手续费换算到减免币种，减去减免后再换算回标准币种。
+ * 用于减免币种与标准手续费币种不一致的出金单。
+ */
+export function calculateActualFeeByCurrency(input: FeeActualInput): string | null {
+  const scale = input.scale ?? FEE_CALC_SCALE;
+  const standard = toNumber(input.fee);
+  if (standard === null || standard < 0) return null;
+  const reduce = toNumber(input.reduceFee);
+  // 负减免是非法输入，按无减免处理，绝不能把 actualFee 放大
+  if (reduce === null || reduce === 0 || reduce < 0) {
+    return normalizeFeeAmount(standard, scale);
+  }
+
+  const feeInReduceCurrency = convertFeeAmount(
+    standard,
+    input.feeCurrency,
+    input.reduceFeeCurrency,
+    input.rate,
+    input.currencyPair,
+    scale,
+  );
+  if (feeInReduceCurrency === null) return null;
+
+  const actualInReduceCurrency = Math.max(feeInReduceCurrency - reduce, 0);
+  const actual = convertFeeAmount(
+    actualInReduceCurrency,
+    input.reduceFeeCurrency,
+    input.feeCurrency,
+    input.rate,
+    input.currencyPair,
+    scale,
+  );
+  return actual === null ? null : normalizeFeeAmount(truncateFeeAmount(actual, scale), scale);
+}
+
+export interface FeeReductionInput {
+  fee: FeeAmount;
+  /** 最大减免额（后端 verifyDetail 返回的 maxReduceFee） */
+  maxReduceFee: FeeAmount;
+  feeCurrency?: string | null;
+  reduceFeeCurrency?: string | null;
+  rate?: FeeAmount;
+  currencyPair?: string | null;
+  scale?: number;
+  /** 实际手续费最终展示精度（后端 digits） */
+  actualScale?: number;
+}
+
+/**
+ * 旧页面 computeReduceFeeAndActualFee 的等价实现：
+ * 减免 = min(标准手续费换算到减免币种, 最大减免额)；
+ * 实际 = (换算后的标准手续费 - 减免) 换算回标准手续费币种。
+ */
+export function calculateFeeReduction(
+  input: FeeReductionInput,
+): { reduceFee: string; actualFee: string } | null {
+  const scale = input.scale ?? FEE_CALC_SCALE;
+  const standard = toNumber(input.fee);
+  const maxReduceFee = toNumber(input.maxReduceFee);
+  if (standard === null || standard < 0 || maxReduceFee === null || maxReduceFee < 0) {
+    return null;
+  }
+
+  const feeInReduceCurrency = convertFeeAmount(
+    standard,
+    input.feeCurrency,
+    input.reduceFeeCurrency,
+    input.rate,
+    input.currencyPair,
+    scale,
+  );
+  if (feeInReduceCurrency === null) return null;
+
+  const reduceFee = Math.min(Math.max(feeInReduceCurrency, 0), maxReduceFee);
+  const reduceFeeText = normalizeFeeAmount(truncateFeeAmount(reduceFee, scale), scale) ?? '0';
+
+  const actualInReduceCurrency = Math.max(feeInReduceCurrency - reduceFee, 0);
+  const actualInFeeCurrency =
+    reduceFee === 0
+      ? standard
+      : convertFeeAmount(
+          actualInReduceCurrency,
+          input.reduceFeeCurrency,
+          input.feeCurrency,
+          input.rate,
+          input.currencyPair,
+          scale,
+        );
+  if (actualInFeeCurrency === null) return null;
+
+  const actualScale = input.actualScale ?? scale;
+  const actualFeeText =
+    normalizeFeeAmount(truncateFeeAmount(actualInFeeCurrency, actualScale), actualScale) ?? '0';
+  return { reduceFee: reduceFeeText, actualFee: actualFeeText };
+}
+
+/**
+ * 实际手续费 = 标准 - 减免（同币种）。
+ * 减免未返回 / 为 0 / 为负数时直接取标准（§16 的 0 边界修复），并按 5 位精度截断。
  */
 export function calculateActualFee(
   fee: FeeAmount,
@@ -77,12 +226,12 @@ export function calculateActualFee(
   const standard = toNumber(fee);
   if (standard === null) return null;
   const reduce = toNumber(reduceFee);
-  if (reduce === null || reduce === 0) return normalizeFeeAmount(standard, scale);
-  const factor = 10 ** scale;
+  if (reduce === null || reduce === 0 || reduce < 0) {
+    return normalizeFeeAmount(standard, scale);
+  }
   // 先消除浮点尾差再截断：0.3-0.1 的二进制结果是 0.19999999999999998，
   // 直接 Math.trunc(*factor) 会错误得到 0.19999。
-  const scaled = Number(((standard - reduce) * factor).toFixed(6));
-  const actual = Math.trunc(scaled) / factor;
+  const actual = truncateFeeAmount(standard - reduce, scale);
   return normalizeFeeAmount(Math.max(actual, 0), scale);
 }
 
@@ -95,8 +244,13 @@ function isDisplayEnabled(value: boolean | number | string | null | undefined): 
 /**
  * 后端原始字段 → 三列展示值。
  * kind='in' 为入金审核，'out' 为出金审核，分别读取不同展示开关。
+ * surface 用于区分列表与详情：旧页面出金列表与详情的减免/实际币种口径不同。
  */
-export function resolveFeeTriple(source: FeeTripleSource, kind: 'in' | 'out'): FeeTriple {
+export function resolveFeeTriple(
+  source: FeeTripleSource,
+  kind: 'in' | 'out',
+  surface: 'list' | 'detail' = 'list',
+): FeeTriple {
   const visible =
     kind === 'in'
       ? isDisplayEnabled(source.displayInMoneyFee)
@@ -107,11 +261,25 @@ export function resolveFeeTriple(source: FeeTripleSource, kind: 'in' | 'out'): F
     normalizeFeeAmount(source.actualFee) ??
     (toNumber(source.reduceFee) === null ? null : calculateActualFee(source.fee, source.reduceFee));
 
+  const feeCurrency = source.feeCurrency || '';
+  const reduceFeeCurrency = source.reduceFeeCurrency || feeCurrency;
+  const commissionCurrency = source.commissionCurrency || feeCurrency;
+
+  // 入金三列统一用 commissionCurrency；出金列表标准/减免用 feeCurrency、实际用
+  // reduceFeeCurrency；出金详情标准/实际用 feeCurrency、减免用 reduceFeeCurrency。
+  const standardCurrency = kind === 'in' ? commissionCurrency : feeCurrency;
+  const reducedCurrency =
+    kind === 'in' ? commissionCurrency : surface === 'detail' ? reduceFeeCurrency : feeCurrency;
+  const actualCurrency =
+    kind === 'in' ? commissionCurrency : surface === 'detail' ? feeCurrency : reduceFeeCurrency;
+
   return {
     standard: standard ?? FEE_EMPTY_PLACEHOLDER,
     reduced,
     actual,
-    currency: source.reduceFeeCurrency || source.feeCurrency || '',
+    standardCurrency,
+    reducedCurrency,
+    actualCurrency,
     visible,
   };
 }

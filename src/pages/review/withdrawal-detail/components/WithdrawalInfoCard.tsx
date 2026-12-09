@@ -20,9 +20,11 @@ import { WithdrawalFormData } from '../ReviewWithdrawalDetailPage';
 import { LabelItem } from '@/components/common/LabelItem';
 import {
   calculateActualFee,
+  calculateFeeReduction,
   formatFeeValue,
   resolveFeeTriple,
 } from '@/api/hooks/review/feeReduction';
+import { toast } from 'sonner';
 type GeneralInfoField = 'dealTicket';
 
 const truncateToScale = (value: number, scale: number) => {
@@ -39,6 +41,25 @@ export const WithdrawalInfoCard: FC<{
   const { t } = useTranslation();
   const [currentRate, setCurrentRate] = useState(withdrawalInfo.rate?.toString() || '');
   const [currentFee, setCurrentFee] = useState(withdrawalInfo.fee);
+  const [currentReduceFee, setCurrentReduceFee] = useState<string | null>(
+    withdrawalInfo.reduceFee != null ? String(withdrawalInfo.reduceFee) : null,
+  );
+  const [currentActualFee, setCurrentActualFee] = useState<string | null>(
+    withdrawalInfo.actualFee != null ? String(withdrawalInfo.actualFee) : null,
+  );
+  // 详情重新拉取后同步手续费相关状态，避免沿用上一次单据的编辑值
+  useEffect(() => {
+    setCurrentRate(withdrawalInfo.rate?.toString() || '');
+    setCurrentFee(withdrawalInfo.fee);
+    setCurrentReduceFee(withdrawalInfo.reduceFee != null ? String(withdrawalInfo.reduceFee) : null);
+    setCurrentActualFee(withdrawalInfo.actualFee != null ? String(withdrawalInfo.actualFee) : null);
+  }, [
+    withdrawalInfo.id,
+    withdrawalInfo.fee,
+    withdrawalInfo.rate,
+    withdrawalInfo.reduceFee,
+    withdrawalInfo.actualFee,
+  ]);
   // 到账金额与期望金额不一致时，说明后台已存在人工调整过的到账金额，汇率/手续费变化不再覆盖
   const [amountManual, setAmountManual] = useState(() => {
     const { factWithdraw, expectWithdraw } = withdrawalInfo;
@@ -49,8 +70,17 @@ export const WithdrawalInfoCard: FC<{
   const { data: outMoneyMethodList } = useOutMoneyMethodList();
 
   // 手续费三列（drift-03）：减免为 0 时实际手续费取标准，精度 5 位。
-  // 标准手续费可编辑时按同一规则实时联动，避免用旧的实际金额试算到账金额。
-  const feeTriple = resolveFeeTriple(withdrawalInfo, 'out');
+  // 标准手续费可编辑时按旧页面 computeReduceFeeAndActualFee 的跨币种规则联动。
+  const feeTriple = resolveFeeTriple(
+    {
+      ...withdrawalInfo,
+      fee: currentFee,
+      reduceFee: currentReduceFee,
+      actualFee: currentActualFee,
+    },
+    'out',
+    'detail',
+  );
   const effectiveFee = useMemo(() => {
     // 标准手续费未改动时优先用后端返回的实际手续费，避免前端口径覆盖后端减免规则；
     // 用户改了标准手续费后才按减免规则实时推导。
@@ -58,9 +88,64 @@ export const WithdrawalInfoCard: FC<{
     if (!feeChanged && withdrawalInfo.actualFee != null) {
       return String(withdrawalInfo.actualFee);
     }
+    if (currentActualFee != null) return currentActualFee;
     if (withdrawalInfo.reduceFee == null) return currentFee;
     return calculateActualFee(currentFee, withdrawalInfo.reduceFee) ?? currentFee;
-  }, [currentFee, withdrawalInfo.actualFee, withdrawalInfo.fee, withdrawalInfo.reduceFee]);
+  }, [
+    currentActualFee,
+    currentFee,
+    withdrawalInfo.actualFee,
+    withdrawalInfo.fee,
+    withdrawalInfo.reduceFee,
+  ]);
+
+  // 改标准手续费：按旧页面规则重算减免和实际手续费，并同步回表单，避免提交口径不一致。
+  const handleFeeChange = (nextFee: string) => {
+    setCurrentFee(nextFee);
+    form.setValue('commission', nextFee);
+
+    const result = calculateFeeReduction({
+      fee: nextFee,
+      maxReduceFee: withdrawData.maxReduceFee ?? withdrawalInfo.reduceFee,
+      feeCurrency: withdrawalInfo.feeCurrency,
+      reduceFeeCurrency: withdrawalInfo.reduceFeeCurrency,
+      rate: currentRate || withdrawalInfo.rate,
+      currencyPair: withdrawalInfo.currencyPair,
+      actualScale: withdrawData.digits,
+    });
+    if (!result) {
+      const nextFeeNum = Number(nextFee);
+      if (withdrawalInfo.reduceFee == null && Number.isFinite(nextFeeNum) && nextFeeNum >= 0) {
+        // 无减免时实际手续费就是标准手续费，避免表单 actualFee 留空
+        setCurrentActualFee(nextFee);
+        form.setValue('actualFee', nextFee);
+      } else {
+        setCurrentActualFee(null);
+      }
+      return;
+    }
+
+    setCurrentReduceFee(result.reduceFee);
+    setCurrentActualFee(result.actualFee);
+    form.setValue('reduceFee', result.reduceFee);
+    form.setValue('actualFee', result.actualFee);
+  };
+
+  // 与旧页面 saveFeeEdit 一致：手续费不能为负，且不能大于等于出金金额。
+  const validateFeeAgainstPrincipal = (fee: string) => {
+    const feeNum = Number(fee);
+    if (!Number.isFinite(feeNum) || feeNum < 0) {
+      return t('manualDistribution.feeInvalid');
+    }
+    const principal =
+      withdrawalInfo.feeCurrency === withdrawalInfo.targetCurrency
+        ? Number(form.getValues('expectWithdraw') || withdrawalInfo.expectWithdraw)
+        : Number(withdrawalInfo.withdraw);
+    if (Number.isFinite(principal) && feeNum >= principal) {
+      return t('manualDistribution.feeExceedsPrincipal');
+    }
+    return null;
+  };
 
   const calculateTargetWithdraw = useCallback(
     (withdraw: string) => {
@@ -327,17 +412,12 @@ export const WithdrawalInfoCard: FC<{
                   disabled={withdrawalInfo.status !== 2 || !isAudit}
                   value={field.value ?? currentFee}
                   onChange={e => {
-                    const nextFee = e.target.value;
-                    field.onChange(nextFee);
-                    setCurrentFee(nextFee);
-                    form.setValue('commission', nextFee);
-                    // 改标准手续费后同步实际手续费，保证提交的 actualFee 与到账金额口径一致
-                    if (withdrawalInfo.reduceFee != null) {
-                      form.setValue(
-                        'actualFee',
-                        calculateActualFee(nextFee, withdrawalInfo.reduceFee) ?? nextFee,
-                      );
-                    }
+                    field.onChange(e.target.value);
+                    handleFeeChange(e.target.value);
+                  }}
+                  onBlur={() => {
+                    const error = validateFeeAgainstPrincipal(currentFee);
+                    if (error) toast.error(error);
                   }}
                 />
               }
@@ -349,12 +429,7 @@ export const WithdrawalInfoCard: FC<{
             <LabelItem
               label={t('feeReduction.reduced')}
               ContentDom={
-                <InfoItem
-                  info={formatFeeValue(
-                    feeTriple.reduced,
-                    feeTriple.currency || withdrawalInfo.feeCurrency,
-                  )}
-                />
+                <InfoItem info={formatFeeValue(feeTriple.reduced, feeTriple.reducedCurrency)} />
               }
             />
             <LabelItem
@@ -367,12 +442,7 @@ export const WithdrawalInfoCard: FC<{
                 </span>
               }
               ContentDom={
-                <InfoItem
-                  info={formatFeeValue(
-                    feeTriple.actual,
-                    feeTriple.currency || withdrawalInfo.feeCurrency,
-                  )}
-                />
+                <InfoItem info={formatFeeValue(feeTriple.actual, feeTriple.actualCurrency)} />
               }
             />
           </>
