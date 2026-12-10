@@ -38,7 +38,9 @@
       "fe-n 六张单为 gap 清单收录但 §8 未做 A/B/C 可做性分类的新页面，标注『可做性待核查』",
       "fe-b-22 MAM 异常处置：旧模板无独立异常处置页，契约内容需产品确认（contract-12 同步标注）",
       "2026-12-03 维护者修正规则：所有单不设优先级、无估算；描述原型参考只留相对路径（不带本机仓库路径）；删除「依据」栏（无来源/人日）。",
-      "2026-12-03 规则补充：描述不出现 kb-sync 等项目外术语；后端单描述同样带「原型参考（旧版定位）」（模板路径+controller），方便后端定位。"
+      "2026-12-03 规则补充：描述不出现 kb-sync 等项目外术语；后端单描述同样带「原型参考（旧版定位）」（模板路径+controller），方便后端定位。",
+      "2026-12-10 新增字段约定（CAP-32164 白做单复盘）：每张单必须带 attributionCheck 对象 {prototypeHeader, controller, reactConsumer, conclusion}——原型归属三件套证据 + 需求成立性结论；人审逐单核对该字段后才准跑 sync，缺字段的单退回补齐，不得直接建。",
+      "2026-12-10 第 0 步 boilerplate：linear-sync.mjs 建新单时自动在 description 末尾追加「第 0 步：前提核验」段（原型归属三件套 + 比对旧页判断需求成立；结论写单评，不成立/归属错停机回报，由维护者关单/改派），draft 描述里不手写该段。"
     ]
   },
   "issues": [
@@ -255,15 +257,21 @@
     {
       "id": "drift-14",
       "group": "drift",
-      "title": "返佣客户佣金设置列表默认时间筛选",
+      "title": "交易返佣审核列表默认时间预填（近 5 天）",
       "labels": ["FE"],
       "assignee": "roy",
-      "route": "/rebate/commisstion-settings/rebate-customer-commission（已有页面）",
+      "route": "/review/trading-rebate（已有页面，补默认值预填）",
       "prototype": ["system/crmRebateCommission/crmRebateCommission.html"],
       "blocks": [],
-      "sections": ["§15"],
+      "sections": ["§15", "§3.5"],
       "releaseStatus": "未发布（`88044e9366`，CAP-31887 续）",
-      "description": "## 路由\nReact `/rebate/commisstion-settings/rebate-customer-commission`（已存在）。\n\n## 原型参考\n- `system/crmRebateCommission/crmRebateCommission.html`（+14 行默认时间筛选）\n\n## 缺口\n返佣客户佣金设置列表默认时间筛选（对齐旧版默认时间口径，参照交易佣金报表近 5 天默认值惯例）。\n\n> 以 react-feature-drift-analysis.md 为准。"
+      "attributionCheck": {
+        "prototypeHeader": "交易返佣审核列表（2026-12-10 归因订正：原单错挂客户佣金设置页——模板名与路由页面名近似所致）",
+        "controller": "CrmRebateCommissionController（prefix system/crmRebateCommission）",
+        "reactConsumer": "/system/crmRebateCommission/list/{1,2,3} → src/api/hooks/review/review.ts（review 域）→ ReviewTradingRebatePage（/review/trading-rebate）",
+        "conclusion": "成立（2026-12-10 复盘后转型：同补丁 83ec6c2a345/88044e9366 报表部分已在 §3.5 补齐，审核列表部分残留=默认时间预填，React 字段已有仅默认值缺）——CAP-32164 已转型为本残留跟进单"
+      },
+      "description": "## 路由\nReact `/review/trading-rebate`（交易返佣审核列表，页面已存在，补筛选默认值预填）。\n\n## 原型参考\n* `system/crmRebateCommission/crmRebateCommission.html`（+14 行默认时间筛选；模板标题「交易返佣审核列表」，`CrmRebateCommissionController`）\n\n## 缺口\n进页面与重置时，筛选条件 beginTime/endTime 预填默认值：近 5 天 00:00 → 今天 23:59（重置恢复默认）。React 侧 `ReviewTradingRebatePage` 的 beginTime/endTime 字段已存在、仅缺默认值（初始 state 与 reset 均为空字符串）；实现可参照交易佣金报表页 `/reports/commission/trading` 的 `defaultVerifyTime` 现成惯例（近 5 天 00:00 → 今天 23:59）。\n\n## 第 0 步：前提核验（动代码前必做）\n1. **原型归属**：核对「旧版模板 header 标题 + Controller + React 消费端点」三件套与本单路由一致（模板名/主题词近似不算证据）；不一致 = 归属错。\n2. **需求成立性**：比对旧版页面实际行为，确认缺口真实存在且 React 未实现（防已补齐/伪需求）。\n\n结论（成立 / 不成立 / 归属错）写入本单评论后方可动代码；判「不成立」或「归属错」→ 停机回报维护者（关单/改派由维护者决定，执行者不自行关单）。\n\n> 本单前提核验已于 2026-12-10 由维护者完成：**成立**（归因订正后转型，过程见评论），执行者可直接引用。\n\n> 以 react-feature-drift-analysis.md 为准。"
     },
     {
       "id": "fe-a-01",

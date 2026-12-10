@@ -14,6 +14,9 @@
 //
 // 事实源约定：docs/react-feature-drift-analysis.md（kb-sync 维护）> 本 draft > Linear。
 // issue 描述头部自带「以 md 清单为准」，Linear 只作执行视图。
+// 2026-12-10（CAP-32164 白做单复盘）：建新单时 ① 缺 attributionCheck 字段则打警告
+// （人审 gate 约定见 draft meta.reviewNotes）；② description 末尾自动追加
+// 「第 0 步：前提核验」boilerplate（draft 里不手写）。只影响新单创建，不碰已建单。
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,6 +30,17 @@ const SIDECAR = process.env.LINEAR_SIDECAR || path.join(ROOT, "docs", "linear-is
 const CLI =
   process.env.LINEAR_CLI ||
   "D:/Android/fnm/aliases/default/node_modules/@schpet/linear-cli/node_modules/.bin_real/linear.exe";
+
+// 第 0 步 boilerplate：建新单时追加到 description 末尾（2026-12-10，CAP-32164 复盘；
+// 执行者须先核验前提、结论写单评，不成立/归属错停机回报，关单权在维护者）
+const STEP_ZERO = [
+  "",
+  "## 第 0 步：前提核验（动代码前必做）",
+  "1. **原型归属**：核对「旧版模板 header 标题 + Controller + React 消费端点」三件套与本单路由一致（模板名/主题词近似不算证据）；不一致 = 归属错。",
+  "2. **需求成立性**：比对旧版页面实际行为，确认缺口真实存在且 React 未实现（防已补齐/伪需求）。",
+  "",
+  "结论（成立 / 不成立 / 归属错）写入本单评论后方可动代码；判「不成立」或「归属错」→ 停机回报维护者（关单/改派由维护者决定，执行者不自行关单）。",
+].join("\n");
 
 const DRY = process.argv.includes("--dry-run");
 const RELATIONS_ONLY = process.argv.includes("--relations-only");
@@ -160,7 +174,11 @@ for (const it of draft.issues) {
     continue;
   }
 
-  const descFile = writeTemp(it.description);
+  if (!it.attributionCheck) {
+    log(`⚠️ ${it.id} 缺 attributionCheck 字段（原型归属三件套证据，见 draft meta.reviewNotes 2026-12-10 约定）——建议停跑补齐人审后再建`);
+  }
+  const desc = it.description.includes("## 第 0 步") ? it.description : it.description + "\n" + STEP_ZERO;
+  const descFile = writeTemp(desc);
   const args = [
     "issue", "create", "--no-input",
     "-t", `${it.id} ${it.title}`,
