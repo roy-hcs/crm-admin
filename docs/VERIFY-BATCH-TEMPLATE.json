@@ -1,0 +1,158 @@
+{
+  "batch": "REPLACE_ME_BATCH_ID",
+  "_comment": "这是批次放行单模板，不是可执行配置。用法：cp docs/VERIFY-BATCH-TEMPLATE.json scripts/verify-<batch>.json，按 _fillGuide 替换占位值后再跑 node scripts/verify-test-batch.mjs --config scripts/verify-<batch>.json。scripts/verify-*.json 已被 .gitignore 忽略，属本机产物、不入库、不会出现在同事的 git status 里；已 tracked 的 scripts/verify-p1|p2|p3b.json 是历史归档，不受该规则影响。判据正文（expected / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets / newTestFiles / forbiddenScanFiles / mustNotChange / commands）从上一批复制或按本批覆盖表改差值，规则见 docs/TASK-CARD-TEMPLATE.md §1.2，纪律见 AGENTS.md §6；禁止为换绿改断言、调用点或判据（C5）。模板字段齐全，baselineStatus 占位必须替换——V8 逐行比对本批 status 终态；是否改为「跑前快照」免维护模式属判据语义变更，须单独放行（AGENTS.md §6 第 4 条），本模板不预设。",
+  "_fillGuide": {
+    "batch": "必填：本批批次号，回执与门禁 stdout 都会带它",
+    "expectedHead": "必填：本机 git log -1 --format=%h 的短 hash（V7 用它判「判卷期间无新 commit」）",
+    "pnpmVersion": "必填：本机 pnpm --version（V1 强等值比较）",
+    "baselineStatus": "必填：本批验收通过时 git status --short 的终态（XY|path 格式）；V8 逐行比对，不该出现的改动会判红",
+    "allowedNewStatus": "本批允许新增的状态行；人审自己新增的文档也列进去，判完通过后清空",
+    "expected": "按本批实跑核对；minTestFiles/minTests 是随仓库增长的下界，lintErrors/lintWarnings 是本批实跑基线，跨机器可能要刷新，但不得为换绿改判据",
+    "mutations": "按本批被测实现改差值；find 必须全文件唯一命中，脚本自动做「改实现→红→还原→绿→git diff 为空」",
+    "mustNotChange": "跨机器恒存在的判卷/基建/实现文件；模板不列 scripts/verify-*.json（本机专属路径）。若要锁本批放行单自身，把该路径加进本数组",
+    "_remark": "_comment / _fillGuide 是说明键，判卷脚本不读取，也不影响判据值"
+  },
+  "expectedHead": "REPLACE_ME_HEAD_SHORT_HASH",
+  "pnpmVersion": "REPLACE_ME_PNPM_VERSION",
+  "expected": {
+    "minTestFiles": 15,
+    "minTests": 98,
+    "lintErrors": 0,
+    "lintWarnings": 49
+  },
+  "assertMaxDistance": 10,
+  "commands": {
+    "test": "pnpm test",
+    "typecheck": "pnpm typecheck",
+    "coverage": "pnpm test:coverage",
+    "lint": "pnpm lint",
+    "build": "pnpm build"
+  },
+  "extraCommands": [
+    {
+      "id": "contract",
+      "cmd": "pnpm test:contract",
+      "expectExit": 0
+    }
+  ],
+  "build": false,
+  "baselineStatus": ["REPLACE_ME_STATUS_LINES"],
+  "allowedNewStatus": [],
+  "mustNotChange": [
+    "scripts/verify-test-batch.mjs",
+    "src/test/setup.ts",
+    "src/test/msw/server.ts",
+    "src/test/utils/render.tsx",
+    "vitest.config.ts",
+    "package.json",
+    "src/lib/validators.ts",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.tsx",
+    "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+    "src/test/contract/admin-paths.json",
+    "src/test/contract/allowlist.ts",
+    "src/test/contract/endpoints.test.ts"
+  ],
+  "newTestFiles": [
+    "src/api/client.flatten.test.tsx",
+    "src/components/common/BlacklistHitBanner.test.tsx",
+    "src/components/common/BlacklistWarnConfirmDialog.test.tsx",
+    "src/components/ui/button.test.tsx",
+    "src/hooks/useHasPerm.test.tsx",
+    "src/lib/utils.test.ts",
+    "src/lib/validators.test.ts",
+    "src/pages/account/crm-accounts-detail/pages/CrmUserSpreadPage.test.tsx",
+    "src/pages/review/withdrawal/components/batchReview.test.ts",
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.test.tsx",
+    "src/pages/setting/promotion/spread-links/components/PersonalLinkForm.test.tsx",
+    "src/pages/setting/promotion/spread-links/spreadLinkFormTypes.test.ts",
+    "src/test/contract/endpoints.test.ts"
+  ],
+  "implementationFiles": [
+    "src/lib/validators.ts",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.tsx",
+    "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx"
+  ],
+  "forbiddenScanFiles": [
+    "src/api/client.flatten.test.tsx",
+    "src/components/common/BlacklistHitBanner.test.tsx",
+    "src/components/common/BlacklistWarnConfirmDialog.test.tsx",
+    "src/components/ui/button.test.tsx",
+    "src/hooks/useHasPerm.test.tsx",
+    "src/lib/utils.test.ts",
+    "src/lib/validators.test.ts",
+    "src/pages/account/crm-accounts-detail/pages/CrmUserSpreadPage.test.tsx",
+    "src/pages/review/withdrawal/components/batchReview.test.ts",
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.test.tsx",
+    "src/pages/setting/promotion/spread-links/components/PersonalLinkForm.test.tsx",
+    "src/pages/setting/promotion/spread-links/spreadLinkFormTypes.test.ts",
+    "src/test/contract/endpoints.test.ts"
+  ],
+  "requiredSnippets": {
+    "src/lib/validators.test.ts": ["GOLDEN-REF", "// assert:"],
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.test.tsx": [
+      "GOLDEN-REF",
+      "// assert:",
+      "renderWithProviders",
+      "@/test/msw/server"
+    ],
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx": [
+      "GOLDEN-REF",
+      "// assert:",
+      "renderWithProviders",
+      "@/test/msw/server"
+    ],
+    "src/components/common/BlacklistHitBanner.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/components/common/BlacklistWarnConfirmDialog.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/components/ui/button.test.tsx": ["renderWithProviders"],
+    "src/pages/account/crm-accounts-detail/pages/CrmUserSpreadPage.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/pages/setting/promotion/spread-links/components/PersonalLinkForm.test.tsx": [
+      "renderWithProviders"
+    ]
+  },
+  "requiredSnippetsComment": "分层硬要求：只给已确认走 renderWithProviders 的 8 个 .tsx 要求统一入口。刻意例外不列：client.flatten.test.tsx（P1 拍板 B，.tsx 只为 jsdom 提供 base URL）、useHasPerm.test.tsx（纯 hook 用原生 render）、5 个 .ts（node project 不渲染）。禁止一刀切把合规用例改写判红，也禁止后来者删掉例外。// assert: 由 V10 逐 expect 追溯保证，不在本数组重复要求。",
+  "forbiddenPatterns": [
+    "vi.mock('fetch')",
+    "vi.mock(\"fetch\")",
+    "vi.spyOn(globalThis",
+    "describe.skip",
+    "it.skip",
+    "test.skip",
+    "expect(true).toBe(true)"
+  ],
+  "mutations": [
+    {
+      "id": "G1-password-max",
+      "file": "src/lib/validators.ts",
+      "find": "min = 8, max = 20",
+      "replace": "min = 8, max = 21",
+      "minFailed": 1
+    },
+    {
+      "id": "G2-tab-belongType",
+      "file": "src/pages/setting/promotion/spread-links/SpreadLinksPage.tsx",
+      "find": "const belongType = tab === 'platform' ? '0' : '1';",
+      "replace": "const belongType = tab === 'platform' ? '1' : '0';",
+      "minFailed": 1
+    },
+    {
+      "id": "G3-name-maxLength",
+      "file": "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+      "find": "maxLength={32}",
+      "replace": "maxLength={64}",
+      "minFailed": 1
+    }
+  ]
+}

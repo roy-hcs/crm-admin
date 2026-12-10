@@ -22,7 +22,8 @@ description: crm-admin 新增 vitest 用例 SOP 编排。
 - **触发词**：「给 X 加用例」「补测试」「新增用例」「/admin-add-testcase」。
   **适用**：仅 crm-admin 执行层新增 / 扩展 vitest 用例（`*.test.ts(x)`）。
 - 目标仓 = **crm-admin**。当前会话 workspace 常是 `crm-knowledge`，先确认存在
-  `vitest.config.ts` + `scripts/verify-*.json` 再继续；跨仓路径**有**
+  `vitest.config.ts` + `docs/VERIFY-BATCH-TEMPLATE.json` 再继续（**别拿
+  `scripts/verify-*.json` 当仓根标志**：那是已被忽略的本机产物）；跨仓路径**有**
   `sync/repos.env` / OS 环境变量时按其解析，
   **无则跳过**——skill内不写死本机绝对路径。
 - **单仓可用（默认态）**：只持有 crm-admin 也能跑完六步。第 0 步只是**探测**
@@ -39,20 +40,22 @@ description: crm-admin 新增 vitest 用例 SOP 编排。
 2. `docs/ADDING-TEST-CASES.md` 全文（尤其 §1 分流、§3 `kb_ref`
    双格式、§5 反向同步、§6 停机边界）
 3. `docs/TASK-CARD-TEMPLATE.md` 的 §1.1 / §1.2 / §1.3 / §2 / §3 / §6
-4. 本批 `scripts/verify-<batch>.json` + `docs/NO-CARD-CASE-LEDGER.md`
+4. 本批 `scripts/verify-<batch>.json`（本机产物、已被 `.gitignore` 忽略；
+   **本机无上批时**从 `docs/VERIFY-BATCH-TEMPLATE.json` 复制改差值）+
+   `docs/NO-CARD-CASE-LEDGER.md`
 5. 三份 `GOLDEN-REF` 用例（写之前照形状，不另创写法）
 
 ## 2 · 六步编排
 
-| 步  | 动作                                                                                             | 谁     | 产出                   |
-| --- | ------------------------------------------------------------------------------------------------ | ------ | ---------------------- |
-| 0   | 分流：探测 `<crm-e2e>/test-cases-vitest/<module>/*.case.md`；无卡**或仓缺席** → 路径 B（默认态） | agent  | 一行分流结论           |
-| 1   | 三问分类 + 代码锚点 → 映射 `.test.ts`/unit、`.test.tsx`/dom                                      | agent  | 分类与落点             |
-| 2   | **交出覆盖表模板，等人填边界最低集 + 证据列**                                                    | **人** | 覆盖表（唯一不能外包） |
-| 3   | 复制上批 `verify-<batch>.json` 改差值（**不写新执行单、不改判据脚本**）                          | agent  | 本批 JSON              |
-| 4   | 按 §1.3 的 12 行指令写用例；撞墙停机带原始输出                                                   | agent  | 用例文件               |
-| 5   | 跑门禁 → 变异红→绿 → `git diff` 空 → 贴 stdout                                                   | 机器   | exit code              |
-| 6   | 回执只填机器判不了的三样 + 台账追加一行                                                          | agent  | 回执 / 台账行          |
+| 步  | 动作                                                                                                                    | 谁     | 产出                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------- |
+| 0   | 分流：探测 `<crm-e2e>/test-cases-vitest/<module>/*.case.md`；无卡**或仓缺席** → 路径 B（默认态）                        | agent  | 一行分流结论           |
+| 1   | 三问分类 + 代码锚点 → 映射 `.test.ts`/unit、`.test.tsx`/dom                                                             | agent  | 分类与落点             |
+| 2   | **交出覆盖表模板，等人填边界最低集 + 证据列**                                                                           | **人** | 覆盖表（唯一不能外包） |
+| 3   | 复制上批 `verify-<batch>.json` 改差值；**无上批 → `docs/VERIFY-BATCH-TEMPLATE.json`**（**不写新执行单、不改判据脚本**） | agent  | 本批 JSON              |
+| 4   | 按 §1.3 的 12 行指令写用例；撞墙停机带原始输出                                                                          | agent  | 用例文件               |
+| 5   | 跑门禁 → 变异红→绿 → `git diff` 空 → 贴 stdout                                                                          | 机器   | exit code              |
+| 6   | 回执只填机器判不了的三样 + 台账追加一行                                                                                 | agent  | 回执 / 台账行          |
 
 > **步骤 2 是硬停点**：覆盖表未由人填、或某条边界没有可定向证据 →
 > `STOP`，交出空模板等待。

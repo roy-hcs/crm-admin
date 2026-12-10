@@ -23,6 +23,12 @@ coverage/
 .env.*
 !.env.example
 
+# 批次判卷放行单（本机产物，不入库）
+# 每批从 docs/VERIFY-BATCH-TEMPLATE.json 复制改差值；含本机 HEAD / pnpm 版本 /
+# git status 快照，跨机器不成立，也不该出现在同事的 git status 里。
+# 已 tracked 的 scripts/verify-p1|p2|p3b.json 是历史归档，gitignore 对已追踪文件无效，保持原状。
+scripts/verify-*.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

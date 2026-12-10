@@ -63,15 +63,15 @@
 
 ## 2. 共用主干（两条路径逐字相同）
 
-| 步  | 动作                                                                      | 权威 / 验收                                                                                                                                                            |
-| --- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | 选模块 → 按 §1 分流                                                       | 本 SOP §1；判不了走 B                                                                                                                                                  |
-| 1   | **分类先于转译**：三问 + 代码锚点，按 `TASK-CARD-TEMPLATE.md §6` 映射落点 | `crm-knowledge/.agents/skills/kb-testcase/ROUTING.md §2`；**缺省分类不是 e2e**；`unit → *.test.ts / unit (node)`、`component + integration → *.test.tsx / dom (jsdom)` |
-| 2   | **人定覆盖表**：边界最低集 + 落盘文件 / project + **证据列**              | `TASK-CARD-TEMPLATE.md §1.1`；oracle 恒为**当前实现的可观测输出**，期望值先读实现推导；回执写「输入 → 期望 → 实现文件:行号」，禁止编（R-8）                            |
-| 3   | 复制上批 `scripts/verify-<batch>.json` 改差值                             | `TASK-CARD-TEMPLATE.md §1.2`；**不写新执行单**；`mutations.find` 全文件唯一；`requiredSnippets` 按扩展名分层，别删刻意例外                                             |
-| 4   | 按 `TASK-CARD-TEMPLATE.md §1.3` 的 12 行指令写用例                        | 逐 expect 可证伪 `// assert:`、MSW 就地 `server.use`、`renderWithProviders`（两个刻意例外按 `AGENTS.md §5`）；先照三份 `GOLDEN-REF` 形状                               |
-| 5   | 跑门禁 + 变异红→绿 + `git diff` 空                                        | `node scripts/verify-test-batch.mjs --config scripts/verify-<batch>.json`，**以 exit code 为准**，只读扫描只作预检                                                     |
-| 6   | 回执只填三样 + 贴门禁 stdout；**登记台账**                                | `TASK-CARD-TEMPLATE.md §2 / §4`；人审只看 exit code + 裁定披露 + 抽查边界有无缩水；`docs/NO-CARD-CASE-LEDGER.md` 追加一行                                              |
+| 步  | 动作                                                                                        | 权威 / 验收                                                                                                                                                                           |
+| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | 选模块 → 按 §1 分流                                                                         | 本 SOP §1；判不了走 B                                                                                                                                                                 |
+| 1   | **分类先于转译**：三问 + 代码锚点，按 `TASK-CARD-TEMPLATE.md §6` 映射落点                   | `crm-knowledge/.agents/skills/kb-testcase/ROUTING.md §2`；**缺省分类不是 e2e**；`unit → *.test.ts / unit (node)`、`component + integration → *.test.tsx / dom (jsdom)`                |
+| 2   | **人定覆盖表**：边界最低集 + 落盘文件 / project + **证据列**                                | `TASK-CARD-TEMPLATE.md §1.1`；oracle 恒为**当前实现的可观测输出**，期望值先读实现推导；回执写「输入 → 期望 → 实现文件:行号」，禁止编（R-8）                                           |
+| 3   | 复制上批 `scripts/verify-<batch>.json` 改差值（无上批 → `docs/VERIFY-BATCH-TEMPLATE.json`） | `TASK-CARD-TEMPLATE.md §1.2`；**不写新执行单**；`mutations.find` 全文件唯一；`requiredSnippets` 按扩展名分层，别删刻意例外。放行单是本机产物、已被 `.gitignore` 忽略，别 `git add -f` |
+| 4   | 按 `TASK-CARD-TEMPLATE.md §1.3` 的 12 行指令写用例                                          | 逐 expect 可证伪 `// assert:`、MSW 就地 `server.use`、`renderWithProviders`（两个刻意例外按 `AGENTS.md §5`）；先照三份 `GOLDEN-REF` 形状                                              |
+| 5   | 跑门禁 + 变异红→绿 + `git diff` 空                                                          | `node scripts/verify-test-batch.mjs --config scripts/verify-<batch>.json`，**以 exit code 为准**，只读扫描只作预检                                                                    |
+| 6   | 回执只填三样 + 贴门禁 stdout；**登记台账**                                                  | `TASK-CARD-TEMPLATE.md §2 / §4`；人审只看 exit code + 裁定披露 + 抽查边界有无缩水；`docs/NO-CARD-CASE-LEDGER.md` 追加一行                                                             |
 
 **人审三件事**（`TASK-CARD-TEMPLATE.md §2`）：看 `PASS n/n` 与 exit
 code、读「期望值推导 / 口径差异披露」、抽查业务语义与「有没有为凑绿缩小边界」。门禁判不了边界够不够，覆盖表仍由人定。
