@@ -29,7 +29,10 @@ type FormValues = {
 
 const addUserSchema = (t: TFunction<'translation', undefined>) => {
   return {
-    roleName: z.string().min(1, t('rules.required', { field: t('rolesManagement.roleName') })),
+    roleName: z
+      .string()
+      .min(1, t('rules.required', { field: t('rolesManagement.roleName') }))
+      .max(64, t('rules.limitLength', { field: 64 })),
     roleDescribe: z
       .string()
       .min(1, t('rules.required', { field: t('rolesManagement.roleDescribe') })),
@@ -174,8 +177,8 @@ export const AddEditUserRoleDialog = ({
           name="roleName"
           className="py-3"
           label={t('rolesManagement.roleName')}
-          placeholder={t('rules.limitLength', { field: 32 })}
-          maxLength={32}
+          placeholder={t('rules.limitLength', { field: 64 })}
+          maxLength={64}
           disabled={isViewMode}
           onBlur={async e => {
             if (isViewMode) return;

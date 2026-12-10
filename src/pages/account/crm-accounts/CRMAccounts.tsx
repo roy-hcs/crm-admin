@@ -46,6 +46,7 @@ import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
 import { useTabActions } from '@/hooks/useTabActions';
 import { ToolTip } from '@/components/common/ToolTip';
+import { TextEllipsis } from '@/components/common/TextEllipsis';
 type DialogType = 'password' | 'fundPassword' | 'delete' | null;
 export const CRMAccounts = () => {
   const formRef = useRef<CRMFormRef>(null);
@@ -243,6 +244,7 @@ export const CRMAccounts = () => {
         id: 'role',
         accessorKey: 'role',
         header: t('table.role'),
+        cell: ({ row }) => <TextEllipsis value={row.original.role} />,
       },
       {
         id: 'walletCurrencies',
