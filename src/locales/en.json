@@ -2458,7 +2458,7 @@
     "passwordComplexity": "Please enter your password, {{min}}-{{max}} English (uppercase and lowercase) digits",
     "emailAlreadyUsed": "The current email address is already in use",
     "phoneAlreadyUsed": "Current number is already in use",
-    "pwdPlaceholder": "Please enter your password, 8-30 English digits (uppercase and lowercase) numbers",
+    "pwdPlaceholder": "Please enter your password, {{min}}-{{max}} English digits (uppercase and lowercase) numbers",
     "pwdTips": "If no password is added, the system will automatically create a login password for the account and send the login password via email.",
     "crmAccountPassword": "{{min}}-{{max}} digits (numbers, uppercase letters, lowercase letters, special character combinations)",
     "integer": "{{field}}Please enter a positive integer",

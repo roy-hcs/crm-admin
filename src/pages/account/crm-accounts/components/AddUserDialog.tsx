@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { addUserSchema } from './passwordSchemas';
+import { LOGIN_PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/validators';
 import { FormSelect } from '@/components/form/FormSelect';
 import { FormCountrySelect } from '@/components/form/FormCountrySelect';
 import { colorPreferenceOptions, crmAccountTypeOptions, roleOptions } from '@/lib/const';
@@ -214,7 +215,10 @@ export const AddUserDialog = ({ onSuccess }: { onSuccess?: () => void }) => {
           <FormInput
             name="pwd"
             label={`${t('loginPage.password')} (${t('common.optional')})`}
-            placeholder={`${t('rules.pwdPlaceholder')}`}
+            placeholder={t('rules.pwdPlaceholder', {
+              min: PASSWORD_MIN_LENGTH,
+              max: LOGIN_PASSWORD_MAX_LENGTH,
+            })}
           />
           <div className="mt-2 text-xs">{t('rules.pwdTips')}</div>
         </div>
