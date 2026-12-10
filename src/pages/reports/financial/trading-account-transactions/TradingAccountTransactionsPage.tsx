@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { AccountScope, useAccountScopeToolbar } from '@/components/common/AccountScope';
 import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RrhButton } from '@/components/common/RrhButton';
 import { BatchDeleteDialog } from '../../trading/history/components/BatchDeleteDialog';
 import { TradingAccountTransactionDetailDialog } from './TradingAccountTransactionDetailDialog';
+import { oprType } from '@/lib/utils';
 
 export function TradingAccountTransactionsPage() {
   const { t } = useTranslation();
@@ -100,10 +101,11 @@ export function TradingAccountTransactionsPage() {
     detailId,
     detailDialogOpen && !!detailId,
   );
-  const openDepositDetail = (id: string) => {
+  // useCallback 包裹：allColumns 的 useMemo 依赖引用本函数（exhaustive-deps）
+  const openDepositDetail = useCallback((id: string) => {
     setDetailId(id);
     setDetailDialogOpen(true);
-  };
+  }, []);
 
   const allColumns = useMemo<CRMColumnDef<CrmUserDealItem, unknown>[]>(
     () => [
@@ -168,6 +170,17 @@ export function TradingAccountTransactionsPage() {
         accessorKey: 'type',
         header: t('table.operationType'),
         accessorFn: row => row.type,
+        // 操作类型列与旧版 crmUserDeal.html formatter 对齐：
+        // SO compensation(19) / SO Credit Compensation(20) 两枚举直接取字典标签，
+        // 其余走原后台 oprType 分类（CAP-32158）
+        cell: ({ row }) => {
+          const { type } = row.original;
+          if (type === 19 || type === 20) {
+            return t(`tradingAccountTransactions.type.${type}`);
+          }
+          const typeKey = oprType(row.original);
+          return typeKey ? t(typeKey) : '--';
+        },
       },
       {
         id: 'profit',
@@ -298,7 +311,9 @@ export function TradingAccountTransactionsPage() {
               columns={columns}
             />
             <ExportButton<CrmUserDealListParams>
-              title={t('financial.tradingAccountTransactions.title')}
+              // 修存量缺失 key：financial.* 命名空间在语言包不存在（本页独有笔误），
+              // 改用与 PageInfo 同款的既有键，导出提示不再显示原始 key 文本
+              title={t('tradingAccountTransactions.title')}
               exportFunction={exportCrmUserDeal}
               params={{
                 params,

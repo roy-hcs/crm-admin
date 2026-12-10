@@ -990,7 +990,9 @@
       "11": "Demo account withdrawal",
       "12": "cost",
       "13": "correct",
-      "14": "Inactivity fee"
+      "14": "Inactivity fee",
+      "19": "SO compensation",
+      "20": "SO Credit Compensation"
     }
   },
   "tradingAccountDataStats": {

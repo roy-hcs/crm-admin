@@ -210,7 +210,9 @@ export const normalizeTimeByPrecision = (value: string | undefined, precision: T
 /**
  * 这就是原后台使用的方法
  */
-export function oprType(row: CrmDealAccountFundFlowItem) {
+export function oprType(
+  row: Pick<CrmDealAccountFundFlowItem, 'comment' | 'type' | 'profit' | 'flowType'>,
+) {
   const comment = row.comment === null ? '' : row.comment;
   const lower = comment.toLocaleLowerCase();
 

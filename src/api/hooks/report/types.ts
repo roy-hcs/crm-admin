@@ -468,7 +468,8 @@ export type CrmUserDealItem = {
   symbol: string | null;
   open_time: string | null;
   login: string | null;
-  type: string | null;
+  type: number | null;
+  flowType: number | null;
   swaps: string | null;
   uuid: string | null;
   close_price: number | null;
