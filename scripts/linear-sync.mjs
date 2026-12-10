@@ -17,6 +17,9 @@
 // 2026-12-10（CAP-32164 白做单复盘）：建新单时 ① 缺 attributionCheck 字段则打警告
 // （人审 gate 约定见 draft meta.reviewNotes）；② description 末尾自动追加
 // 「第 0 步：前提核验」boilerplate（draft 里不手写）。只影响新单创建，不碰已建单。
+// 2026-12-10（BE 单不可知引用复盘）：③ 建单前对 description 跑「读者可达性」lint——
+// 引用必须落在目标读者（BE=后端仓环境）可达的环境里；命中打警告不阻断，
+// 白名单：旧版模板路径 / controller / 端点 / RuoYi 术语。存量 18 张已于当日清洗。
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -41,6 +44,25 @@ const STEP_ZERO = [
   "",
   "结论（成立 / 不成立 / 归属错）写入本单评论后方可动代码；判「不成立」或「归属错」→ 停机回报维护者（关单/改派由维护者决定，执行者不自行关单）。",
 ].join("\n");
+
+// 读者可达性 lint（2026-12-10 BE 单复盘）：以下引用对 BE 协作者不可解析，命中即警告。
+// 正确写法：前端仓 docs/ 内容内联进单子；§ 号抄内容不留号；管线编号带 CAP 号
+// 「编号（CAP-xxxxx，页面名）」；删 git SHA / KB caseId 留语义。
+const READABILITY_PATTERNS = [
+  ["前端仓 docs/ 路径（内容应内联）", /docs\/[A-Za-z0-9._-]+/g],
+  ["悬空章节号（应抄内容不留 §）", /§\s?\d/g],
+  ["REQ-x 台账编号（后端不可达）", /REQ-\d+/g],
+  ["管线编号未带 CAP 号（应为 编号（CAP-xxxxx，页面名））", /\b(?:fe-[ab]-\d+|drift-\d+|bdep-\d+|contract-\d+|be-sys-\d+)(?!\s*[（(]CAP-)/g],
+  ["git 短 SHA（后端仓不可查证）", /\b[0-9a-f]{7,8}\b/g],
+  ["KB caseId（crm-knowledge 内部编号）", /C-M\d+-\d+/g],
+];
+
+function warnUnknowableRefs(id, desc) {
+  for (const [name, re] of READABILITY_PATTERNS) {
+    const m = desc.match(re);
+    if (m) log(`⚠️ ${id} 读者可达性：${name} → ${JSON.stringify([...new Set(m)].slice(0, 5))}（BE 协作者不可解析，建议扩写/内联后再建；白名单=旧版模板/controller/端点/RuoYi 术语）`);
+  }
+}
 
 const DRY = process.argv.includes("--dry-run");
 const RELATIONS_ONLY = process.argv.includes("--relations-only");
@@ -170,6 +192,7 @@ for (const it of draft.issues) {
     continue;
   }
   if (DRY || RELATIONS_ONLY) {
+    warnUnknowableRefs(it.id, it.description);
     log(`[${DRY ? "dry" : "skip-create"}] ${it.id} ${it.title}`);
     continue;
   }
@@ -177,6 +200,7 @@ for (const it of draft.issues) {
   if (!it.attributionCheck) {
     log(`⚠️ ${it.id} 缺 attributionCheck 字段（原型归属三件套证据，见 draft meta.reviewNotes 2026-12-10 约定）——建议停跑补齐人审后再建`);
   }
+  warnUnknowableRefs(it.id, it.description);
   const desc = it.description.includes("## 第 0 步") ? it.description : it.description + "\n" + STEP_ZERO;
   const descFile = writeTemp(desc);
   const args = [
