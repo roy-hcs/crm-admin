@@ -337,3 +337,16 @@ node -e "const fs=require('fs');const t=fs.readFileSync('CLAUDE.md','utf8').repl
   行为不变。`docs/DECISION-VERIFY-OPTIONAL-FIELDS.md` 存拍板单 +
   R1–R6 回归卡 + 变异闭环 + 复核命令；**归档 ≠ 放行**：B 轮默认不 commit /
   push，`develop` behind 9 未处理。
+- ⚠️ **V10-01 立案（2026-12-10，口径待裁定）**：使用者裁定方案 ① ⇒
+  `git pull --rebase origin develop`
+  同步远程 11 提交（40 文件 2819+/280-），本地 4 提交重放为 `4bf601e` /
+  `d2d7a30` / `ccd058e` / `e561b1e`； `git push origin develop` =
+  `04dae54..e561b1e`，push 后 `0/0`。 **同步后判卷 13/14**：远程 `44cfbac` /
+  `93cdc9b` 改动 `CrmUserSpreadPage.test.tsx` 与
+  `PermPackageDialog.test.tsx`，新增 26 个无 `// assert:` 追溯的 expect ⇒
+  V10-static 判红；其余 13 项全绿（V2
+  `files=16/15 tests=130/98`、3 组变异仍红→绿），**判据一字未变**。根因 = 方案 B 只解决本机环境指纹，未解决「固定
+  `newTestFiles` 清单被后续批次改动」。证据 / 后续选项 / 边界见
+  `docs/DECISION-V10-BASELINE-DRIFT.md`；口径未裁定前
+  **不改判据、不改测试文件、不塞白名单**。订正上条：方案 B 的「归档 ≠ 放行 /
+  behind 9 未处理」已于本轮消解（B 已 push，develop `0/0`）。
