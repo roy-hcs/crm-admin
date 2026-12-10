@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { passwordSchema } from '@/lib/validators';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, passwordSchema } from '@/lib/validators';
 import { FormSelect } from '@/components/form/FormSelect';
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
@@ -297,7 +297,10 @@ export const AddUserDialog = ({
           <FormInput
             name="password"
             label={t('rules.pwd')}
-            placeholder={t('rules.pwdPlaceholder')}
+            placeholder={t('rules.pwdPlaceholder', {
+              min: PASSWORD_MIN_LENGTH,
+              max: PASSWORD_MAX_LENGTH,
+            })}
             disabled={isViewMode}
           />
         )}

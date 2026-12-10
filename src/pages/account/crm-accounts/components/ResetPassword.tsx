@@ -1,8 +1,7 @@
 import { RrhDialog } from '@/components/common/RrhDialog';
 import { useForm } from 'react-hook-form';
-import { TFunction } from 'i18next';
-import * as z from 'zod';
-import { passwordSchema } from '@/lib/validators';
+import { LOGIN_PASSWORD_MAX_LENGTH, PASSWORD_MAX_LENGTH } from '@/lib/validators';
+import { resetPasswordSchema } from './passwordSchemas';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,18 +14,6 @@ import { FormPwdInput } from '@/components/form/FormPwdInput';
 type resetPasswordFormValues = {
   newPassword: string;
   againPassword: string;
-};
-
-const resetPasswordSchema = (t: TFunction<'translation', undefined>) => {
-  return z
-    .object({
-      newPassword: passwordSchema(t, { field: t('common.newPassword') }),
-      againPassword: z.string().min(1, t('rules.required', { field: t('common.confirmPassword') })),
-    })
-    .refine(data => data.newPassword === data.againPassword, {
-      message: t('common.passwordsNotMatch') || 'Passwords do not match',
-      path: ['againPassword'],
-    });
 };
 
 export const ResetPassword = ({
@@ -49,7 +36,9 @@ export const ResetPassword = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<resetPasswordFormValues>({
-    resolver: zodResolver(resetPasswordSchema(t)),
+    resolver: zodResolver(
+      resetPasswordSchema(t, type === 'password' ? LOGIN_PASSWORD_MAX_LENGTH : PASSWORD_MAX_LENGTH),
+    ),
     defaultValues: {
       newPassword: '',
       againPassword: '',

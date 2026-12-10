@@ -6,13 +6,13 @@ import { Plus, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { passwordSchema } from '@/lib/validators';
+import { addUserSchema } from './passwordSchemas';
+import { LOGIN_PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/validators';
 import { FormSelect } from '@/components/form/FormSelect';
 import { FormCountrySelect } from '@/components/form/FormCountrySelect';
 import { colorPreferenceOptions, crmAccountTypeOptions, roleOptions } from '@/lib/const';
 import { FormPhoneInput } from '@/components/form/FormPhoneInput';
 import { useTranslation } from 'react-i18next';
-import { TFunction } from 'i18next';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDialog } from '@/components/common/RrhDialog';
 import { useDictType } from '@/api/hooks/system';
@@ -21,36 +21,6 @@ import { useAddCrmUser } from '@/api/hooks/account';
 import { JSEncrypt as JSE } from 'jsencrypt';
 import { SelectUpperDropdown } from '@/components/common/SelectUpperDropdown';
 import { RrhForm } from '@/components/form/RrhForm';
-
-const addUserSchema = (t: TFunction<'translation', undefined>) => {
-  return {
-    lastName: z.string().min(1, t('rules.required', { field: t('rules.lastName') })),
-    name: z
-      .string()
-      .min(1, t('rules.required', { field: t('rules.firstName') }))
-      .max(32, t('rules.limitLength', { field: 32 })),
-    mzone: z.string(),
-    mobile: z
-      .string()
-      .min(1, t('rules.required', { field: t('rules.mobile') }))
-      .regex(/^\d{11}$/, t('rules.pattern', { field: t('rules.mobile') }))
-      .or(z.literal('')),
-    email: z
-      .string()
-      .min(1, t('rules.required', { field: t('rules.email') }))
-      .email(t('rules.pattern', { field: t('rules.email') })),
-    inviter: z.string().optional(),
-    pwd: passwordSchema(t, { optional: true }),
-    preferenceLanguage: z
-      .string()
-      .min(1, t('rules.required', { field: t('rules.preferenceLanguage') })),
-    accountType: z.string().min(1, t('rules.required', { field: t('rules.accountType') })),
-    roleId: z.string().min(1, t('rules.required', { field: t('rules.roleId') })),
-    colorPreference: z.string().min(1, t('rules.required', { field: t('rules.colorPreference') })),
-    status: z.string().min(1, t('rules.required', { field: t('table.status') })),
-    country: z.string().optional(),
-  };
-};
 
 export const AddUserDialog = ({ onSuccess }: { onSuccess?: () => void }) => {
   const [open, setOpen] = useState(false);
@@ -245,7 +215,10 @@ export const AddUserDialog = ({ onSuccess }: { onSuccess?: () => void }) => {
           <FormInput
             name="pwd"
             label={`${t('loginPage.password')} (${t('common.optional')})`}
-            placeholder={`${t('rules.pwdPlaceholder')}`}
+            placeholder={t('rules.pwdPlaceholder', {
+              min: PASSWORD_MIN_LENGTH,
+              max: LOGIN_PASSWORD_MAX_LENGTH,
+            })}
           />
           <div className="mt-2 text-xs">{t('rules.pwdTips')}</div>
         </div>
