@@ -621,7 +621,7 @@
     "email": "邮箱",
     "inviter": "邀请人",
     "pwd": "密码",
-    "pwdPlaceholder": "请输入密码，8-20位英文（大小写）+数字",
+    "pwdPlaceholder": "请输入密码，8-30位英文（大小写）+数字",
     "pwdTips": "若未添加密码，系统将自动为该账号创建登录密码，并将登录密码通过邮件发送",
     "preferenceLanguage": "偏好语言",
     "accountType": "账户类型",
