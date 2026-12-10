@@ -313,6 +313,7 @@ describe('PermPackageDialog C2：统计适用人数按名单模式提交（dom p
     fireEvent.click(screen.getByLabelText('不限'));
     fireEvent.click(screen.getByRole('button', { name: '统计适用用户数' }));
 
+    // assert: 点「统计适用用户数」后先等到 count 请求发出，再校验请求体
     await waitFor(() => expect(captured.count).toHaveLength(1));
     // assert: 白名单请求体 applicableMode=1 + 勾选的类型 1（useCountApplicableUsers 平铺参数）
     const whiteBody = new URLSearchParams(captured.count[0]);
@@ -341,6 +342,7 @@ describe('PermPackageDialog C2：统计适用人数按名单模式提交（dom p
       target: { value: '黑名单测试包' },
     });
     fireEvent.click(screen.getByTestId('spread-perm-mode-black'));
+    // assert: 切到黑名单模式后单选态生效（提交前的前置守卫）
     await waitFor(() =>
       expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true'),
     );
@@ -348,6 +350,7 @@ describe('PermPackageDialog C2：统计适用人数按名单模式提交（dom p
     fireEvent.click(screen.getByTestId('spread-perm-type-1'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
+    // assert: 提交后先等到 add 请求发出，再校验 applicableMode 随选择带出
     await waitFor(() => expect(captured.add).toHaveLength(1));
     // assert: toPermPackageFormParams 把 settings.applicableMode 原样带出（嵌套键方括号形态）
     const body = new URLSearchParams(captured.add[0]);
@@ -367,16 +370,19 @@ describe('PermPackageDialog C3：适用类型互斥（dom project）', () => {
     const role = screen.getByTestId('spread-perm-type-2') as HTMLInputElement;
 
     fireEvent.click(role);
+    // assert: 勾角色类型 → 角色选中且「不限」自动取消（互斥）
     expect(role.checked).toBe(true);
     expect(unlimited.checked).toBe(false);
 
     // 勾「不限」→ 其它类型全部取消
     fireEvent.click(unlimited);
+    // assert: 再勾「不限」→「不限」选中、其它类型全部取消
     expect(unlimited.checked).toBe(true);
     expect(role.checked).toBe(false);
 
     // 再勾其它类型 → 「不限」被取消
     fireEvent.click(role);
+    // assert: 再勾其它类型 →「不限」被取消、其它类型选中
     expect(role.checked).toBe(true);
     expect(unlimited.checked).toBe(false);
   });
@@ -391,6 +397,7 @@ describe('PermPackageDialog C3：适用类型互斥（dom project）', () => {
     fireEvent.click(screen.getByTestId('spread-perm-type-1'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
+    // assert: 互斥后提交先等到 add 请求发出，再校验 applicableTypes 只带一个值
     await waitFor(() => expect(captured.add).toHaveLength(1));
     const body = new URLSearchParams(captured.add[0]);
     // assert: 后端 buildTypeToRelateIds 只会落「不限」一行，前端提交形状与之一致
@@ -440,6 +447,7 @@ describe('PermPackageDialog C5：编辑态清空配置的二次确认（dom proj
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
     fireEvent.click(screen.getByTestId('spread-perm-wipe-cancel'));
 
+    // assert: 点「取消」收起确认条，且不发 edit 请求
     expect(screen.queryByTestId('spread-perm-wipe-confirm')).toBeNull();
     expect(captured.edit).toHaveLength(0);
   });
@@ -481,6 +489,7 @@ describe('PermPackageDialog C6：统计结果随类型变化失效（dom project
     await screen.findByText('适用用户数：42');
 
     fireEvent.click(screen.getByTestId('spread-perm-type-7'));
+    // assert: 统计出 42 后再改勾选类型 → 数字清空为「-」
     expect(screen.getByText('适用用户数：-')).toBeInTheDocument();
   });
 });
@@ -555,6 +564,7 @@ describe('PermPackageDialog C8：适用类型必填校验（dom project）', () 
     fireEvent.click(screen.getByTestId('spread-perm-mode-black'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
+    // assert: 黑名单且未勾任何类型 → 提示必选且不发 add 请求
     expect(screen.getByTestId('spread-perm-applicable-types-error')).toHaveTextContent(
       '请至少选择一个适用的用户类型',
     );
@@ -569,6 +579,7 @@ describe('PermPackageDialog C8：适用类型必填校验（dom project）', () 
     fireEvent.click(screen.getByTestId('spread-perm-type-2'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
+    // assert: 勾角色但未填值 → 提示具体类型且不发 add 请求
     expect(screen.getByTestId('spread-perm-applicable-types-error')).toHaveTextContent(
       '请完善适用用户-角色 的选择',
     );
@@ -583,6 +594,7 @@ describe('PermPackageDialog C8：适用类型必填校验（dom project）', () 
     fireEvent.click(screen.getByTestId('spread-perm-type-6'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
+    // assert: 勾国家/地区但未填值 → 同样拦截且不发 add 请求
     expect(screen.getByTestId('spread-perm-applicable-types-error')).toHaveTextContent(
       '请完善适用用户-国家/地区 的选择',
     );
@@ -596,6 +608,7 @@ describe('PermPackageDialog C8：适用类型必填校验（dom project）', () 
     });
     fireEvent.click(screen.getByTestId('spread-perm-type-2'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+    // assert: 勾角色未填值时提交被拦截，不发 add 请求
     expect(captured.add).toHaveLength(0);
 
     fireEvent.change(screen.getByRole('textbox', { name: '角色' }), {
@@ -603,6 +616,7 @@ describe('PermPackageDialog C8：适用类型必填校验（dom project）', () 
     });
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
+    // assert: 补上角色值后提交成功，roles=r1 且错误提示消失
     await waitFor(() => expect(captured.add).toHaveLength(1));
     expect(new URLSearchParams(captured.add[0]).get('applicableUserSettings[roles]')).toBe('r1');
     expect(screen.queryByTestId('spread-perm-applicable-types-error')).toBeNull();

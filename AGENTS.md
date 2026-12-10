@@ -349,4 +349,11 @@ node -e "const fs=require('fs');const t=fs.readFileSync('CLAUDE.md','utf8').repl
   `newTestFiles` 清单被后续批次改动」。证据 / 后续选项 / 边界见
   `docs/DECISION-V10-BASELINE-DRIFT.md`；口径未裁定前
   **不改判据、不改测试文件、不塞白名单**。订正上条：方案 B 的「归档 ≠ 放行 /
-  behind 9 未处理」已于本轮消解（B 已 push，develop `0/0`）。
+  behind 9 未处理」已于本轮消解（B 已 push，develop `0/0`）。⚠️ **2026-12-10
+  13:43 订正**：使用者「按照现在的标准，把这些会触发红线的东西修复一下」⇒裁定**不改判据、不减边界**，只给 26 个断链 expect 补
+  `// assert:`（2 文件 **16 行纯插入**、零断言 / 调用点改动，12-09
+  #5 先例）。全量判卷 **14/14 PASS**、3 组变异红→绿；变异闭环「删 1 条注释 →
+  V10 判红 `exit 1` → 备份还原 → `11/11 exit 0`」+ md5 / `git diff`
+  双校验零残留 ⇒ 注释被门禁真实看见。
+  **补齐只消灭历史断链**：今后新增无注释 expect 仍会判红（现行标准生效），跨批次口径缺口仍挂账（A/B/C 待裁定，D 红线 4 排除）。回执见
+  `docs/DECISION-V10-BASELINE-DRIFT.md §十一`。

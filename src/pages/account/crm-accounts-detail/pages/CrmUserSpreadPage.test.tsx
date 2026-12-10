@@ -223,6 +223,7 @@ describe('CrmUserSpreadPage 黑名单名单模式（CAP-31975）', () => {
 
     const { userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
+    // assert: 权限包管理入口按钮已渲染（后续点击 / 解绑交互的前置守卫）
     await waitFor(() => expect(screen.getByTestId('spread-tab-perm-manage-button')).toBeTruthy());
     await user.click(screen.getByTestId('spread-tab-perm-manage-button'));
 
@@ -243,6 +244,7 @@ describe('CrmUserSpreadPage 黑名单名单模式（CAP-31975）', () => {
 
     const { userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
+    // assert: 搜索候选场景同样先等「权限包管理」入口渲染完成
     await waitFor(() => expect(screen.getByTestId('spread-tab-perm-manage-button')).toBeTruthy());
     await user.click(screen.getByTestId('spread-tab-perm-manage-button'));
 
