@@ -28,13 +28,19 @@ import { useTabActions } from '@/hooks/useTabActions';
 import { RebateQueueCount } from '@/components/common/RebateQueueCount';
 import { RebateBatchAuditDialog } from '@/components/common/RebateBatchAuditDialog';
 import { toast } from 'sonner';
+import dayjs from 'dayjs';
+
+/** 提交时间筛选默认值：近 5 天 00:00 → 今天 23:59（与交易佣金报表 defaultVerifyTime 同口径）。 */
+const defaultSubmitTime = () => ({
+  beginTime: dayjs().subtract(5, 'day').startOf('day').format('YYYY-MM-DD HH:mm'),
+  endTime: dayjs().endOf('day').format('YYYY-MM-DD HH:mm'),
+});
 
 export const ReviewTradingRebatePage = () => {
   const [params, setParams] = useState<RebateCommissionListParams['params']>({
     startTraderTime: '',
     endTraderTime: '',
-    beginTime: '',
-    endTime: '',
+    ...defaultSubmitTime(),
   });
   const [otherParams, setOtherParams] = useState<Omit<RebateCommissionListParams, 'params'>>({
     serverId: '',
@@ -110,11 +116,11 @@ export const ReviewTradingRebatePage = () => {
     setSumShow(false);
   }, [data]);
   const reset = () => {
+    const defaultTime = defaultSubmitTime();
     setParams({
       startTraderTime: '',
       endTraderTime: '',
-      beginTime: '',
-      endTime: '',
+      ...defaultTime,
     });
     setOtherParams({
       serverId: serverList?.rows[0]?.id || '',
@@ -131,6 +137,7 @@ export const ReviewTradingRebatePage = () => {
     });
     setResetKey(k => k + 1);
     setPageNum(0);
+    return defaultTime;
   };
 
   const clearSelection = useCallback(() => {

@@ -50,7 +50,7 @@ export const ReviewTradingRebateForm = ({
   setParams: Dispatch<SetStateAction<RebateCommissionListParams['params']>>;
   rebateRuleList: RebateCommissionRuleItem[];
   loading: boolean;
-  reset: () => void;
+  reset: () => { beginTime: string; endTime: string };
   params: RebateCommissionListParams['params'];
   otherParams: Omit<RebateCommissionListParams, 'params'>;
 }) => {
@@ -92,8 +92,8 @@ export const ReviewTradingRebateForm = ({
     setParams({
       startTraderTime: formatDate(data.tradingTime.from),
       endTraderTime: formatDate(data.tradingTime.to),
-      beginTime: formatDate(data.submitTime.from),
-      endTime: formatDate(data.submitTime.to),
+      beginTime: formatDate(data.submitTime.from, 'YYYY-MM-DD HH:mm'),
+      endTime: formatDate(data.submitTime.to, 'YYYY-MM-DD HH:mm'),
     });
     setOtherParams({
       serverId: selectedServer.id,
@@ -111,7 +111,7 @@ export const ReviewTradingRebateForm = ({
     });
   };
   const onReset = () => {
-    reset();
+    const defaultSubmitTime = reset();
     form.reset({
       serverId: '',
       serverGroupList: [],
@@ -125,7 +125,10 @@ export const ReviewTradingRebateForm = ({
       verifyUserName: '',
       accountGroupList: [],
       tradingTime: { from: '', to: '' },
-      submitTime: { from: '', to: '' },
+      submitTime: {
+        from: defaultSubmitTime.beginTime,
+        to: defaultSubmitTime.endTime,
+      },
     });
   };
 
