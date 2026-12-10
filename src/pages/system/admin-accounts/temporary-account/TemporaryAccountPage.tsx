@@ -15,6 +15,7 @@ import { useTabActions } from '@/hooks/useTabActions';
 import { AddUserDialog } from '../account/AddUserDialog';
 import { AddTemporaryAdminDialog } from '../account/AddTemporaryAdminDialog';
 import { TemporaryAccountForm } from './TemporaryAccountForm';
+import { TextEllipsis } from '@/components/common/TextEllipsis';
 
 export const TemporaryAccountPage = () => {
   const [params, setParams] = useState<UserListParams['params']>({
@@ -79,7 +80,7 @@ export const TemporaryAccountPage = () => {
       {
         id: 'roleName',
         header: t('adminAccounts.roleName'),
-        cell: ({ row }) => row.original?.roles?.[0]?.roleName || '-',
+        cell: ({ row }) => <TextEllipsis value={row.original?.roles?.[0]?.roleName} />,
       },
       {
         id: 'status',

@@ -24,6 +24,7 @@ import { AddUserDialog } from './AddUserDialog';
 import { AddTemporaryAdminDialog } from './AddTemporaryAdminDialog';
 import { ResetPwdDialog } from './ResetPwdDialog';
 import { RrhDeleteAlert } from '@/components/common/RrhDeleteAlert';
+import { TextEllipsis } from '@/components/common/TextEllipsis';
 
 type ActionDialogKey = 'none' | 'editUser' | 'resetPwd' | 'delete' | 'unbindGoogle' | 'forceLogout';
 
@@ -132,7 +133,7 @@ export const AccountsPage = () => {
       {
         id: 'roleName',
         header: t('adminAccounts.roleName'),
-        cell: ({ row }) => row.original?.roles?.[0]?.roleName || '-',
+        cell: ({ row }) => <TextEllipsis value={row.original?.roles?.[0]?.roleName} />,
       },
       {
         id: 'onlineStatus',
