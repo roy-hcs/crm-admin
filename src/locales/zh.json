@@ -1973,6 +1973,7 @@
     "infoType": "信息类型",
     "verifyUserName": "当前审核人",
     "verifyTime": "完结时间",
+    "referrerAgent": "推荐人/代理",
     "kycReview": "KYC审核",
     "kycOverview": "KYC 总览",
     "personalInformationReview": "个人信息审核",
