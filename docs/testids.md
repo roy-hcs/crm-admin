@@ -4,34 +4,35 @@
 > `CRM/crm-admin/src/main/resources/templates/system/spreadPermPackage/`。本文件是 P3b 组件用例的落点清单，**不是预设阻断项**：先有用例，再由 agent 按
 > `land-test-case` 补 testid；此处记录 P3a 已落地的那一批。
 
-## 1. 已落地的 testid（24 个：23 固定 + 1 模板）
+## 1. 已落地的 testid（25 个：24 固定 + 1 模板）
 
-| testid                             | 落点                                              | 文件                    |
-| ---------------------------------- | ------------------------------------------------- | ----------------------- |
-| `spread-perm-screen`               | 页面根节点                                        | `PermPackagePage.tsx`   |
-| `spread-perm-list`                 | 列表容器（包 `DataTable`）                        | `PermPackagePage.tsx`   |
-| `spread-perm-search-button`        | 搜索                                              | `PermPackagePage.tsx`   |
-| `spread-perm-reset-button`         | 重置（`resetForm()` 清空 name/status/query/分页） | `PermPackagePage.tsx`   |
-| `spread-perm-edit-button`          | 行内「编辑」                                      | `PermPackagePage.tsx`   |
-| `spread-perm-delete-button`        | 行内「删除」                                      | `PermPackagePage.tsx`   |
-| `spread-perm-change-status-button` | 行内「启用/停用」                                 | `PermPackagePage.tsx`   |
-| `spread-perm-dialog`               | 新增/编辑弹窗内容根                               | `PermPackageDialog.tsx` |
-| `spread-perm-name-field`           | 名称，`maxLength=32`、必填、blur 查重             | `PermPackageDialog.tsx` |
-| `spread-perm-code-field`           | 编码，`maxLength=64`、blur 查重                   | `PermPackageDialog.tsx` |
-| `spread-perm-remark-field`         | 描述，`maxLength=200` + 字符计数回显              | `PermPackageDialog.tsx` |
-| `spread-perm-status-trigger`       | 表单状态下拉                                      | `PermPackageDialog.tsx` |
-| `spread-perm-server-trigger`       | 交易服务器（逗号分隔）→ 联动账号类型              | `PermPackageDialog.tsx` |
-| `spread-perm-account-type-option`  | 触发 `getServerAccountTypes` 查询                 | `PermPackageDialog.tsx` |
-| `spread-perm-account-type-item`    | 联动返回的账号类型项（动态，多个）                | `PermPackageDialog.tsx` |
-| `spread-perm-count-item`           | `countApplicableUsers` 回显                       | `PermPackageDialog.tsx` |
-| `spread-perm-submit-button`        | 提交（校验不通过拦截）                            | `PermPackageDialog.tsx` |
-| `spread-perm-mode-white`           | 名单模式「白名单」单选（CAP-31975）               | `PermPackageDialog.tsx` |
-| `spread-perm-mode-black`           | 名单模式「黑名单」单选                            | `PermPackageDialog.tsx` |
-| `spread-perm-mode-tip`             | 名单模式说明（白/黑两套文案）                     | `PermPackageDialog.tsx` |
-| `spread-perm-mode-unknown-tip`     | 「无法回显已保存配置」护栏提示（过渡期）          | `PermPackageDialog.tsx` |
-| `spread-perm-wipe-confirm`         | 保存会清空配置的二次确认条                        | `PermPackageDialog.tsx` |
-| `spread-perm-wipe-continue`        | 「仍要保存」                                      | `PermPackageDialog.tsx` |
-| `spread-perm-wipe-cancel`          | 放弃保存                                          | `PermPackageDialog.tsx` |
+| testid                               | 落点                                              | 文件                    |
+| ------------------------------------ | ------------------------------------------------- | ----------------------- |
+| `spread-perm-screen`                 | 页面根节点                                        | `PermPackagePage.tsx`   |
+| `spread-perm-list`                   | 列表容器（包 `DataTable`）                        | `PermPackagePage.tsx`   |
+| `spread-perm-search-button`          | 搜索                                              | `PermPackagePage.tsx`   |
+| `spread-perm-reset-button`           | 重置（`resetForm()` 清空 name/status/query/分页） | `PermPackagePage.tsx`   |
+| `spread-perm-edit-button`            | 行内「编辑」                                      | `PermPackagePage.tsx`   |
+| `spread-perm-delete-button`          | 行内「删除」                                      | `PermPackagePage.tsx`   |
+| `spread-perm-change-status-button`   | 行内「启用/停用」                                 | `PermPackagePage.tsx`   |
+| `spread-perm-dialog`                 | 新增/编辑弹窗内容根                               | `PermPackageDialog.tsx` |
+| `spread-perm-name-field`             | 名称，`maxLength=32`、必填、blur 查重             | `PermPackageDialog.tsx` |
+| `spread-perm-code-field`             | 编码，`maxLength=64`、blur 查重                   | `PermPackageDialog.tsx` |
+| `spread-perm-remark-field`           | 描述，`maxLength=200` + 字符计数回显              | `PermPackageDialog.tsx` |
+| `spread-perm-status-trigger`         | 表单状态下拉                                      | `PermPackageDialog.tsx` |
+| `spread-perm-server-trigger`         | 交易服务器（逗号分隔）→ 联动账号类型              | `PermPackageDialog.tsx` |
+| `spread-perm-account-type-option`    | 触发 `getServerAccountTypes` 查询                 | `PermPackageDialog.tsx` |
+| `spread-perm-account-type-item`      | 联动返回的账号类型项（动态，多个）                | `PermPackageDialog.tsx` |
+| `spread-perm-count-item`             | `countApplicableUsers` 回显                       | `PermPackageDialog.tsx` |
+| `spread-perm-submit-button`          | 提交（校验不通过拦截）                            | `PermPackageDialog.tsx` |
+| `spread-perm-mode-white`             | 名单模式「白名单」单选（CAP-31975）               | `PermPackageDialog.tsx` |
+| `spread-perm-mode-black`             | 名单模式「黑名单」单选                            | `PermPackageDialog.tsx` |
+| `spread-perm-mode-tip`               | 名单模式说明（白/黑两套文案）                     | `PermPackageDialog.tsx` |
+| `spread-perm-mode-unknown-tip`       | 「无法回显已保存配置」护栏提示（过渡期）          | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-confirm`           | 保存会清空配置的二次确认条                        | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-continue`          | 「仍要保存」                                      | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-cancel`            | 放弃保存                                          | `PermPackageDialog.tsx` |
+| `spread-perm-applicable-types-error` | 适用类型必填 / 勾中未填值的校验提示               | `PermPackageDialog.tsx` |
 
 **模板类（按勾选动态生成，清单只记前缀）**：`spread-perm-type-${1..7}`
 ——适用类型 checkbox（1 不限 / 2 角色 / 3 指定用户 / 4 用户下级 / 5 代理下级 /
@@ -69,14 +70,6 @@
 3. **编辑回显范围**：`/list` 行只带主表字段，**不带**
    `applicableUserSettings`；旧页编辑由服务端渲染补出。当前编辑时适用用户配置初始化为空值，需后端提供详情接口或由 P3b 的 MSW
    fixture 补齐。已如实标注，未伪造默认值。
-   > **CAP-31975（drift-11）补充**：名单模式
-   > `applicableUserSettings.applicableMode` 是同一缺口的特例 —— 旧页由
-   > `selectById` 渲染，REST `/list` 的 `selectCrmSpreadPermPackageVo`
-   > 仍只取主表字段。React 侧按「`PermPackageItem.applicableMode`
-   > 存在即回填、缺失按白名单（1）」处理，与后端 `ifnull(applicable_mode,1)` /
-   > `getOrDefault(id,1)` 口径一致；后端把 `applicable_mode`
-   > 加进 list 行或补详情端点后前端无需改动。缺口见
-   > `.workbuddy-ai/docs/DRIFT-11-APPLICABLE-MODE.md` §待后端确认。
 4. **数组字段提交形态**：旧页 select2 multiple 序列化为多值同名参数；React 侧
    `toPermPackageFormParams()` 统一 `join(',')` 成逗号串（后端实体 `serverIds`
    等本身即逗号串，`CrmApplicableUserSettings` 的 `List<String>`

@@ -339,6 +339,8 @@ describe('PermPackageDialog C2：统计适用人数按名单模式提交（dom p
     await waitFor(() =>
       expect(screen.getByTestId('spread-perm-mode-black')).toHaveAttribute('aria-checked', 'true'),
     );
+    // 满足提交前的适用类型校验（勾「不限」无需填值）
+    fireEvent.click(screen.getByTestId('spread-perm-type-1'));
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
     await waitFor(() => expect(captured.add).toHaveLength(1));
@@ -410,6 +412,8 @@ describe('PermPackageDialog C5：编辑态清空配置的二次确认（dom proj
 
   it('未回显配置时：点确认不提交，先出确认条；点「仍要保存」才发 edit', async () => {
     renderEditDialog({ id: '7', name: '历史包', code: 'HIS' });
+    // 满足提交前校验（勾「不限」无需填值），否则会先被适用类型必填拦下
+    fireEvent.click(screen.getByTestId('spread-perm-type-1'));
 
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
@@ -426,6 +430,7 @@ describe('PermPackageDialog C5：编辑态清空配置的二次确认（dom proj
 
   it('点「取消」收起确认条，仍不提交', async () => {
     renderEditDialog({ id: '8', name: '历史包2', code: 'HIS2' });
+    fireEvent.click(screen.getByTestId('spread-perm-type-1'));
 
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
     fireEvent.click(screen.getByTestId('spread-perm-wipe-cancel'));
@@ -436,6 +441,7 @@ describe('PermPackageDialog C5：编辑态清空配置的二次确认（dom proj
 
   it('只补了 applicableMode（无完整 settings）时：仍需确认，不静默提交', async () => {
     renderEditDialog({ id: '9', name: '黑名单包', code: 'BK', applicableMode: 2 });
+    fireEvent.click(screen.getByTestId('spread-perm-type-1'));
 
     fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
 
@@ -527,5 +533,73 @@ describe('PermPackageDialog C7：完整 settings 回填（dom project）', () =>
     expect(body.get('applicableUserSettings[tags]')).toBe('t1,t2');
     expect(body.get('applicableUserSettings[countryId]')).toBe('CN');
     expect(body.get('applicableUserSettings[userIds]')).toBe('u1');
+  });
+});
+
+/**
+ * C8：提交前的两条适用类型校验（PR review 指出，旧页 edit.html:1135-1162）。
+ * ① 未勾任何类型 → 拦截；② 勾了非「不限」类型但没填值 → 拦截并指出类型名。
+ * 否则可以保存「黑名单 + 空类型」= 对所有人都不适用的权限包。
+ */
+describe('PermPackageDialog C8：适用类型必填校验（dom project）', () => {
+  it('黑名单 + 未勾任何类型：提示必选，不发 add', async () => {
+    renderAddDialog();
+    fireEvent.change(screen.getByTestId('spread-perm-name-field'), {
+      target: { value: '空类型包' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-mode-black'));
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    expect(screen.getByTestId('spread-perm-applicable-types-error')).toHaveTextContent(
+      '请至少选择一个适用的用户类型',
+    );
+    expect(captured.add).toHaveLength(0);
+  });
+
+  it('勾了角色但未填值：提示具体类型，不发 add', async () => {
+    renderAddDialog();
+    fireEvent.change(screen.getByTestId('spread-perm-name-field'), {
+      target: { value: '缺值包' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-type-2'));
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    expect(screen.getByTestId('spread-perm-applicable-types-error')).toHaveTextContent(
+      '请完善适用用户-角色 的选择',
+    );
+    expect(captured.add).toHaveLength(0);
+  });
+
+  it('勾了国家/地区但未填值：同样拦截', async () => {
+    renderAddDialog();
+    fireEvent.change(screen.getByTestId('spread-perm-name-field'), {
+      target: { value: '缺国家包' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-type-6'));
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    expect(screen.getByTestId('spread-perm-applicable-types-error')).toHaveTextContent(
+      '请完善适用用户-国家/地区 的选择',
+    );
+    expect(captured.add).toHaveLength(0);
+  });
+
+  it('补上角色值后：校验通过并随表单提交', async () => {
+    renderAddDialog();
+    fireEvent.change(screen.getByTestId('spread-perm-name-field'), {
+      target: { value: '完整包' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-type-2'));
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+    expect(captured.add).toHaveLength(0);
+
+    fireEvent.change(screen.getByRole('textbox', { name: '角色' }), {
+      target: { value: 'r1' },
+    });
+    fireEvent.click(screen.getByTestId('spread-perm-submit-button'));
+
+    await waitFor(() => expect(captured.add).toHaveLength(1));
+    expect(new URLSearchParams(captured.add[0]).get('applicableUserSettings[roles]')).toBe('r1');
+    expect(screen.queryByTestId('spread-perm-applicable-types-error')).toBeNull();
   });
 });

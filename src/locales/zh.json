@@ -3462,7 +3462,9 @@
     "nameDuplicate": "权限包名称已存在",
     "codeDuplicate": "权限包编码已存在",
     "langNameMax": "多语言名称最多 50 个字符",
-    "langRemarkMax": "多语言描述最多 200 个字符"
+    "langRemarkMax": "多语言描述最多 200 个字符",
+    "applicableUserRequired": "请至少选择一个适用的用户类型",
+    "applicableTypeValueRequired": "请完善适用用户-{{type}} 的选择"
   },
   "spreadLinkPage": {
     "other": {

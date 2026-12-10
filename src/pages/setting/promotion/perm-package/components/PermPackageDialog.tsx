@@ -34,6 +34,19 @@ const APPLICABLE_TYPES = [
   { value: '7', label: 'type7' },
 ] as const;
 
+/**
+ * 旧页 `applicableTypeSelectors`：除「不限」外，勾中的类型必须有对应值。
+ * 校验顺序与旧页 `edit.html` 的 `each` 一致（只报第一个缺失项）。
+ */
+const APPLICABLE_VALUE_FIELDS = [
+  { type: '2', key: 'roles', label: 'type2' },
+  { type: '3', key: 'userIds', label: 'type3' },
+  { type: '4', key: 'userSubIds', label: 'type4' },
+  { type: '5', key: 'agentSubIds', label: 'type5' },
+  { type: '6', key: 'countryId', label: 'type6' },
+  { type: '7', key: 'tags', label: 'type7' },
+] as const;
+
 const csv = (value?: string): string[] =>
   value
     ? value
@@ -230,7 +243,12 @@ export const PermPackageDialog = ({
     [setSetting],
   );
 
-  /** 旧页约束：name 必填/32、code 64、remark 200、lang-name 50、lang-remark 200 */
+  /**
+   * 旧页约束：name 必填/32、code 64、remark 200、lang-name 50、lang-remark 200，
+   * 以及两条适用类型必填校验（edit.html:1135-1162）：
+   * ① 至少勾一个适用类型；② 勾了非「不限」类型必须填对应值。
+   * 缺了这两条会保存出「黑名单 + 空类型」= 对所有人都不适用的包。
+   */
   const validate = useCallback((): Record<string, string> => {
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = t('permPackagePage.nameRequired');
@@ -244,6 +262,22 @@ export const PermPackageDialog = ({
     }
     if (form.nameLanguageList.some(lang => lang.remark.length > 200)) {
       next.languages = t('permPackagePage.langRemarkMax');
+    }
+
+    const settings = form.applicableUserSettings;
+    if (settings.applicableTypes.length === 0) {
+      next.applicableTypes = t('permPackagePage.applicableUserRequired');
+    } else {
+      const missing = APPLICABLE_VALUE_FIELDS.find(
+        ({ type, key }) =>
+          settings.applicableTypes.includes(type) &&
+          (key === 'countryId' ? !settings.countryId.trim() : settings[key].length === 0),
+      );
+      if (missing) {
+        next.applicableTypes = t('permPackagePage.applicableTypeValueRequired', {
+          type: t(`permPackagePage.${missing.label}`),
+        });
+      }
     }
     return next;
   }, [codeDuplicated, form, nameDuplicated, t]);
@@ -535,6 +569,14 @@ export const PermPackageDialog = ({
               </label>
             ))}
           </fieldset>
+          {errors.applicableTypes && (
+            <span
+              data-testid="spread-perm-applicable-types-error"
+              className="text-destructive text-xs md:col-span-2"
+            >
+              {errors.applicableTypes}
+            </span>
+          )}
           {settingsCsvField('roles', t('permPackagePage.roles'))}
           {settingsCsvField('tags', t('permPackagePage.tags'))}
           {settingsCsvField('userIds', t('permPackagePage.userIds'))}

@@ -3462,7 +3462,9 @@
     "nameDuplicate": "Package name already exists",
     "codeDuplicate": "Package code already exists",
     "langNameMax": "Localized name allows at most 50 characters",
-    "langRemarkMax": "Localized description allows at most 200 characters"
+    "langRemarkMax": "Localized description allows at most 200 characters",
+    "applicableUserRequired": "Please select at least one applicable user type",
+    "applicableTypeValueRequired": "Please complete the selection of the applicable user type: {{type}}"
   },
   "spreadLinkPage": {
     "other": {
