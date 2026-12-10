@@ -169,6 +169,16 @@ Trade。
 
 > 两项均为旧系统已上线功能，本次已按旧版语义实现；前端类型检查与 lint 通过，浏览器实测因缺少登录态未执行。
 
+### 3. kb-sync 2026-12-10 新增缺口（5 项，均已迁移页面）
+
+| #   | 页面                                      | 缺失功能                                                                                                                                                                 | 证据 / 来源                                                                                                               |
+| --- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 出金审核 `/review/withdrawal`（+ detail） | **P0**：扣款未确认态无提示、无「是否已扣款」选择入口；后端已强制选择，未确认态下 React 审核/打款会被 `common.withdraw.deduct.must.select` 阻断；列表缺"扣款流水后到"标记 | 旧版 `crmWithdrawVerify/detail.html` +140（CAP-32281 `c3d89787ae`）；React `BankTransferInfo.tsx:172` 等仅展示 isWithdraw |
+| 2   | 返佣基础设置 `/rebate/basic-settings`     | 缺「自动开通返佣钱包」开关（`sys.rebate.base.auto.open.wallet`，默认关）                                                                                                 | 旧版 `crmRebateBase0.html` +17（`f977f473e3`）；React `BasicSetting.tsx` 无该字段                                         |
+| 3   | 客户账户列表 `/account/crm-accounts`      | 缺登录状态列/筛选、强制下线操作（权限 `system:crmUser:status`）、导出标签列                                                                                              | 旧版 `crmUser.html` +38（`70cb56e59e`/`a9686c9ade`）；React 页 0 命中 onlineStatus/forceOffline                           |
+| 4   | 点值设置 `/rebate/pip-value`              | 币种下拉缺 `ACCOUNT`（「交易账号货币」）选项，无法配置按账号货币计点值                                                                                                   | 旧版 `crmRebateBasePointValue` add/edit 各 +1；React `PointValueForm.tsx` 仅用 `useCurrencyList` 字典币种                 |
+| 5   | 信号源审核 `/copy-trading/signal-review`  | 列表缺「审核人」列                                                                                                                                                       | 旧版 `signalSourceVerify.html` +5（`5321ee41c8`）；React 0 命中 verifyUser（types 已有字段）                              |
+
 ---
 
 ## 四、已排除的误报（上一版曾列入）
