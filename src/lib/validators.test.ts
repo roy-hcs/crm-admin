@@ -7,6 +7,11 @@ import { passwordSchema } from '@/lib/validators';
  * t stub 只回 key；只断 safeParse().success / 错误条数，不断文案（执行单 §3 #6）。
  * 错误条数为实测推导（zod 3.x 字符串检查全部累积、不短路）：缺小写仅 regex 一条 → 1；
  * 带 field 的空串 → min(1) + min(8) + regex 三条 → 3（P1-TASK-ORDER.md §1.3 口径）。
+ *
+ * GOLDEN-REF（2026-12-09 / 整理 #4）：本文件是 AGENTS.md §6 的 few-shot 标准件（unit / node 标杆）。
+ * 纪律全文见 AGENTS.md §6 与 docs/REACT-TEST-INFRA-CHECKLIST.md，引用不复制。
+ * 对账判据：scripts/verify-golden.json（V10 追溯 / MUT-G1 变异）。
+ * kb_ref / caseId 尚未回填（C1=A 已定通道；正式补引用须按 AGENTS.md §7 走 dry-run + 正式编号），不得自行编 ID 或补引用。
  */
 const t = ((key: string) => key) as unknown as TFunction;
 

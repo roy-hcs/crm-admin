@@ -123,6 +123,7 @@ describe('CrmUserSpreadPage（P3c 批 5）', () => {
     renderWithProviders(<CrmUserSpreadPage userId="u1" />);
 
     // 平台 tab 默认：只有平台链接行
+    // assert: 平台 tab 默认 → 请求 belongType=0，MSW handler 只回 L2「平台链接B」（CrmUserSpreadPage.tsx:62）；getByText 命中可证伪
     await waitFor(() => {
       expect(screen.getByText('平台链接B')).toBeInTheDocument();
     });
@@ -146,6 +147,7 @@ describe('CrmUserSpreadPage（P3c 批 5）', () => {
 
   it('合并统计列展示 注册/开户/入金 三计数（旧页 formatter userCount/accountCount/depositCount）', async () => {
     renderWithProviders(<CrmUserSpreadPage userId="u1" />);
+    // assert: 统计列断言前先等平台行渲染完成（MSW handler 按 belongType 过滤）；getByText 命中可证伪，防异步串扰
     await waitFor(() => {
       expect(screen.getByText('平台链接B')).toBeInTheDocument();
     });

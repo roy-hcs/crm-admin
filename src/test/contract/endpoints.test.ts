@@ -370,6 +370,15 @@ describe('P2 契约断言（atlas 快照 vs src 调用点）', () => {
     const badKeys = Object.keys(snapshot.paths).filter(k => !/^(GET|POST|PUT|DELETE) \//.test(k));
     // assert: 守护键格式 = "<METHOD> /path"（C2 结构契约），坏键会让绑定比较静默失配。
     expect(badKeys).toEqual([]);
+    // assert: 守护快照来源可追溯 —— sourceCommits 由 gen-api-contract.mjs 从 atlas
+    // info.description 的 sources 拼串提取，必须同时带 knowledgeBase 与 crmAdminReact 来源；
+    // description 失配会退化为 "unknown"，让周更对账失去依据（KB 红线 1）。本仓只验字段齐全，
+    // 不在测试里读 KB 绝对路径、不复制天数阈值（保鲜期由 KB 侧 atlas-check.mjs 判）。
+    expect(snapshot.generatedFrom.sourceCommits).toMatch(/knowledgeBase@[0-9a-f]+/);
+    expect(snapshot.generatedFrom.sourceCommits).toMatch(/crmAdminReact@[0-9a-f]+/);
+    // assert: 守护 generatedAt 为可解析时间戳 —— KB 侧 stale / ageDays / thresholdDays
+    // 判定依赖此字段，缺失或不可解析会让保鲜对账静默失真；ISO 由 gen-api-contract.mjs 写入。
+    expect(Number.isNaN(Date.parse(snapshot.generatedFrom.generatedAt))).toBe(false);
   });
 
   it('扫描覆盖完整（C3：9 个 API 函数全部登记，无静默漏扫）', () => {
@@ -381,8 +390,8 @@ describe('P2 契约断言（atlas 快照 vs src 调用点）', () => {
     // assert: fetchWithAuth 当前仓外部调用点 = 0（定义在 client.ts，内部转发不属调用点）——
     // 若日后出现直接调用，此断言变红提示把它纳入契约扫描口径评估。
     expect(perFn['fetchWithAuth']).toBe(0);
-    // assert: 调用点总量下界 600 由当前实测 629 推导 —— 扫描器结构性失效（如正则失配归零）
-    // 会击穿下界，防止「空扫描恒绿」。
+    // assert: 调用点总量下界 600 是远低于实测值的保守量级，实际数量由本文件现场扫描得出、
+    // 不写会增长的计数常量 —— 扫描器结构性失效（如正则失配归零）会击穿下界，防止「空扫描恒绿」。
     expect(calls.length).toBeGreaterThanOrEqual(600);
   });
 

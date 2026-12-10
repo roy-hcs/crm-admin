@@ -22,6 +22,7 @@ describe('BlacklistWarnConfirmDialog（黑名单命中确认框）', () => {
     );
 
     // RrhDialog 的 sr-only DialogDescription 会复制标题文本，用 heading 角色锁定可见标题
+    // assert: open=true + message → 可见标题/服务端明细/确认/取消 全部渲染（BlacklistWarnConfirmDialog.tsx:24-37 RrhDialog、:35 message）
     expect(screen.getByRole('heading', { name: '黑名单命中提醒' })).toBeInTheDocument();
     expect(screen.getByText(message)).toBeInTheDocument();
     expect(screen.getByText('确认')).toBeInTheDocument();
@@ -38,6 +39,7 @@ describe('BlacklistWarnConfirmDialog（黑名单命中确认框）', () => {
       />,
     );
 
+    // assert: open=false → RrhDialog 不挂载内容、标题不可见（BlacklistWarnConfirmDialog.tsx:26 open 透传）
     expect(screen.queryByText('黑名单命中提醒')).not.toBeInTheDocument();
   });
 
@@ -54,6 +56,7 @@ describe('BlacklistWarnConfirmDialog（黑名单命中确认框）', () => {
 
     // jsdom 的 matchMedia 桩命中 RrhDialog Drawer 分支：Radix Close 包住内层 div，
     // 点击按钮元素不冒泡进内层 onClick——点文本节点对 Dialog/Drawer 两分支都成立
+    // assert: 点击「确认」→ onConfirm 调用 1 次（BlacklistWarnConfirmDialog.tsx:32 onConfirm 透传 RrhDialog）
     await userEvent.click(screen.getByText('确认'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
@@ -69,6 +72,7 @@ describe('BlacklistWarnConfirmDialog（黑名单命中确认框）', () => {
       />,
     );
 
+    // assert: 点击「取消」→ onOpenChange(false)，不提交审核（BlacklistWarnConfirmDialog.tsx:31 onCancel）
     await userEvent.click(screen.getByText('取消'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

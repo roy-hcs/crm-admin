@@ -11,6 +11,11 @@ import { useUserStore } from '@/store/userStore';
  * P3c 批 3 组件用例：SpreadLinksPage 双 tab 请求口径 + 工具栏权限门控。
  * oracle = MSW 捕获的 /system/spreadLink/list 请求 body（belongType 随 tab 切换）
  * 与按钮渲染集（HasPerm 门控：permissions 集合内显示、集合外隐藏）。
+ *
+ * GOLDEN-REF（2026-12-09 / 整理 #4）：本文件是 AGENTS.md §6 的 few-shot 标准件（dom / integration 标杆）。
+ * 纪律全文见 AGENTS.md §6 与 docs/REACT-TEST-INFRA-CHECKLIST.md，引用不复制。
+ * 对账判据：scripts/verify-golden.json（V10 追溯 / MUT-G2 变异）。
+ * kb_ref / caseId 尚未回填（C1=A 已定通道；正式补引用须按 AGENTS.md §7 走 dry-run + 正式编号），不得自行编 ID 或补引用。
  */
 
 const captured: string[] = [];
@@ -73,6 +78,8 @@ describe('SpreadLinksPage（P3c 批 3）', () => {
     const user = userEvent.setup();
     renderWithProviders(<SpreadLinksPage />);
 
+    // assert: 先等到 mount 首请求落地（SpreadLinksPage.tsx:83-97 useSpreadLinkList enabled:true），
+    // 再判条件渲染；captured.length===1 可证伪，避免把挂载请求误算成切 tab 请求
     await waitFor(() => expect(captured.length).toBe(1));
     // assert: 平台 tab 无归属人选择器（tab === 'personal' 条件渲染分支）
     expect(screen.queryByTestId('spread-link-owner-picker')).toBeNull();
@@ -91,6 +98,8 @@ describe('SpreadLinksPage（P3c 批 3）', () => {
     });
     renderWithProviders(<SpreadLinksPage />);
 
+    // assert: mount 首请求落地后再判门控渲染（SpreadLinksPage.tsx:83-97 enabled:true；
+    // HasPerm 按 permissions 集合过滤工具栏按钮）；captured.length===1 可证伪
     await waitFor(() => expect(captured.length).toBe(1));
     // assert: 集合内权限按钮渲染（add/accountLimit 命中）
     expect(screen.getByTestId('spread-link-add-platform-button')).toBeInTheDocument();
@@ -104,6 +113,8 @@ describe('SpreadLinksPage（P3c 批 3）', () => {
     useUserStore.setState({ permissions: null });
     renderWithProviders(<SpreadLinksPage />);
 
+    // assert: mount 首请求落地后再判 null 放行（useHasPerm null → true，工具栏按钮全渲染）；
+    // captured.length===1 可证伪，防异步串扰把上一例请求算进本例
     await waitFor(() => expect(captured.length).toBe(1));
     // assert: 门控关闭态全放行（useHasPerm null → true）
     expect(screen.getByTestId('spread-link-add-platform-button')).toBeInTheDocument();

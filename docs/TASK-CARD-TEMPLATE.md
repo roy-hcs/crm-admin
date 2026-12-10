@@ -117,3 +117,27 @@ React 接口纳入 atlas）；**11-13 用户确认 A0 方向 = 扩 atlas 源仓*
 `scripts/verify-a0.mjs`，**不再是挂账项**。批次顺序以 **A0 卡 §5** 为准（A0 → P2
 → P3a → 推分支后再周更 → V7 → 重跑 P2 → P3b），不要每批自行发明顺序。 **P4
 / 浏览器验证未做**，交付说明如实标注「未在浏览器验证」。
+
+---
+
+## 6. React 后台 target 映射（2026-12-09 使用者裁定 C3=A；只映射、不重排）
+
+KB 侧 `case.md` 的 `target` 三分保留作**语义标签**；本仓执行层落点统一映射到
+`vitest.config.ts` 现有双 project，**不引入 `.unit/.component/.integration`
+后缀、不重排 15 个存量用例、不改 `vitest.config.ts`**：
+
+| case.md `target` | 本仓落盘文件        | vitest project | 环境  | 差异体现在                       |
+| ---------------- | ------------------- | -------------- | ----- | -------------------------------- |
+| `unit`           | `src/**/*.test.ts`  | `unit`         | node  | 纯函数返回值 / 分类计数；不渲染  |
+| `component`      | `src/**/*.test.tsx` | `dom`          | jsdom | 单组件渲染、props 回显；MSW 可选 |
+| `integration`    | `src/**/*.test.tsx` | `dom`          | jsdom | 页面级流程 + MSW 捕获请求 body   |
+
+- **执行层事实以 `vitest.config.ts`
+  为准**，冲突时订正文档而不是改代码（沿用 #1 单一权威裁定）。
+- oracle 仍按 §1.1「当前实现的可观测输出」推导；**KB 描述层卡不是断言 oracle**（C1=A）。
+- 覆盖表「落盘文件 / project」列按本表填；`verify-<batch>.json` 的
+  `newTestFiles` / `requiredSnippets` 仍按**扩展名分层**（8 个走
+  `renderWithProviders`，2 个刻意例外），
+  **不按 target 分流**，也不要给存量用例补 target 字段。
+- 裁定记录：`D:/projects/crm-knowledge/docs/DECISION-REQUEST-REACT-ADMIN.md`；完整通道口径见本仓
+  `AGENTS.md §7`。
