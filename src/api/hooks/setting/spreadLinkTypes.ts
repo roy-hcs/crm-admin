@@ -156,6 +156,13 @@ export type BoundPermPackageItem = {
   direct_bind: boolean;
   bind_operator: string | null;
   bind_time: string | null;
+  /**
+   * 名单模式（1-白名单 / 2-黑名单），CAP-31975 起随行返回（`applicable_mode` 蛇形键，
+   * 因为该端点返回 `List<Map<String,Object>>` 而非实体）。黑名单下「指定用户」是排除名单，
+   * 在此解绑等于放开权限、与按钮语义相反 → 前端不渲染解绑入口。
+   * 缺省/缺字段按白名单处理（与后端 `getOrDefault(..., 1)` 一致）。
+   */
+  applicable_mode?: number;
 };
 
 /** 管理弹窗搜索结果行（crmUserSpread/permPackage/search，CrmSpreadPermPackage 摘要） */
@@ -165,6 +172,13 @@ export interface CrmSpreadPermPackageLite {
   code: string;
   /** 1 启用 / 0 禁用（search 端点已按启用过滤，展示用） */
   status: number | string;
+  /**
+   * 名单模式（1-白名单 / 2-黑名单）。该端点返回 `CrmSpreadPermPackage` 实体，
+   * 控制器在 CAP-31975 中补 `setApplicableMode(...)`，序列化为驼峰键。
+   * 黑名单包不开放快捷分配（追加进「指定用户」等于加入排除名单）。
+   * 缺省按白名单处理。
+   */
+  applicableMode?: number;
 }
 
 /** 客户详情推广 tab：链接行（oneUserSpreadInfo/list，CrmUserSpreadController#toRows 的键集） */

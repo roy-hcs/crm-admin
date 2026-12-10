@@ -4,27 +4,39 @@
 > `CRM/crm-admin/src/main/resources/templates/system/spreadPermPackage/`。本文件是 P3b 组件用例的落点清单，**不是预设阻断项**：先有用例，再由 agent 按
 > `land-test-case` 补 testid；此处记录 P3a 已落地的那一批。
 
-## 1. 已落地的 testid（17 个）
+## 1. 已落地的 testid（25 个：24 固定 + 1 模板）
 
-| testid                             | 落点                                              | 文件                    |
-| ---------------------------------- | ------------------------------------------------- | ----------------------- |
-| `spread-perm-screen`               | 页面根节点                                        | `PermPackagePage.tsx`   |
-| `spread-perm-list`                 | 列表容器（包 `DataTable`）                        | `PermPackagePage.tsx`   |
-| `spread-perm-search-button`        | 搜索                                              | `PermPackagePage.tsx`   |
-| `spread-perm-reset-button`         | 重置（`resetForm()` 清空 name/status/query/分页） | `PermPackagePage.tsx`   |
-| `spread-perm-edit-button`          | 行内「编辑」                                      | `PermPackagePage.tsx`   |
-| `spread-perm-delete-button`        | 行内「删除」                                      | `PermPackagePage.tsx`   |
-| `spread-perm-change-status-button` | 行内「启用/停用」                                 | `PermPackagePage.tsx`   |
-| `spread-perm-dialog`               | 新增/编辑弹窗内容根                               | `PermPackageDialog.tsx` |
-| `spread-perm-name-field`           | 名称，`maxLength=32`、必填、blur 查重             | `PermPackageDialog.tsx` |
-| `spread-perm-code-field`           | 编码，`maxLength=64`、blur 查重                   | `PermPackageDialog.tsx` |
-| `spread-perm-remark-field`         | 描述，`maxLength=200` + 字符计数回显              | `PermPackageDialog.tsx` |
-| `spread-perm-status-trigger`       | 表单状态下拉                                      | `PermPackageDialog.tsx` |
-| `spread-perm-server-trigger`       | 交易服务器（逗号分隔）→ 联动账号类型              | `PermPackageDialog.tsx` |
-| `spread-perm-account-type-option`  | 触发 `getServerAccountTypes` 查询                 | `PermPackageDialog.tsx` |
-| `spread-perm-account-type-item`    | 联动返回的账号类型项（动态，多个）                | `PermPackageDialog.tsx` |
-| `spread-perm-count-item`           | `countApplicableUsers` 回显                       | `PermPackageDialog.tsx` |
-| `spread-perm-submit-button`        | 提交（校验不通过拦截）                            | `PermPackageDialog.tsx` |
+| testid                               | 落点                                              | 文件                    |
+| ------------------------------------ | ------------------------------------------------- | ----------------------- |
+| `spread-perm-screen`                 | 页面根节点                                        | `PermPackagePage.tsx`   |
+| `spread-perm-list`                   | 列表容器（包 `DataTable`）                        | `PermPackagePage.tsx`   |
+| `spread-perm-search-button`          | 搜索                                              | `PermPackagePage.tsx`   |
+| `spread-perm-reset-button`           | 重置（`resetForm()` 清空 name/status/query/分页） | `PermPackagePage.tsx`   |
+| `spread-perm-edit-button`            | 行内「编辑」                                      | `PermPackagePage.tsx`   |
+| `spread-perm-delete-button`          | 行内「删除」                                      | `PermPackagePage.tsx`   |
+| `spread-perm-change-status-button`   | 行内「启用/停用」                                 | `PermPackagePage.tsx`   |
+| `spread-perm-dialog`                 | 新增/编辑弹窗内容根                               | `PermPackageDialog.tsx` |
+| `spread-perm-name-field`             | 名称，`maxLength=32`、必填、blur 查重             | `PermPackageDialog.tsx` |
+| `spread-perm-code-field`             | 编码，`maxLength=64`、blur 查重                   | `PermPackageDialog.tsx` |
+| `spread-perm-remark-field`           | 描述，`maxLength=200` + 字符计数回显              | `PermPackageDialog.tsx` |
+| `spread-perm-status-trigger`         | 表单状态下拉                                      | `PermPackageDialog.tsx` |
+| `spread-perm-server-trigger`         | 交易服务器（逗号分隔）→ 联动账号类型              | `PermPackageDialog.tsx` |
+| `spread-perm-account-type-option`    | 触发 `getServerAccountTypes` 查询                 | `PermPackageDialog.tsx` |
+| `spread-perm-account-type-item`      | 联动返回的账号类型项（动态，多个）                | `PermPackageDialog.tsx` |
+| `spread-perm-count-item`             | `countApplicableUsers` 回显                       | `PermPackageDialog.tsx` |
+| `spread-perm-submit-button`          | 提交（校验不通过拦截）                            | `PermPackageDialog.tsx` |
+| `spread-perm-mode-white`             | 名单模式「白名单」单选（CAP-31975）               | `PermPackageDialog.tsx` |
+| `spread-perm-mode-black`             | 名单模式「黑名单」单选                            | `PermPackageDialog.tsx` |
+| `spread-perm-mode-tip`               | 名单模式说明（白/黑两套文案）                     | `PermPackageDialog.tsx` |
+| `spread-perm-mode-unknown-tip`       | 「无法回显已保存配置」护栏提示（过渡期）          | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-confirm`           | 保存会清空配置的二次确认条                        | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-continue`          | 「仍要保存」                                      | `PermPackageDialog.tsx` |
+| `spread-perm-wipe-cancel`            | 放弃保存                                          | `PermPackageDialog.tsx` |
+| `spread-perm-applicable-types-error` | 适用类型必填 / 勾中未填值的校验提示               | `PermPackageDialog.tsx` |
+
+**模板类（按勾选动态生成，清单只记前缀）**：`spread-perm-type-${1..7}`
+——适用类型 checkbox（1 不限 / 2 角色 / 3 指定用户 / 4 用户下级 / 5 代理下级 /
+6 国家地区 / 7 标签）。
 
 **动态项说明**：行内 3 个按钮在每一行重复出现（固定 testid，未拼后缀），P3b 断言请用
 `getAllByTestId` 或 `within(row)` 定位；`spread-perm-account-type-item`
@@ -63,17 +75,17 @@
    等本身即逗号串，`CrmApplicableUserSettings` 的 `List<String>`
    依赖 Spring 转换器）。该转换需 P3b 用 MSW 断言请求体形状确认。
 
-## 4. 契约层状态（P3a 阶段）
+## 4. 契约层状态（drift-11 复核，已收口）
 
-`admin-paths.json`（atlas `info.version=2026-11-13T04-15-35-768Z`）中权限包只有
-**7 条 path**： `list` / `remove` / `change-status` / `countApplicableUsers` /
-`getServerAccountTypes` / `applicableUserList` / `assignAgent`。
+`admin-paths.json` 中权限包 **12 条 path 全部在快照内**： `list` / `add` /
+`edit` / `remove` / `change-status` / `checkNameUnique` / `checkCodeUnique` /
+`countApplicableUsers` / `getServerAccountTypes` / `applicableUserList` /
+`listEnabled` / `assignAgent`。
 
-本页新增的 5 个调用点（`add` / `edit` / `checkNameUnique` / `checkCodeUnique` /
-`listEnabled`）**不在快照中 ⇒ `pnpm test:contract`
-判红属预期**（P3a 卡 §7.3 停机项）。处置口径：**不塞 `allowlist.ts`
-换绿、不改 atlas 仓**；按 `A0-TASK-CARD.md` §5，补页推 `origin/develop` 后跑一轮
-`weekly/export` → `verify-a0.mjs --after-p3a`（V7）→ 重跑 P2 快照 → 契约才收口。
+P3a 阶段曾缺 `add` / `edit` / `checkNameUnique` / `checkCodeUnique` /
+`listEnabled` 5 条（当时契约判红属预期）；后续快照重生已补齐，
+`pnpm test:contract` 现为 **4 passed**（src 905 文件 / 676 调用点 / skip 3）。
+**未**往 `allowlist.ts` 塞条目，也未改 atlas 仓。
 
 ## 5. 实跑验证（11-14 17:2x）
 

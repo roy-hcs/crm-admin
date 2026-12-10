@@ -33,6 +33,13 @@ import { RemovePersonalLinkDialog } from '@/pages/setting/promotion/spread-links
 const LINK_TAB_KEYS = ['platform', 'personal'] as const;
 type LinkTabKey = (typeof LINK_TAB_KEYS)[number];
 
+/**
+ * 名单模式归一：只有明确的 2 才算黑名单，缺省/null/历史脏值都按白名单。
+ * 与 `PermPackageDialog.toApplicableMode` 同口径；这里用宽松比较是为了兼容
+ * 后端 Map 值被序列化成字符串的极端情况（`Long → String` 是全局配置）。
+ */
+const isBlacklistMode = (mode?: number | string | null) => String(mode) === '2';
+
 export function CrmUserSpreadPage({ userId }: { userId: string }) {
   const { t } = useTranslation();
 
@@ -423,7 +430,15 @@ function PermDetailBody({ userId }: { userId: string }) {
   );
 }
 
-/** 管理推广权限包弹窗：搜索启用包 → 绑定（追加）；direct_bind 行可解绑 */
+/** 管理推广权限包弹窗：搜索启用包 → 绑定（追加）；direct_bind 行可解绑
+ *
+ * CAP-31975 黑名单口径（对齐旧 manage_spread.html）：
+ * - 搜索行 `applicableMode == 2`（黑名单包）不可快捷分配：追加进「指定用户」等于把人加入
+ *   排除名单，与「分配权限」语义相反 → 禁用按钮 + 提示；
+ * - 已绑行 `direct_bind && applicable_mode == 2` 不渲染解绑入口，改显提示（解绑等于放开权限）。
+ * 两个字段名不同是后端形态决定的：search 返回实体（驼峰 `applicableMode`），
+ * bound 返回 `List<Map>`（蛇形 `applicable_mode`）。
+ */
 function PermManageDialog({
   userId,
   open,
@@ -448,7 +463,12 @@ function PermManageDialog({
   const { mutateAsync: unbind, isPending: unbinding } = useUnbindPermPackage();
 
   const onBind = useCallback(
-    async (permPackageId: string) => {
+    async (permPackageId: string, applicableMode?: number) => {
+      // 兜底：黑名单包即使按钮被绕过也不提交（旧页 addPermPackage 的同样拦截）
+      if (isBlacklistMode(applicableMode)) {
+        toast.warning(t('crmUserSpreadTab.perm.manage.blacklist.bindHint'));
+        return;
+      }
       try {
         await bind({ userId, permPackageId });
         toast.success(t('crmUserSpreadTab.perm.manage.bind.success'));
@@ -512,21 +532,36 @@ function PermManageDialog({
           )}
           {(candidates?.data ?? []).map(pkg => {
             const alreadyBound = boundIds.has(pkg.id);
+            const blacklist = isBlacklistMode(pkg.applicableMode);
             return (
               <div
                 key={pkg.id}
-                className="hover:bg-accent/40 flex items-center justify-between rounded-md px-2 py-1.5 text-sm"
+                className={
+                  blacklist
+                    ? 'text-muted-foreground flex items-center justify-between rounded-md px-2 py-1.5 text-sm'
+                    : 'hover:bg-accent/40 flex items-center justify-between rounded-md px-2 py-1.5 text-sm'
+                }
+                data-testid={`spread-tab-perm-candidate-${pkg.id}`}
+                title={blacklist ? t('crmUserSpreadTab.perm.manage.blacklist.bindHint') : undefined}
               >
                 <span>
                   {pkg.name}
                   <span className="text-muted-foreground ml-2 text-xs">{pkg.code}</span>
+                  {blacklist && (
+                    <span
+                      className="ml-2 text-xs text-amber-600"
+                      data-testid={`spread-tab-perm-blacklist-hint-${pkg.id}`}
+                    >
+                      {t('crmUserSpreadTab.perm.manage.blacklist.bindHint')}
+                    </span>
+                  )}
                 </span>
                 <RrhButton
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={alreadyBound || binding}
-                  onClick={() => void onBind(pkg.id)}
+                  disabled={alreadyBound || binding || blacklist}
+                  onClick={() => void onBind(pkg.id, pkg.applicableMode)}
                   data-testid={`spread-tab-perm-bind-${pkg.id}`}
                 >
                   {alreadyBound
@@ -557,8 +592,16 @@ function PermManageDialog({
                       {pkg.bind_operator} · {pkg.bind_time ?? ''}
                     </span>
                   )}
+                  {pkg.direct_bind && isBlacklistMode(pkg.applicable_mode) && (
+                    <span
+                      className="ml-2 text-xs text-amber-600"
+                      data-testid={`spread-tab-perm-blacklist-unbind-hint-${pkg.id}`}
+                    >
+                      {t('crmUserSpreadTab.perm.manage.blacklist.unbindHint')}
+                    </span>
+                  )}
                 </span>
-                {pkg.direct_bind ? (
+                {pkg.direct_bind && !isBlacklistMode(pkg.applicable_mode) ? (
                   <RrhButton
                     type="button"
                     variant="outline"
@@ -571,7 +614,9 @@ function PermManageDialog({
                   </RrhButton>
                 ) : (
                   <span className="text-muted-foreground text-xs">
-                    {t('crmUserSpreadTab.perm.manage.select.hint')}
+                    {pkg.direct_bind
+                      ? t('crmUserSpreadTab.perm.manage.blacklist.unbindHint')
+                      : t('crmUserSpreadTab.perm.manage.select.hint')}
                   </span>
                 )}
               </div>

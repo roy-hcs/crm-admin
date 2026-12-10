@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '@/test/utils/render';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -160,5 +160,106 @@ describe('CrmUserSpreadPage（P3c 批 5）', () => {
     });
     // assert: 个人 tab 切换后统计口径不变（L1 行 3/2/1）
     expect(screen.getByText('3 / 2 / 1')).toBeInTheDocument();
+  });
+});
+
+/**
+ * CAP-31975：黑名单模式下禁用快捷分配/解绑（对齐旧 manage_spread.html）。
+ * 旧页证据：搜索行 `row.applicableMode == 2` → 加 `disabled` class + title、不绑 click；
+ * `addPermPackage()` 再拦一次；已绑行 `direct_bind && applicable_mode == 2` → 追加
+ * `blacklist.unbind.hint` 且不渲染解绑按钮。
+ */
+describe('CrmUserSpreadPage 黑名单名单模式（CAP-31975）', () => {
+  const blackBoundRows = [
+    {
+      id: 'pkgB',
+      code: 'CB',
+      name: '黑名单包',
+      status: 1,
+      direct_bind: true,
+      bind_operator: 'admin',
+      bind_time: '2026-11-20 10:00:00',
+      applicable_mode: 2,
+    },
+    {
+      id: 'pkgW',
+      code: 'CW',
+      name: '白名单包',
+      status: 1,
+      direct_bind: true,
+      bind_operator: 'admin',
+      bind_time: '2026-11-20 10:00:00',
+      applicable_mode: 1,
+    },
+  ];
+  const candidates = [
+    { id: 'cB', code: 'CAND-B', name: '黑名单候选包', status: 1, applicableMode: 2 },
+    { id: 'cW', code: 'CAND-W', name: '白名单候选包', status: 1, applicableMode: 1 },
+  ];
+
+  function registerBlacklistHandlers(bindCalls: string[]) {
+    server.use(
+      http.get('*/api/system/crmUserSpread/permPackage/bound/:userId', () =>
+        HttpResponse.json({ code: 0, msg: '', data: blackBoundRows }),
+      ),
+      http.get('*/api/system/crmUserSpread/permPackage/search', () =>
+        HttpResponse.json({ code: 0, msg: '', data: candidates }),
+      ),
+      http.post('*/api/system/crmUserSpread/permPackage/bind', async ({ request }) => {
+        bindCalls.push(await request.text());
+        return HttpResponse.json({ code: 0, msg: 'ok', data: null });
+      }),
+      http.post('*/api/system/crmUserSpread/oneUserSpreadInfo/list/:userId', () =>
+        HttpResponse.json({ rows: [], total: 0 }),
+      ),
+    );
+  }
+
+  it('已绑黑名单包：不渲染解绑按钮，改为提示到权限包内调整；白名单包保留解绑', async () => {
+    registerBlacklistHandlers([]);
+    renderWithProviders(<CrmUserSpreadPage userId="u1" />);
+
+    const { userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getByTestId('spread-tab-perm-manage-button')).toBeTruthy());
+    await user.click(screen.getByTestId('spread-tab-perm-manage-button'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('spread-tab-perm-bound-rows')).toBeInTheDocument(),
+    );
+    // assert: applicable_mode=2 且 direct_bind → 无解绑入口（解绑等于放开权限）
+    expect(screen.queryByTestId('spread-tab-perm-unbind-pkgB')).toBeNull();
+    expect(screen.getByTestId('spread-tab-perm-blacklist-unbind-hint-pkgB')).toBeInTheDocument();
+    // assert: 白名单包不受影响，仍有解绑按钮
+    expect(screen.getByTestId('spread-tab-perm-unbind-pkgW')).toBeInTheDocument();
+  });
+
+  it('搜索候选：黑名单包禁用「添加」并给提示，白名单包可点；禁用按钮不发 bind 请求', async () => {
+    const bindCalls: string[] = [];
+    registerBlacklistHandlers(bindCalls);
+    renderWithProviders(<CrmUserSpreadPage userId="u1" />);
+
+    const { userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getByTestId('spread-tab-perm-manage-button')).toBeTruthy());
+    await user.click(screen.getByTestId('spread-tab-perm-manage-button'));
+
+    await user.type(
+      screen.getByPlaceholderText('spread.link.promotion.perm.manage.search.placeholder'),
+      'CAND',
+    );
+    await user.click(screen.getByTestId('spread-tab-perm-search-button'));
+
+    // assert: 搜索结果按 applicableMode 分流渲染（黑名单行追加提示 + 按钮 disabled）
+    await waitFor(() =>
+      expect(screen.getByTestId('spread-tab-perm-candidate-cB')).toBeInTheDocument(),
+    );
+    expect(screen.getByTestId('spread-tab-perm-blacklist-hint-cB')).toBeInTheDocument();
+    expect(screen.getByTestId('spread-tab-perm-bind-cB')).toBeDisabled();
+    expect(screen.getByTestId('spread-tab-perm-bind-cW')).toBeEnabled();
+
+    // assert: 禁用态点击不提交（旧页 addPermPackage 的同一拦截语义）
+    fireEvent.click(screen.getByTestId('spread-tab-perm-bind-cB'));
+    expect(bindCalls).toHaveLength(0);
   });
 });

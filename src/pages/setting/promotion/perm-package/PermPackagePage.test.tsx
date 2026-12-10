@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '@/test/utils/render';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -29,14 +29,17 @@ import { server } from '@/test/msw/server';
  */
 
 const captured: string[] = [];
+const changeStatusUrls: URL[] = [];
 
 function registerListHandler() {
   server.use(
     http.post('*/api/system/spreadPermPackage/list', async ({ request }) => {
       captured.push(await request.text());
       // TableDataInfo：apiFormPostCustom 直接返回顶层 rows/total（permPackageTypes.ts:99-104）
+      // ⚠️ status 用**数字**，与后端 CrmSpreadPermPackage.status(Integer) 的真实序列化一致
+      // （历史 fixture 写成字符串，正好掩盖了「数字 status 比较失败」的 bug）
       return HttpResponse.json({
-        rows: [{ id: 1, name: 'P1', code: 'C1', status: '1', remark: '', applicableUserCount: 0 }],
+        rows: [{ id: 1, name: 'P1', code: 'C1', status: 1, remark: '', applicableUserCount: 0 }],
         total: 1,
       });
     }),
@@ -71,6 +74,7 @@ window.getComputedStyle = (el, ...args) => {
 };
 beforeEach(() => {
   captured.length = 0;
+  changeStatusUrls.length = 0;
   registerListHandler();
 });
 
@@ -123,5 +127,63 @@ describe('PermPackagePage B5：resetForm 清空搜索与分页（dom project）'
     // assert: 守护输入框回显清空（PermPackagePage.tsx:52 setName('')，受控 value）
     expect(nameField.value).toBe('');
     expect(statusSelect.value).toBe('');
+  });
+});
+
+/**
+ * C4：列表行 status 是数字（后端 Integer）时的状态列与启停。
+ * 回归背景：原实现用 `status === '1'` / `=== '0'` 严格比较字符串，
+ * 真实响应是数字 → 状态列恒显示「启用」、启停按钮恒显示「启用」且永远发 status=1，
+ * 即**永远无法停用**。fixture 若写成字符串就测不出来，故本组显式用数字。
+ */
+describe('PermPackagePage C4：数字 status 的状态列与启停（dom project）', () => {
+  function registerRows(rows: Array<Record<string, unknown>>) {
+    server.use(
+      http.post('*/api/system/spreadPermPackage/list', async ({ request }) => {
+        captured.push(await request.text());
+        return HttpResponse.json({ rows, total: rows.length });
+      }),
+      http.put('*/api/system/spreadPermPackage/change-status', ({ request }) => {
+        changeStatusUrls.push(new URL(request.url));
+        return HttpResponse.json({ code: 0, msg: 'ok', data: null });
+      }),
+    );
+  }
+
+  it('status=1：状态列「启用」、按钮「停用」，点击后发 status=0', async () => {
+    registerRows([
+      { id: 1, name: '启用包', code: 'C1', status: 1, remark: '', applicableUserCount: 3 },
+    ]);
+    renderWithProviders(<PermPackagePage />);
+
+    await screen.findByText('启用包');
+    // assert: 状态列按数字 1 渲染「启用」（限定在表格内，避开工具栏 status 下拉的 option 文案）
+    expect(within(screen.getByTestId('spread-perm-list')).getByText('启用')).toBeInTheDocument();
+    const toggle = screen.getByTestId('spread-perm-change-status-button');
+    // assert: 启用态的操作按钮是「停用」
+    expect(toggle).toHaveTextContent('停用');
+
+    fireEvent.click(toggle);
+    // assert: 停用动作真的发 status=0（修复前这里会发 1，点了没反应）
+    await waitFor(() => expect(changeStatusUrls).toHaveLength(1));
+    expect(changeStatusUrls[0].searchParams.get('status')).toBe('0');
+    expect(changeStatusUrls[0].searchParams.get('id')).toBe('1');
+  });
+
+  it('status=0：状态列「停用」、按钮「启用」，点击后发 status=1', async () => {
+    registerRows([
+      { id: 2, name: '停用包', code: 'C2', status: 0, remark: '', applicableUserCount: 0 },
+    ]);
+    renderWithProviders(<PermPackagePage />);
+
+    await screen.findByText('停用包');
+    // assert: 数字 0 渲染「停用」（限定表格内）
+    expect(within(screen.getByTestId('spread-perm-list')).getByText('停用')).toBeInTheDocument();
+    const toggle = screen.getByTestId('spread-perm-change-status-button');
+    expect(toggle).toHaveTextContent('启用');
+
+    fireEvent.click(toggle);
+    await waitFor(() => expect(changeStatusUrls).toHaveLength(1));
+    expect(changeStatusUrls[0].searchParams.get('status')).toBe('1');
   });
 });
