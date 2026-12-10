@@ -357,3 +357,15 @@ node -e "const fs=require('fs');const t=fs.readFileSync('CLAUDE.md','utf8').repl
   双校验零残留 ⇒ 注释被门禁真实看见。
   **补齐只消灭历史断链**：今后新增无注释 expect 仍会判红（现行标准生效），跨批次口径缺口仍挂账（A/B/C 待裁定，D 红线 4 排除）。回执见
   `docs/DECISION-V10-BASELINE-DRIFT.md §十一`。
+- ⚠️ **MUT-G1 判据失配已按 ① 放行（2026-12-10）**：远程 `5101e36` 把
+  `validators.ts` 字面量换成常量 ⇒ `verify-style.json:125` 的 `find`
+  命中 0 次、判卷 13/14，与 `// assert:`
+  无关（V10 仍 PASS）。使用者裁定选项 ①「只对齐 G1（推荐）」：`find` / `replace`
+  机械对齐到
+  `PASSWORD_MAX_LENGTH = 20/21`（保真、不减边界、不改断言 / 实现 / 调用点），回归卡「改坏 find
+  → 13/14 判红 → 还原 → 14/14 判绿」+ md5 / `git diff` 零残留，G1 变异仍
+  `red=1 failed=1/1 green=0`。同轮按「修远程代码不合规」给 2 个未纳管测试文件补 16 行
+  `// assert:`（41 个断链、纯插入），仓外临时判据副本下门禁闭环「删 1 条 →
+  V10 判红 10/11 → 还原 11/11」。 **两文件仍未纳入
+  `newTestFiles`**（① 口径），V10-01 跨批次口径 A/B/C 仍挂账。回执见
+  `docs/DECISION-V10-BASELINE-DRIFT.md §十二 / §十三`。

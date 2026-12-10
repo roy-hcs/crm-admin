@@ -20,6 +20,7 @@ const pwdOf = (length: number) => 'Abcdefg1'.repeat(Math.ceil(length / 8)).slice
 
 describe('drift-09 / CAP-31830 CRM 登录密码 8-30 位', () => {
   it('常量口径：登录密码上限 30，通用（资金密码）上限仍为 20', () => {
+    // assert: 密码长度常量口径：下限 8、通用上限 20、登录密码上限 30
     expect(PASSWORD_MIN_LENGTH).toBe(8);
     expect(LOGIN_PASSWORD_MAX_LENGTH).toBe(30);
     expect(PASSWORD_MAX_LENGTH).toBe(20);
@@ -29,6 +30,7 @@ describe('drift-09 / CAP-31830 CRM 登录密码 8-30 位', () => {
     for (const locale of ['zh', 'en'] as const) {
       const content = readFileSync(resolve(process.cwd(), `src/locales/${locale}.json`), 'utf-8');
       const found = /"pwdPlaceholder"\s*:\s*"([^"]+)"/.exec(content)?.[1];
+      // assert: placeholder 文案参数化，不得写死 8-20 / 8-30 造成跨页漂移
       expect(found, `${locale}.json 缺少 pwdPlaceholder`).toBeDefined();
       expect(found).toContain('{{min}}');
       expect(found).toContain('{{max}}');
@@ -38,6 +40,7 @@ describe('drift-09 / CAP-31830 CRM 登录密码 8-30 位', () => {
 
   it('创建账户表单：30 位通过、31 位拒绝、留空通过（选填）', () => {
     const pwdSchema = addUserSchema(t).pwd;
+    // assert: 创建账户密码 30 位通过、31 位拒绝、留空通过（选填）
     expect(pwdSchema.safeParse(pwdOf(30)).success).toBe(true);
     expect(pwdSchema.safeParse(pwdOf(31)).success).toBe(false);
     expect(pwdSchema.safeParse('').success).toBe(true);
@@ -46,6 +49,7 @@ describe('drift-09 / CAP-31830 CRM 登录密码 8-30 位', () => {
   it('重置登录密码：30 位通过、31 位拒绝', () => {
     const schema = resetPasswordSchema(t, LOGIN_PASSWORD_MAX_LENGTH);
     const build = (pwd: string) => ({ newPassword: pwd, againPassword: pwd });
+    // assert: 重置登录密码 30 位通过、31 位拒绝
     expect(schema.safeParse(build(pwdOf(30))).success).toBe(true);
     expect(schema.safeParse(build(pwdOf(31))).success).toBe(false);
   });
@@ -53,6 +57,7 @@ describe('drift-09 / CAP-31830 CRM 登录密码 8-30 位', () => {
   it('重置资金密码：仍按 20 位上限，21 位拒绝', () => {
     const schema = resetPasswordSchema(t, PASSWORD_MAX_LENGTH);
     const build = (pwd: string) => ({ newPassword: pwd, againPassword: pwd });
+    // assert: 重置资金密码仍按通用 20 位上限，21 位拒绝
     expect(schema.safeParse(build(pwdOf(20))).success).toBe(true);
     expect(schema.safeParse(build(pwdOf(21))).success).toBe(false);
   });

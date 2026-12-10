@@ -148,3 +148,87 @@ git -C /d/projects/crm-admin rev-list --left-right --count HEAD...origin/develop
 `newTestFiles` 里新增不带 `// assert:`
 的 expect，V10 仍会判红——那是现行标准正常生效，不是历史问题。若要让共享判据长期不因跨批次改动顶红，仍须在§七 A
 / B / C 中单独裁定（D 已由红线 4 排除）。
+
+## 十二、远程新增测试文件断链补齐回执（2026-12-10，使用者「修远程代码不合规」指令）
+
+**背景订正**：使用者本轮判断「应该也是用例里缺 `// assert:`
+之类的问题」。实跑判卷 `V10-static PASS`（§十一 的 26 个断链已补齐），唯一红项
+`MUT-G1-password-max`
+与 assert 无关（见 §十三）。但全仓只读扫描确实发现**远程合入、不在
+`newTestFiles` 固定清单**的两个测试文件零追溯注释：
+
+| 文件                                                              | expect | 断链 |
+| ----------------------------------------------------------------- | ------ | ---- |
+| `src/api/hooks/review/feeReduction/types.test.ts`                 | 27     | 27   |
+| `src/pages/account/crm-accounts/components/passwordRules.test.ts` | 14     | 14   |
+
+合计
+**41 个断链 / 全仓 17 个 test 文件中的 2 个**。按现行 V10「逐 expect、10 行窗口、组级共用注释」规则补 16 条人话追溯注释（11 +
+5），`git diff --numstat` = `11 0` / `5 0`
+**纯插入**，零删除、零断言 / 调用点 / 判据改动（12-09
+#5 与 §十一同一做法，不触 C5）。
+
+**门禁闭环**：因两文件不在 `newTestFiles`，用仓外临时判据副本
+`%LOCALAPPDATA%/Temp/verify-style-preflight.json`（把两文件临时纳入清单，**入库判据未动**）跑门禁：删
+`passwordRules.test.ts:23` 一条注释 →
+`V10-static FAIL / 10 of 11 / exit 1`（行 23/24/25 三个 expect 断链复现）→ 整文件备份还原 →
+`11/11 PASS / exit 0`；md5 与 `git diff` 双校验
+`SAME=true`，临时副本已清理。⇒ 注释真实可追溯，不是摆设。
+
+**如实边界**：补齐**不影响入库判卷结果**（仍 13/14，见 §十三），因为选项 ① 裁定「两个新文件不纳管」。它们符合 §6 第 3 条的字面规范，但门禁范围仍以
+`newTestFiles` / `forbiddenScanFiles` 为准（15 个文件）。
+
+## 十三、MUT-G1 判据机械对齐回执（2026-12-10，使用者裁定选项 ①）
+
+**编号**：MUT-G1-01 ·
+**状态**：已裁定（选项 ①「只对齐 G1」），非 V10-01 口径裁定。
+
+**一句话问题**：远程 `5101e36`（CAP-32159 / drift-09 登录密码上限 30 位）把
+`validators.ts` 的默认参数字面量换成常量，入库共享判据 G1 变异的 `find`
+串命中 0 次，判卷 13/14；修测试代码无法消除，须机械对齐判据。
+
+**为什么停机**：`AGENTS.md §6 第 4 条`「判据变更须单独放行 + 回归卡 + 变异红→绿」；红线 4
+/
+C5 禁改断言 / 调用点 / 塞白名单换绿。使用者本轮「让代码能通过校验」不构成对「动判据」的明示授权，故出拍板单由人拍板。
+
+**事实证据（仓根 `D:\projects\crm-admin\`）**：
+
+| 定位                                        | 逐字原文                                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `scripts\verify-style.json:125-126`（改前） | `"find": "min = 8, max = 20",` / `"replace": "min = 8, max = 21",`                                            |
+| `src\lib\validators.ts:7`                   | `export const PASSWORD_MAX_LENGTH = 20;`                                                                      |
+| `src\lib\validators.ts:34-35`               | `min = PASSWORD_MIN_LENGTH,` / `max = PASSWORD_MAX_LENGTH,`                                                   |
+| 归因                                        | `5101e36 refact: CAP-32159/drift-09-创建账户密码长度上限扩到-30-位- #188`                                     |
+| 机器表现                                    | 卡 `STYLE-2026-12-09`，`FAIL MUT-G1-password-max find 命中 0 次（要求恰好 1 次），配置需更新`，其余 13 项全绿 |
+
+**改动（唯一）**：`verify-style.json:125-126` 两行字符串 →
+`"find": "export const PASSWORD_MAX_LENGTH = 20;"` /
+`"replace": "export const PASSWORD_MAX_LENGTH = 21;"`。语义等价（通用密码上限 20→21），`minFailed: 1`、3 组变异、`mustNotChange`
+14 项、 `newTestFiles` / `forbiddenScanFiles` / `requiredSnippets` /
+`forbiddenPatterns` 全未动；`validators.ts`
+与任何测试文件的**断言、调用点、实现**零改动。属保真对齐，非减边界、非白名单、非改断言换绿。
+
+**回归卡 + 变异红→绿**：
+
+1. 仓外临时判据副本预演（改判据前）：14/14 PASS，G1
+   `red_exit=1 failed=1/1 green_exit=0 diff_empty=true`；副本已删。
+2. 回归卡：整文件备份 → 把 `find` 改成不存在的串 → 全量判卷 **13/14
+   FAIL**（`MUT-G1` 判红）→ 备份还原 → 全量判卷 **14/14 PASS**；md5 与
+   `git diff` 双校验 `SAME=true`，`validators.ts` 无变异残留、仓内无
+   `_tmp_*`。⇒ 门禁对新判据真实敏感。
+3. 入库后全量判卷 14/14：V10 `15 个测试文件断言全可追溯`、V2
+   `files=17/15 tests=135/98`（min 下界），G1/G2/G3 三组变异仍红→绿。
+
+**未做 / 仍挂账**：两个远程新测试文件**未纳入**
+`newTestFiles`（选项 ① 口径）；V10-01 跨批次口径 A/B/C 仍待单独裁定（D 红线 4 排除）；§十 的「不改判据」边界针对 V10-01 口径，本节是独立事项的单独放行，不构成口径裁定。
+
+**复核命令**：
+
+```bash
+cd /d/projects/crm-admin && node scripts/verify-test-batch.mjs --config scripts/verify-style.json
+git -C /d/projects/crm-admin status --short
+git -C /d/projects/crm-admin rev-list --left-right --count HEAD...origin/develop
+```
+
+**停机边界**：未放行前不改 `verify-style.json`；放行后不得借本次机会扩大
+`newTestFiles`、删 G1 变异、刷 `baselineStatus` 或改测试断言。
