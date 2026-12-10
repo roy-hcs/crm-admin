@@ -42,19 +42,31 @@ marker 空格数不符、工作区检查须在跑命令之前判），均已固�
 
 ### 1.2 JSON 差值（`scripts/verify-<batch>.json`）
 
-从上批配置复制，只改这些键。**本机没有上批时**（新同事 clone、换机器、清过工作区）从
-`docs/VERIFY-BATCH-TEMPLATE.json` 起步 —— 它字段齐全、占位值集中，按文件内
-`_fillGuide` 逐项替换即可。`scripts/verify-<batch>.json` 已被 `.gitignore`
-忽略，属本机产物、**不入库也不该强提**；已 tracked 的
+**默认门禁零配置**：`node scripts/verify-test-batch.mjs --config scripts/verify-style.json`
+—— 该文件**已入库为共享全量判据**、不含本机字段（方案 B
+/ 拍板单 B1），clone 后直接可跑、提交不再使其过期。
+
+**只有开新批次**才从上批配置复制，只改下面这些键。**本机没有上批时**从
+`docs/VERIFY-BATCH-TEMPLATE.json` 起步 —— 它字段齐全，按文件内 `_fillGuide`
+逐项替换即可。`scripts/verify-<batch>.json` 已被 `.gitignore`
+忽略（`scripts/verify-style.json`
+是唯一例外），属本机临时产物、**不入库也不该强提**；已 tracked 的
 `scripts/verify-p1|p2|p3b.json` 是历史归档，不受影响（口径见 `AGENTS.md §0`）。
+
+⭐ **本机环境指纹字段为可选**：`expectedHead` / `pnpmVersion` / `baselineStatus`
+/ `allowedNewStatus` /
+`expected.lintWarnings`。**填则严格等值校验，不填则跳过等值但保留副作用检测**
+（判卷期间无新 commit、命令可执行、工作区无意外状态行）；共享与协作场景**一律不填**，历史归档批次填了的行为不变。裁定与回归卡见
+`docs/DECISION-VERIFY-OPTIONAL-FIELDS.md`。
 
 | 键                                       | 填什么                                                                                                                                                    |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `batch` / `expectedHead`                 | 批次号；HEAD 通常不变                                                                                                                                     |
+| `batch`                                  | 批次号（共享判据用固定值，不随提交变）                                                                                                                    |
+| `expectedHead` / `pnpmVersion`           | **可选本机字段**，默认不填；填则严格校验、提交后须刷新（历史归档批次沿用）                                                                                |
 | `expected.{testFiles, tests, domMarker}` | 本批预期文件数 / 用例数 / dom project 归属标记（注意 stripAnsi 后是**两个空格**）                                                                         |
 | `expected.{minTestFiles, minTests}`      | 用例数随扫描结果变化、无法写死时改判**下界**（P2 契约扫描即用此项）；与上面精确值二选一                                                                   |
 | `extraCommands`                          | 本批附加命令（如 P2 的 `pnpm test:contract`），`[{id, cmd, expectExit}]`，门禁逐条判 exit code                                                            |
-| `baselineStatus`                         | **上一批验收通过时的 `git status --short` 终态**（原样，`XY\|path` 格式）                                                                                 |
+| `baselineStatus`                         | **可选**；填则逐行比对上一批 `git status --short` 终态（`XY\|path`）；不填则脚本自动用跑前快照，只抓判卷期间副作用（推荐）                                |
 | `allowedNewStatus`                       | 本批允许新增的状态行；人审自己新增的文档 / 脚本也要列进去                                                                                                 |
 | `newTestFiles` / `forbiddenScanFiles`    | 前者扫 `// assert:`（含存量用例），后者扫禁用绕法（**只放本批新增**，避免误伤 P0 的 `data-testid` smoke）                                                 |
 | `requiredSnippets` / `requiredSuffix`    | 本批的关键实现约定                                                                                                                                        |

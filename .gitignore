@@ -28,6 +28,10 @@ coverage/
 # git status 快照，跨机器不成立，也不该出现在同事的 git status 里。
 # 已 tracked 的 scripts/verify-p1|p2|p3b.json 是历史归档，gitignore 对已追踪文件无效，保持原状。
 scripts/verify-*.json
+# 例外：唯一入库的共享全量判据（方案 B 后已无本机字段，clone 后可直接 --config 跑）。
+# 判据变更走 AGENTS.md §6 第 4 条「单独放行 + 回归卡 + 变异红→绿」，见
+# docs/DECISION-VERIFY-OPTIONAL-FIELDS.md。
+!scripts/verify-style.json
 
 # Editor directories and files
 .vscode/*

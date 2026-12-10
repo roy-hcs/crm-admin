@@ -12,6 +12,10 @@
  *  2. 变异即改即还原，try/finally 保证崩溃也不残留，并校验 git diff 为空。
  *  3. 每项检查产出 {id, ok, detail}，最后汇总并 exit 0/1；不采信任何回执自述。
  *  4. 命令顺序固定为 coverage → lint，用来验「coverage 产物不污染 lint」的顺序解耦。
+ *  5. 本机环境指纹字段（expectedHead / pnpmVersion / baselineStatus /
+ *     expected.lintWarnings）为**可选**：填了严格等值校验（历史归档批次行为不变），
+ *     不填则跳过等值比较，但仍保留副作用检测——命令可执行、判卷期间无新 commit、
+ *     工作区无意外状态行（V8 走跑前快照）。这是判据能入库跨机器共用的前提。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,6 +87,8 @@ const tsbuildBefore = git('status --short tsconfig.tsbuildinfo').out.trim();
 const tmpBefore = new Set(fs.readdirSync(root).filter(n => /^_tmp_\d+_[0-9a-f]{32}$/.test(n)));
 
 // ---- 0b. 工作区纪律：必须在跑任何命令之前判，否则会被门禁自身副作用污染 -----
+// baselineStatus 可选：不填则用跑前快照，只判「本批新增文件是否已登记」，
+// 不再绑定某台机器某次提交的状态行终态（脚本原生能力，非新放松）。
 {
   const baseline = cfg.baselineStatus || beforeStatus;
   const added = beforeStatus.filter(l => !baseline.includes(l));
@@ -95,7 +101,9 @@ const tmpBefore = new Set(fs.readdirSync(root).filter(n => /^_tmp_\d+_[0-9a-f]{3
 // ---- 1. 工具链 / 测试 / 类型 -------------------------------------------------
 {
   const v = run('pnpm --version', 60000);
-  rec('V1-pnpm', v.code === 0 && v.out.trim() === cfg.pnpmVersion, `pnpm=${v.out.trim()} exit=${v.code}`);
+  const want = cfg.pnpmVersion;
+  rec('V1-pnpm', v.code === 0 && (want == null || v.out.trim() === want),
+    `pnpm=${v.out.trim()} exit=${v.code}${want == null ? ' pnpmVersion=未填(跳过版本等值，保留命令可执行)' : ` expected=${want}`}`);
 }
 {
   const t = run(cfg.commands.test);
@@ -134,8 +142,11 @@ for (const c of cfg.extraCommands || []) {
   const l = run(cfg.commands.lint);
   const errors = count(/\((\d+) errors?/, l.out);
   const warnings = count(/,\s*(\d+) warnings?\)/, l.out);
-  const ok = l.code === 0 && errors === cfg.expected.lintErrors && warnings === cfg.expected.lintWarnings;
-  rec('V5-lint', ok, `after coverage: exit=${l.code} errors=${errors}/${cfg.expected.lintErrors} warnings=${warnings}/${cfg.expected.lintWarnings}`);
+  const wantWarnings = cfg.expected.lintWarnings;
+  const ok = l.code === 0 && errors === cfg.expected.lintErrors
+    && (wantWarnings == null || warnings === wantWarnings);
+  rec('V5-lint', ok,
+    `after coverage: exit=${l.code} errors=${errors}/${cfg.expected.lintErrors} warnings=${warnings}/${wantWarnings ?? '未填(跳过告警数等值)'}`);
   try { fs.rmSync(path.resolve(root, 'coverage'), { recursive: true, force: true }); } catch { /* ignore */ }
 }
 
@@ -155,7 +166,9 @@ if (cfg.build) {
 // ---- 4. git 纪律 ----------------------------------------------------------
 {
   const head = git('log -1 --format=%h').out.trim();
-  rec('V7-head', head === beforeHead && head.startsWith(cfg.expectedHead), `head=${head} expected=${cfg.expectedHead} (无新 commit/push)`);
+  const want = cfg.expectedHead;
+  rec('V7-head', head === beforeHead && (want == null || head.startsWith(want)),
+    `head=${head} expected=${want ?? '未填(仅判判卷期间无新 commit)'} (无新 commit/push)`);
 }
 {
   const changed = watched.filter(f => {

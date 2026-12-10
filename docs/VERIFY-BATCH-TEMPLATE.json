@@ -1,24 +1,21 @@
 {
   "batch": "REPLACE_ME_BATCH_ID",
-  "_comment": "这是批次放行单模板，不是可执行配置。用法：cp docs/VERIFY-BATCH-TEMPLATE.json scripts/verify-<batch>.json，按 _fillGuide 替换占位值后再跑 node scripts/verify-test-batch.mjs --config scripts/verify-<batch>.json。scripts/verify-*.json 已被 .gitignore 忽略，属本机产物、不入库、不会出现在同事的 git status 里；已 tracked 的 scripts/verify-p1|p2|p3b.json 是历史归档，不受该规则影响。判据正文（expected / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets / newTestFiles / forbiddenScanFiles / mustNotChange / commands）从上一批复制或按本批覆盖表改差值，规则见 docs/TASK-CARD-TEMPLATE.md §1.2，纪律见 AGENTS.md §6；禁止为换绿改断言、调用点或判据（C5）。模板字段齐全，baselineStatus 占位必须替换——V8 逐行比对本批 status 终态；是否改为「跑前快照」免维护模式属判据语义变更，须单独放行（AGENTS.md §6 第 4 条），本模板不预设。",
+  "_comment": "方案 B（2026-12-10）后：唯一入库的共享全量判据是 scripts/verify-style.json，clone 后直接 node scripts/verify-test-batch.mjs --config scripts/verify-style.json 即可跑，无需生成本机文件。本文件是「新批次复制起点 + 字段说明」，本身也已去掉本机环境指纹字段、可直接执行（batch 为占位，复制后替换）。只有开新批次才需要 cp 本文件到 scripts/verify-<batch>.json 并按覆盖表改差值；scripts/verify-*.json 仍被 .gitignore 忽略（例外：verify-style.json），属本机临时产物，不入库、不要 git add -f。判据正文（expected / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets / newTestFiles / forbiddenScanFiles / mustNotChange / commands）从共享判据复制或按本批覆盖表改差值，规则见 docs/TASK-CARD-TEMPLATE.md §1.2，纪律见 AGENTS.md §6；禁止为换绿改断言、调用点或判据（C5）。四个本机环境指纹字段为可选：填则严格等值校验，不填则跳过等值但保留副作用检测，见 _fillGuide 与 docs/DECISION-VERIFY-OPTIONAL-FIELDS.md 拍板单 B1。",
   "_fillGuide": {
-    "batch": "必填：本批批次号，回执与门禁 stdout 都会带它",
-    "expectedHead": "必填：本机 git log -1 --format=%h 的短 hash（V7 用它判「判卷期间无新 commit」）",
-    "pnpmVersion": "必填：本机 pnpm --version（V1 强等值比较）",
-    "baselineStatus": "必填：本批验收通过时 git status --short 的终态（XY|path 格式）；V8 逐行比对，不该出现的改动会判红",
-    "allowedNewStatus": "本批允许新增的状态行；人审自己新增的文档也列进去，判完通过后清空",
-    "expected": "按本批实跑核对；minTestFiles/minTests 是随仓库增长的下界，lintErrors/lintWarnings 是本批实跑基线，跨机器可能要刷新，但不得为换绿改判据",
+    "batch": "必填：本批批次号，回执与门禁 stdout 都会带它（共享判据用固定值，模板复制后替换）",
+    "expectedHead": "可选：填则 V7 严格比对 HEAD 短 hash 前缀；不填则只判「判卷期间无新 commit」。推荐共享/协作场景不填，避免提交即过期",
+    "pnpmVersion": "可选：填则 V1 严格等值比对；不填则只判 pnpm --version 可执行。推荐不填",
+    "baselineStatus": "可选：填则 V8 逐行比对本机 git status 终态（XY|path）；不填则脚本自动退化为「跑前 vs 跑后」快照，只抓判卷期间副作用。推荐不填",
+    "allowedNewStatus": "可选：仅当填了 baselineStatus 且本批有新增文件时使用；判完通过后清空",
+    "expected": "按本批实跑核对；minTestFiles/minTests 是随仓库增长的下界，lintErrors 恒为 0；lintWarnings 是可选的本机告警数，填才比对，不得为换绿改判据",
     "mutations": "按本批被测实现改差值；find 必须全文件唯一命中，脚本自动做「改实现→红→还原→绿→git diff 为空」",
-    "mustNotChange": "跨机器恒存在的判卷/基建/实现文件；模板不列 scripts/verify-*.json（本机专属路径）。若要锁本批放行单自身，把该路径加进本数组",
+    "mustNotChange": "跨机器恒存在的判卷/基建/实现文件；本模板不列 scripts/verify-*.json（本机专属路径）。若要锁本批放行单自身，把该路径加进本数组",
     "_remark": "_comment / _fillGuide 是说明键，判卷脚本不读取，也不影响判据值"
   },
-  "expectedHead": "REPLACE_ME_HEAD_SHORT_HASH",
-  "pnpmVersion": "REPLACE_ME_PNPM_VERSION",
   "expected": {
     "minTestFiles": 15,
     "minTests": 98,
-    "lintErrors": 0,
-    "lintWarnings": 49
+    "lintErrors": 0
   },
   "assertMaxDistance": 10,
   "commands": {
@@ -36,8 +33,6 @@
     }
   ],
   "build": false,
-  "baselineStatus": ["REPLACE_ME_STATUS_LINES"],
-  "allowedNewStatus": [],
   "mustNotChange": [
     "scripts/verify-test-batch.mjs",
     "src/test/setup.ts",

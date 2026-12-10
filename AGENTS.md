@@ -19,15 +19,18 @@
 >   `.agents/skills/README.md`「目录约定」， **引用不复制**。
 > - 本文件是**入口全文 + 下游指针**：下游规范以引用方式接入，**引用不复制**——
 >   `docs/REACT-TEST-INFRA-CHECKLIST.md`（十三条红线 / A–D 裁定 / 门禁原则）、
->   `docs/TASK-CARD-TEMPLATE.md`（分工 / 12 行指令 / JSON 差值）、本批
->   `scripts/verify-<batch>.json`（判卷基线）、
->   `docs/VERIFY-BATCH-TEMPLATE.json`（新批次起点模板）、
->   `.claude/rules/component-construction.md`（组件构造）。冲突以清单 + 本批 JSON 为准。
-> - **`scripts/verify-<batch>.json` 是本机产物**：含本机 HEAD / pnpm 版本 /
->   `git status` 快照，**已被 `.gitignore`
->   忽略**，不入库、不出现在同事的工作区状态里，也不要 `git add -f`
->   强提。新批次从 `docs/VERIFY-BATCH-TEMPLATE.json` 复制改差值；已 tracked 的
->   `scripts/verify-p1|p2|p3b.json` 是历史归档，不受该规则影响。
+>   `docs/TASK-CARD-TEMPLATE.md`（分工 / 12 行指令 / JSON 差值）、
+>   `scripts/verify-style.json`（**唯一入库共享全量判据**）、
+>   `docs/VERIFY-BATCH-TEMPLATE.json`（新批次起点 / 字段说明）、
+>   `docs/DECISION-VERIFY-OPTIONAL-FIELDS.md`（B1 拍板单 / 回归卡）、
+>   `.claude/rules/component-construction.md`（组件构造）。冲突以清单 + 共享判据为准。
+> - ⭐
+>   **默认门禁零配置**：`node scripts/verify-test-batch.mjs --config scripts/verify-style.json`。该文件**已入库、不含本机字段**（方案 B，拍板单 B1），clone 后直接可跑，提交不再使其过期。其余
+>   `scripts/verify-<batch>.json` 是**本机临时产物**：本机 HEAD / pnpm 版本 /
+>   `git status` 快照为**可选**字段，已被 `.gitignore` 忽略，不入库、不要
+>   `git add -f` 强提；只有开新批次才从 `docs/VERIFY-BATCH-TEMPLATE.json`
+>   复制改差值。已 tracked 的 `scripts/verify-p1|p2|p3b.json`
+>   是历史归档，不受该规则影响。
 > - 本仓是本地 git 工作区，用 Read / Grep / Glob /
 >   Bash 直接操作文件，不依赖远程仓库检索工具。
 
@@ -134,8 +137,12 @@ node -e "const fs=require('fs');const t=fs.readFileSync('CLAUDE.md','utf8').repl
   分层：只给 8 个确认走 `renderWithProviders` 的 `.tsx` 要求统一入口；
   `client.flatten.test.tsx`、`useHasPerm.test.tsx` 是刻意例外，5 个 `.ts`
   属 node
-  project 不渲染——**禁止一刀切把合规用例「修」成红，也禁止后来者删掉例外**。新批次照 §6 第 1 条复制该 JSON 改差值；**本机无上批时**从
-  `docs/VERIFY-BATCH-TEMPLATE.json` 起步（§0 有本机产物口径）。
+  project 不渲染——**禁止一刀切把合规用例「修」成红，也禁止后来者删掉例外**。⭐ 方案 B 后该 JSON
+  **已入库为共享判据**（删掉本机 HEAD / pnpm / 状态行 /
+  lint 告警数，判据值一字未动）：默认命令 `--config scripts/verify-style.json`
+  零配置可跑；只有开新批次才照 §6 第 1 条复制改差值， **本机无上批时**从
+  `docs/VERIFY-BATCH-TEMPLATE.json` 起步（§0 有本机产物口径，裁定与回归卡见
+  `docs/DECISION-VERIFY-OPTIONAL-FIELDS.md`）。
 - ⭐
   **新增用例的入口 SOP（2026-12-09）**：`docs/ADDING-TEST-CASES.md`（一套主干 + 有卡 / 无卡两入口）、
   `docs/NO-CARD-CASE-LEDGER.md`（无卡用例台账）。**存量用例全部无 `kb_ref` /
@@ -160,7 +167,8 @@ node -e "const fs=require('fs');const t=fs.readFileSync('CLAUDE.md','utf8').repl
 
 1. **每批流程**：读 `REACT-TEST-INFRA-CHECKLIST.md §0/§3` +
    `TASK-CARD-TEMPLATE.md` + 本批 `verify-<batch>.json` + 覆盖表，按模板 §1.3 的
-   **12 行指令**执行；新批次 = 复制上批 JSON 改差值，**不写新执行单**。分工：人定契约 / 机器判卷 / 执行者写用例 / 回执只填机器判不了的三样；人不逐格复核回执，只看 exit
+   **12 行指令**执行；**门禁直接跑入库共享判据
+   `scripts/verify-style.json`（零本机配置）**，只有开新批次才 = 复制上批 JSON 改差值，**不写新执行单**。分工：人定契约 / 机器判卷 / 执行者写用例 / 回执只填机器判不了的三样；人不逐格复核回执，只看 exit
    code + 裁定披露。
    **新增用例一律走本流程**；绕过任务卡直接补缺陷代码，是存量漂移的头号来源（见 §9 盘点结论）。
 2. **oracle
@@ -315,3 +323,17 @@ node -e "const fs=require('fs');const t=fs.readFileSync('CLAUDE.md','utf8').repl
   引用不复制）：纪律原已存在三处（§6 引言 / README /
   SKILL.md 头部），故**不复制第四份全文、不重排 §6 条号**（§6 第 4 条被判卷基线引用），只补入口的动作化指针。判据零改动；本轮无新文件 ⇒
   `allowedNewStatus` 无需刷新。
+- ✅
+  **方案 B：判据环境指纹可选化 + 共享判据入库（2026-12-10，拍板单 B1 已裁定）**：使用者「提交 commit，然后开始方案 b」=
+  `§6 第 4 条` 的单独放行。根因 = `verify-test-batch.mjs` 把本机 HEAD /
+  pnpm 版本 / `git status` 终态 / lint 告警数当**必填**判据，提交 `26957c1`
+  后实测 12/14（V7 `head=26957c1 expected=088482c`、V8 `removed=7`）。裁定
+  **B**：四个字段改「填则严格校验、不填则跳过等值、**但保留副作用检测**」；`scripts/verify-style.json`
+  删五个本机字段后经 `.gitignore` 例外 `!scripts/verify-style.json`
+  **入库共用**，clone 后零配置可跑。V2 / V3 / V4 / V5 的 exit+errors / V9 / V10
+  / V11、3 组变异、`head === beforeHead`、V8 `unexpected===0`
+  **全部保留**；判据值（`expected` 其余 / `mutations` / `mustNotChange` /
+  `newTestFiles` / `requiredSnippets` 等）一字未动，历史 `verify-p1/p2/p3b`
+  行为不变。`docs/DECISION-VERIFY-OPTIONAL-FIELDS.md` 存拍板单 +
+  R1–R6 回归卡 + 变异闭环 + 复核命令；**归档 ≠ 放行**：B 轮默认不 commit /
+  push，`develop` behind 9 未处理。

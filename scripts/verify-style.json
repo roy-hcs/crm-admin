@@ -1,0 +1,144 @@
+{
+  "batch": "STYLE-2026-12-09",
+  "_comment": "整理 #6「扩展仓内门禁」的批次判据。按 docs/TASK-CARD-TEMPLATE.md §1.2「新批次 = 复制上批 JSON 改差值」从 scripts/verify-golden.json 派生；scripts/verify-test-batch.mjs 一字未改，判据只在 JSON 里。本批不是新增用例批次，是判据变更：把整理 #5 已达成并只由只读扫描验收的「15 文件 231 个 expect 全可追溯」正式升级为机器门禁。唯一差值 = newTestFiles / forbiddenScanFiles 由 3 个 golden 扩到全部 15 个存量用例（全量纳管，使用者 2026-12-09 放行）；expected / assertMaxDistance(10) / commands / extraCommands / build:false / expectedHead / pnpmVersion / forbiddenPatterns / implementationFiles / mutations 全部沿用 golden，判据基线一字未动，不改断言或调用点换绿（C5）。跑前实测：w=8 与 w=10 两种追溯窗口对全 15 文件均零断链；全 15 文件对现有 7 条 forbiddenPatterns 零命中（扩 forbiddenScanFiles 不会误伤）。requiredSnippets 分层是硬要求：10 个 .tsx 中只有 8 个走 renderWithProviders，client.flatten.test.tsx（P1 拍板 B 需 jsdom base URL）与 useHasPerm.test.tsx（纯 hook 用原生 render）是刻意例外，5 个 .ts 属 node project 不渲染；一刀切要求统一入口会把合规存量用例判成红，故只对 8 个已确认走 RWP 的 .tsx 要求 renderWithProviders，GOLDEN-REF 仍只管 3 份标准件。§6 第 4 条「判据变更须单独放行 + 回归卡 + 变异红→绿」：单独放行已由使用者本轮给出；回归卡 = 同一 shell 内临时删 CrmUserSpreadPage.test.tsx:126 一条 // assert: → 门禁 V10-static 必须红且整体 exit!=0 → 还原 → md5 与 git diff 双校验零残留 → 最终态完整门禁（含 3 组 mutations）必须绿，留痕在会话回复与 .workbuddy/memory/2026-12-09.md。build:false 沿用 golden 理由（tsc -b 会写未忽略的 tsconfig.tsbuildinfo 污染 V8，且本批只改配置不触生产代码，V3/V4/V5 已在位，不减边界）。本文件故意不提交（V7 判 head.startsWith(expectedHead)，提交会推进 HEAD 使 expectedHead 无法自指，沿用 P3b / GOLDEN 放行单口径）。2026-12-09 #8 人审刷新：allowedNewStatus 增列「 M|docs/TASK-CARD-TEMPLATE.md」——本轮按 C3=A 首次给该模板加 §6 映射表，新增一条工作区状态行；仅刷新放行单的状态记录，expected / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets 等判定规则与判据值一字未动，沿用 #5 刷状态行惯例，不是改判据换绿（C5）。2026-12-09 新增用例 SOP 落地人审刷新：allowedNewStatus 增列两份仓内文档（??|docs/ADDING-TEST-CASES.md、??|docs/NO-CARD-CASE-LEDGER.md）——本轮新建两份文档使 V8 新增两条状态行；仅刷新放行单的状态记录，expected / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets / mustNotChange 等判定规则与判据值一字未动，沿用 #5/#8 刷状态行先例，非 C5 换绿。2026-12-09 项目级 skill 落地人审刷新：allowedNewStatus 增列「??|.agents/」「??|.claude/skills/」——本轮新建项目级 skill 主本（.agents/skills/admin-add-testcase/）与逐字副本（.claude/skills/）使 V8 新增两条目录级状态行；仍仅刷新放行单的状态记录，判定规则与判据值一字未动，沿用先例，非 C5 换绿。2026-12-10 提交 d6eced3 后基线刷新：本批成果已提交，HEAD 由 be69e54 推进到 d6eced3 ⇒ expectedHead 机械对齐为 d6eced3；baselineStatus 改为提交后 git status --short 的 5 行终态（含 3 个与本批无关的 linear-* / kb-sync 漂移文档工作区改动，只是如实登记既存状态，不放行、不评价其改动），allowedNewStatus 清空（不再允许任何新增状态行）。仍只刷新放行单的状态记录：expected / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets / mustNotChange 与 scripts/verify-test-batch.mjs 一字未动，非 C5 换绿。2026-12-10 方案 A（放行单隐形化）状态记录刷新：使用者指出「同事 clone 后工作区始终挂两个不追踪不提交的文件，影响切分支、易误提」，裁定先做 A（B 改判据另立一轮）。本轮 .gitignore 新增 scripts/verify-*.json 忽略规则（本机产物不入库、不出现在同事 status）；新增 docs/VERIFY-BATCH-TEMPLATE.json 作为入库模板；AGENTS.md §0/§5、TASK-CARD-TEMPLATE.md §1.2、ADDING-TEST-CASES.md §2、skill 双副本均补「无上批从模板起步」指针。改前实测门禁 12/14（V7 head=088482c expected=d6eced3；V8 removed=3，因 088482c 已提交掉 linear/kb-sync 三份漂移文档）——本次把 expectedHead 机械对齐 088482c、baselineStatus 刷成 ignore 生效后的 7 行真实终态（含本轮 6 个文档 M + 模板 ??），allowedNewStatus 仍清空。判据值与判卷脚本一字未动，沿用 #5/#8/提交后刷状态行先例，非 C5 换绿。⚠️ 残留：V7/V8 仍绑本机 HEAD 与 status，本批改动提交后仍会再红一轮（按先例再刷状态行即可），根治属方案 B（判据语义变更，须单独放行 + 回归卡 + 变异红→绿），本轮未做。 【2026-12-10 方案 B 订正】上文「本文件故意不提交 / V7 expectedHead 无法自指 / 沿用 P3b 放行单口径」等表述已失效：判卷脚本的 expectedHead / pnpmVersion / baselineStatus / expected.lintWarnings 四个本机环境指纹字段已改为「填则严格校验、不填则跳过等值，但保留副作用检测」（见 scripts/verify-test-batch.mjs 设计原则第 5 条与 docs/DECISION-VERIFY-OPTIONAL-FIELDS.md 拍板单 B1）；本文件已删除这五个字段并作为唯一入库的共享全量判据，clone 后直接 node scripts/verify-test-batch.mjs --config scripts/verify-style.json 即可运行，提交不再使门禁过期。历史留存的上文仍保留以便溯源，凡与本节冲突处一律以本节为准。判据值（expected 其余项 / assertMaxDistance / forbiddenPatterns / mutations / requiredSnippets / mustNotChange / newTestFiles / forbiddenScanFiles / commands）一字未动。",
+  "expected": {
+    "minTestFiles": 15,
+    "minTests": 98,
+    "lintErrors": 0
+  },
+  "assertMaxDistance": 10,
+  "commands": {
+    "test": "pnpm test",
+    "typecheck": "pnpm typecheck",
+    "coverage": "pnpm test:coverage",
+    "lint": "pnpm lint",
+    "build": "pnpm build"
+  },
+  "extraCommands": [
+    {
+      "id": "contract",
+      "cmd": "pnpm test:contract",
+      "expectExit": 0
+    }
+  ],
+  "build": false,
+  "mustNotChange": [
+    "scripts/verify-test-batch.mjs",
+    "scripts/verify-golden.json",
+    "scripts/verify-style.json",
+    "src/test/setup.ts",
+    "src/test/msw/server.ts",
+    "src/test/utils/render.tsx",
+    "vitest.config.ts",
+    "package.json",
+    "src/lib/validators.ts",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.tsx",
+    "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+    "src/test/contract/admin-paths.json",
+    "src/test/contract/allowlist.ts",
+    "src/test/contract/endpoints.test.ts"
+  ],
+  "newTestFiles": [
+    "src/api/client.flatten.test.tsx",
+    "src/components/common/BlacklistHitBanner.test.tsx",
+    "src/components/common/BlacklistWarnConfirmDialog.test.tsx",
+    "src/components/ui/button.test.tsx",
+    "src/hooks/useHasPerm.test.tsx",
+    "src/lib/utils.test.ts",
+    "src/lib/validators.test.ts",
+    "src/pages/account/crm-accounts-detail/pages/CrmUserSpreadPage.test.tsx",
+    "src/pages/review/withdrawal/components/batchReview.test.ts",
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.test.tsx",
+    "src/pages/setting/promotion/spread-links/components/PersonalLinkForm.test.tsx",
+    "src/pages/setting/promotion/spread-links/spreadLinkFormTypes.test.ts",
+    "src/test/contract/endpoints.test.ts"
+  ],
+  "implementationFiles": [
+    "src/lib/validators.ts",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.tsx",
+    "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx"
+  ],
+  "forbiddenScanFiles": [
+    "src/api/client.flatten.test.tsx",
+    "src/components/common/BlacklistHitBanner.test.tsx",
+    "src/components/common/BlacklistWarnConfirmDialog.test.tsx",
+    "src/components/ui/button.test.tsx",
+    "src/hooks/useHasPerm.test.tsx",
+    "src/lib/utils.test.ts",
+    "src/lib/validators.test.ts",
+    "src/pages/account/crm-accounts-detail/pages/CrmUserSpreadPage.test.tsx",
+    "src/pages/review/withdrawal/components/batchReview.test.ts",
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx",
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx",
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.test.tsx",
+    "src/pages/setting/promotion/spread-links/components/PersonalLinkForm.test.tsx",
+    "src/pages/setting/promotion/spread-links/spreadLinkFormTypes.test.ts",
+    "src/test/contract/endpoints.test.ts"
+  ],
+  "requiredSnippets": {
+    "src/lib/validators.test.ts": ["GOLDEN-REF", "// assert:"],
+    "src/pages/setting/promotion/spread-links/SpreadLinksPage.test.tsx": [
+      "GOLDEN-REF",
+      "// assert:",
+      "renderWithProviders",
+      "@/test/msw/server"
+    ],
+    "src/pages/setting/promotion/perm-package/PermPackageDialog.test.tsx": [
+      "GOLDEN-REF",
+      "// assert:",
+      "renderWithProviders",
+      "@/test/msw/server"
+    ],
+    "src/components/common/BlacklistHitBanner.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/components/common/BlacklistWarnConfirmDialog.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/components/ui/button.test.tsx": ["renderWithProviders"],
+    "src/pages/account/crm-accounts-detail/pages/CrmUserSpreadPage.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/pages/setting/promotion/perm-package/PermPackagePage.test.tsx": [
+      "renderWithProviders"
+    ],
+    "src/pages/setting/promotion/spread-links/components/PersonalLinkForm.test.tsx": [
+      "renderWithProviders"
+    ]
+  },
+  "requiredSnippetsComment": "分层理由（见 _comment）：只给已确认走 renderWithProviders 的 8 个 .tsx 要求统一入口。刻意例外不列：client.flatten.test.tsx（P1 拍板 B，.tsx 只为 jsdom 提供 base URL，用原生入口 + MSW）、useHasPerm.test.tsx（纯 hook，原生 render）、5 个 .ts（node project 不渲染）。禁止为对齐而把合规用例改写成 RWP，也禁止后来者把本例外删掉一刀切判红。// assert: 由 V10 对每个 expect 逐条追溯扫描保证，不在 requiredSnippets 里重复要求。",
+  "forbiddenPatterns": [
+    "vi.mock('fetch')",
+    "vi.mock(\"fetch\")",
+    "vi.spyOn(globalThis",
+    "describe.skip",
+    "it.skip",
+    "test.skip",
+    "expect(true).toBe(true)"
+  ],
+  "mutations": [
+    {
+      "id": "G1-password-max",
+      "file": "src/lib/validators.ts",
+      "find": "min = 8, max = 20",
+      "replace": "min = 8, max = 21",
+      "minFailed": 1
+    },
+    {
+      "id": "G2-tab-belongType",
+      "file": "src/pages/setting/promotion/spread-links/SpreadLinksPage.tsx",
+      "find": "const belongType = tab === 'platform' ? '0' : '1';",
+      "replace": "const belongType = tab === 'platform' ? '1' : '0';",
+      "minFailed": 1
+    },
+    {
+      "id": "G3-name-maxLength",
+      "file": "src/pages/setting/promotion/perm-package/components/PermPackageDialog.tsx",
+      "find": "maxLength={32}",
+      "replace": "maxLength={64}",
+      "minFailed": 1
+    }
+  ]
+}
