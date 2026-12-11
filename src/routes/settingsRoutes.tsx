@@ -13,6 +13,7 @@ import { WithdrawChannelPage } from '@/pages/setting/payment/withdraw-channel/Wi
 import { WithdrawFeePage } from '@/pages/setting/payment/withdraw-fee/WithdrawFeePage';
 import { PermPackagePage } from '@/pages/setting/promotion/perm-package/PermPackagePage';
 import { SpreadLinksPage } from '@/pages/setting/promotion/spread-links/SpreadLinksPage';
+import { CountryPage } from '@/pages/setting/crm/country/CountryPage';
 
 const MtServerGroupWrapperPage = () => {
   const [searchParams] = useSearchParams();
@@ -41,6 +42,7 @@ const MtServerAccountTypeWrapperPage = () => {
  * - /settings/crm/login-register             - 登录注册设置 (Login/Register Settings)
  * - /settings/crm/agent                      - 代理设置 (Agent Settings)
  * - /settings/crm/kyc                        - KYC设置 (KYC Settings)
+ * - /settings/crm/country                    - 国家管理 (Country Management)
  *
  * 3. Payment Settings (出入金设置)
  * - /settings/payment/basic                  - 基础设置 (Basic Settings)
@@ -130,6 +132,12 @@ export const settingsRoutes: RouteObject[] = [
   {
     path: '/settings/promotion/links',
     element: <SpreadLinksPage />,
+  },
+  // 【fe-a-03】国家管理：旧 RuoYi 侧路径 /system/country（Controller 前缀），
+  // SPA 路由 /settings/crm/country，菜单挂在「CRM设置」下，与 Sidebar.tsx 成对维护。
+  {
+    path: '/settings/crm/country',
+    element: <CountryPage />,
   },
 
   // TODO: Add more routes as pages are developed

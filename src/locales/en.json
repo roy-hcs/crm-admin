@@ -4014,5 +4014,24 @@
     "totalCount": "Total withdrawals",
     "totalAmount": "Total withdrawal amount",
     "receiveAccount": "Receiving account"
+  },
+  "countryPage": {
+    "title": "Country Management",
+    "desc": "Maintain the enabled status and display order of countries or regions",
+    "index": "No.",
+    "countryName": "Country",
+    "continentName": "Continent",
+    "status": "Status",
+    "sort": "Sort order",
+    "sortInvalid": "Sort order must be an integer from 1 to 999999999",
+    "sortPlaceholder": "Enter a number; higher values rank first",
+    "namePlaceholder": "Enter country name",
+    "editCountry": "Edit Country",
+    "confirmDisable": "Disable this country?",
+    "confirmEnable": "Enable this country?",
+    "batchSetting": "Batch Settings",
+    "batchSettingTitle": "Country / Region Enablement",
+    "batchSettingTip": "Checked countries will be enabled after saving; unchecked countries will be disabled",
+    "fuzzyPlaceholder": "Search country or region"
   }
 }
