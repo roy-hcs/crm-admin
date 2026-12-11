@@ -1,5 +1,5 @@
 import { BaseOption } from '@/components/common/RrhMultiSelect';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export type SearchFetchParams = {
   pageNum: number;
@@ -51,6 +51,14 @@ export function useSearchOptions({
     setOptions(prev => mergeUniqueOptions(prev, initialOptions));
   }, [initialOptions, mergeUniqueOptions]);
 
+  /**
+   * 用 ref 持有 initialOptions：`loadOptions` 要读它，但不能把它放进 deps
+   * ——`loadOptions` 在防抖首屏 effect 的依赖里，一旦它的身份随 initialOptions
+   * （调用方常传内联数组）变化，就会反复重排首屏请求。
+   */
+  const initialOptionsRef = useRef(initialOptions);
+  initialOptionsRef.current = initialOptions;
+
   const loadOptions = useCallback(
     async (params: SearchFetchParams, append: boolean) => {
       if (append) {
@@ -68,7 +76,14 @@ export function useSearchOptions({
             label: item.label as string,
           }));
 
-        setOptions(prev => (append ? mergeUniqueOptions(prev, list) : list));
+        // 非追加（首屏 / 换关键词）时必须把 initialOptions 一起带上：
+        // 否则「编辑回显的 id 不在第一页结果里」时，options 被整页结果覆盖，
+        // 触发器里的已选项瞬间变空（值还在 field 里，但界面显示「未选择」）。
+        setOptions(prev =>
+          append
+            ? mergeUniqueOptions(prev, list)
+            : mergeUniqueOptions(initialOptionsRef.current, list),
+        );
 
         if (typeof res.hasMore === 'boolean') {
           setHasMore(res.hasMore);
@@ -78,7 +93,8 @@ export function useSearchOptions({
       } catch (error) {
         console.error('useSearchOptions loadOptions error:', error);
         if (!append) {
-          setOptions([]);
+          // 请求失败时保留 initialOptions，避免把回显值也一起清掉
+          setOptions(initialOptionsRef.current);
         }
         setHasMore(false);
       } finally {

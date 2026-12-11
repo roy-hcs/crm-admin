@@ -12,11 +12,11 @@ import {
   SaveCrmEWalletParams,
   SaveCryptoCurrencyParams,
   SaveCurrencyParams,
-  SaveExchangeRateParams,
   SavePayIdAccountParams,
   SaveRemittanceAccountParams,
   SaveWithdrawChannelParams,
   SaveWithdrawFeeParams,
+  UpdateExchangeRateParams,
   CryptoCurrencyListRes,
   WithdrawChannelListRes,
   WithdrawFeeListRes,
@@ -65,25 +65,13 @@ export function useExchangeRateList(params: BasicParams, options?: { enabled?: b
   });
 }
 
-// 新增汇率
-export function useAddExchangeRate() {
-  return useMutation({
-    mutationFn: (params: SaveExchangeRateParams) => apiFormPost('/system/exchangeRate/add', params),
-  });
-}
-
 // 编辑汇率
+// 新增 / 删除端点后端仍存在，但当前后端仓库的列表页已经没有入口（`add.html` 已删除、
+// 模板只剩「编辑」按钮），前端不保留没有入口的写操作，故只封装编辑。
 export function useEditExchangeRate() {
   return useMutation({
-    mutationFn: (params: SaveExchangeRateParams) =>
+    mutationFn: (params: UpdateExchangeRateParams) =>
       apiFormPost('/system/exchangeRate/edit', params),
-  });
-}
-
-// 删除汇率
-export function useRemoveExchangeRate() {
-  return useMutation({
-    mutationFn: (params: { ids: string }) => apiFormPost('/system/exchangeRate/remove', params),
   });
 }
 
