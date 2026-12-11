@@ -921,6 +921,14 @@
     "menuType": "菜单类型",
     "orderNum": "显示排序",
     "icon": "菜单图标",
+    "iconPicker": {
+      "placeholder": "请选择图标",
+      "trigger": "选择图标",
+      "search": "输入图标名筛选，如 shield",
+      "empty": "无匹配图标",
+      "total": "共 {{total}} 个图标",
+      "truncated": "仅显示前 {{shown}} 个，输入关键词继续筛选（共 {{total}} 个）"
+    },
     "target": "打开方式",
     "targetOptions": {
       "1": "页签",

@@ -24,6 +24,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { useMenuGroupIcons } from '@/api/hooks/system';
+import { getMenuIconComponent } from '@/components/icons/menuIconMap';
 import { cn } from '@/lib/utils';
 import { useTabStore } from '@/store/tabStore';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -54,6 +56,21 @@ function checkHasActiveChild(item: MenuItem, currentPath: string): boolean {
   if (item.path === currentPath) return true;
   if (!item.children) return false;
   return item.children.some(child => checkHasActiveChild(child, currentPath));
+}
+
+/**
+ * 用菜单管理里配置的图标覆盖顶层分组的默认图标。
+ *
+ * - 只处理顶层：`sys_menu` 的图标只挂在目录（M）上，顶层分组与目录一一对应；
+ *   子分组和叶子不参与，避免同名项（如 CopyTrading 下的「设置」）被顶层图标串味。
+ * - 匹配键是分组标题（= `sys_menu.menu_name`，如「系统管理」）。
+ * - 配置值不在 lucide 字典内（旧版 `fa fa-xxx`、`#`）时保留默认图标。
+ */
+function applyGroupIcons(items: MenuItem[], iconByName: Record<string, string>): MenuItem[] {
+  return items.map(item => {
+    const ConfiguredIcon = getMenuIconComponent(iconByName[item.title]);
+    return ConfiguredIcon ? { ...item, icon: <ConfiguredIcon className="size-4" /> } : item;
+  });
 }
 
 function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
@@ -196,7 +213,8 @@ function CollapsedMenuItem({ item }: { item: MenuItem }) {
 
 export function Sidebar({ open = true, cls }: SidebarProps) {
   // TODO: need to display different menu list according to different roles
-  const menuItems: MenuItem[] = [
+  const { data: configuredIcons } = useMenuGroupIcons();
+  const staticMenuItems: MenuItem[] = [
     {
       title: '工作台',
       icon: <Layout className="size-4" />,
@@ -874,6 +892,9 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
       ],
     },
   ];
+
+  // 顶层分组图标由菜单管理里「目录」的 icon 决定，未配置时保持默认
+  const menuItems = applyGroupIcons(staticMenuItems, configuredIcons);
 
   return (
     <div

@@ -14,6 +14,8 @@ import { RrhForm } from '@/components/form/RrhForm';
 import { FormInput } from '@/components/form/FormInput';
 import { FormSelect } from '@/components/form/FormSelect';
 import { FormSwitchGroup } from '@/components/form/FormSwitchGroup';
+import { MenuIconInput } from '../common/MenuIconInput';
+import { getMenuFieldVisibility } from '../common/types';
 
 const schemaBuilder = (t: TFunction<'translation', undefined>) =>
   z.object({
@@ -82,6 +84,9 @@ export const AddEditManagementMenuDialog = ({
   const { mutateAsync: editMenu, isPending: isEditPending } = useEditManagementMenu();
   const isSubmitting = isAddPending || isEditPending;
 
+  // 菜单类型联动显隐，规则对齐旧版 add.html / edit.html 的 menuVisible()
+  const fieldVisibility = getMenuFieldVisibility(form.watch('menuType'));
+
   useEffect(() => {
     if (!open) return;
 
@@ -94,7 +99,7 @@ export const AddEditManagementMenuDialog = ({
         target: menuItem.target || 'menuItem',
         perms: menuItem.perms || '',
         orderNum: menuItem.orderNum || '',
-        icon: '',
+        icon: menuItem.icon || '',
         visible: menuItem.visible || '0',
       });
       return;
@@ -184,34 +189,40 @@ export const AddEditManagementMenuDialog = ({
           placeholder={t('common.pleaseInput', { field: t('menuManagement.menuName') })}
           maxLength={64}
         />
-        <FormInput
-          name="url"
-          label={t('table.requestUrl')}
-          placeholder={t('common.pleaseInput', { field: t('table.requestUrl') })}
-        />
+        {fieldVisibility.url && (
+          <FormInput
+            name="url"
+            label={t('table.requestUrl')}
+            placeholder={t('common.pleaseInput', { field: t('table.requestUrl') })}
+          />
+        )}
 
-        <FormSelect
-          name="target"
-          label={t('menuManagement.target')}
-          options={[
-            { label: t('menuManagement.targetOptions.1'), value: 'menuItem' },
-            { label: t('menuManagement.targetOptions.2'), value: 'menuBlank' },
-          ]}
-          placeholder={t('common.pleaseSelect')}
-          showRowValue={false}
-        />
+        {fieldVisibility.target && (
+          <FormSelect
+            name="target"
+            label={t('menuManagement.target')}
+            options={[
+              { label: t('menuManagement.targetOptions.1'), value: 'menuItem' },
+              { label: t('menuManagement.targetOptions.2'), value: 'menuBlank' },
+            ]}
+            placeholder={t('common.pleaseSelect')}
+            showRowValue={false}
+          />
+        )}
 
-        <FormInput
-          name="perms"
-          label={t('table.scope')}
-          placeholder={t('common.pleaseInput', { field: t('table.scope') })}
-          maxLength={255}
-          labeTipsDom={
-            <div className="text-muted-foreground text-xs leading-4">
-              {t('menuManagement.permission')}
-            </div>
-          }
-        />
+        {fieldVisibility.perms && (
+          <FormInput
+            name="perms"
+            label={t('table.scope')}
+            placeholder={t('common.pleaseInput', { field: t('table.scope') })}
+            maxLength={255}
+            labeTipsDom={
+              <div className="text-muted-foreground text-xs leading-4">
+                {t('menuManagement.permission')}
+              </div>
+            }
+          />
+        )}
 
         <FormInput
           name="orderNum"
@@ -219,6 +230,14 @@ export const AddEditManagementMenuDialog = ({
           placeholder={t('common.pleaseInput', { field: t('menuManagement.orderNum') })}
           maxLength={10}
         />
+
+        {fieldVisibility.icon && (
+          <MenuIconInput
+            name="icon"
+            label={t('menuManagement.icon')}
+            placeholder={t('menuManagement.iconPicker.placeholder')}
+          />
+        )}
 
         <FormSelect
           name="visible"
