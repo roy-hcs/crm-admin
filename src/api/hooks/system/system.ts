@@ -6,6 +6,7 @@ import {
   apiPost,
   apiPostFormData,
 } from '@/api/client';
+import { useHasPerm } from '@/hooks/useHasPerm';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CrmRebateTradersItem,
@@ -360,8 +361,9 @@ export function useUserMenuList(menuName?: string, visible?: string) {
  * 侧边栏分组图标：管理后台「目录（M）」菜单上配置的图标名，按菜单名索引。
  *
  * - 数据源 `GET /system/menu/list`（契约已登记），返回全量 M/C/F 且每行带 icon；
- * - 该端点带 `@RequiresPermissions("system:menu:list")`，没有该权限的账号会 403：
- *   这里关掉错误 toast 且不重试，失败时用上次缓存渲染，无缓存则回退默认图标；
+ * - 该端点带 `@RequiresPermissions("system:menu:list")`：用 enabled 门控避免无权限账号
+ *   发注定 403 的请求（useHasPerm 在权限未加载时放行，REQ-4 落地后自动生效）；
+ *   兜底仍关错误 toast、不重试，失败时用缓存渲染，无缓存则回退默认图标；
  * - 只取 M（目录）行：菜单管理表单也只对 M 展示图标输入，口径一致；
  * - 图标值可能是旧版历史值（`fa fa-xxx`、`#`），是否可渲染由侧边栏的字典决定。
  *
@@ -399,8 +401,10 @@ const writeCachedMenuGroupIcons = (iconByName: Record<string, string>) => {
 };
 
 export function useMenuGroupIcons() {
+  const hasMenuListPerm = useHasPerm('system:menu:list');
   return useQuery({
     queryKey: ['menuGroupIcons'],
+    enabled: hasMenuListPerm,
     queryFn: async () => {
       const rows = await apiGetCustom<MenuListItem[]>('/system/menu/list', undefined, false);
       const iconByName: Record<string, string> = {};
