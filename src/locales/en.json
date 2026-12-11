@@ -4041,5 +4041,19 @@
     "batchSettingTitle": "Country / Region Enablement",
     "batchSettingTip": "Checked countries will be enabled after saving; unchecked countries will be disabled",
     "fuzzyPlaceholder": "Search country or region"
+  },
+  "financeQuestions": {
+    "title": "Financial Survey Questions",
+    "desc": "Maintain customer financial survey question records",
+    "userId": "User ID",
+    "userIdPlaceholder": "Enter user ID",
+    "monthsDealExp": "Do you have two months of trading experience",
+    "lastDealCounts": "Have you traded more than 20 times in the past 12 months",
+    "lastOtc": "Have you traded OTC margin foreign exchange or CFD through a similar institution in the past 3 years",
+    "add": "Add Financial Survey Question",
+    "edit": "Edit Financial Survey Question",
+    "batchDelete": "Batch delete",
+    "deleteTips": "Are you sure you want to delete this financial survey question?",
+    "batchDeleteTips": "Are you sure you want to delete the {{count}} selected financial survey questions?"
   }
 }

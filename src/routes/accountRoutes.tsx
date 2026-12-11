@@ -11,6 +11,7 @@ import { CrmAccountsDetail } from '@/pages/account/crm-accounts-detail/CrmAccoun
 import { CrmUserWalletDetailPage } from '@/pages/account/crm-accounts-detail/pages/CrmUserWalletDetailPage';
 import { CustomerLoyaltyPlan } from '@/pages/account/customer-loyalty-plan/CustomerLoyaltyPlan';
 import { CustomerLoyaltyPlanConfig } from '@/pages/account/customer-loyalty-plan-config/CustomerLoyaltyPlanConfig';
+import { FinanceQuestionsPage } from '@/pages/account/finance-questions/FinanceQuestionsPage';
 
 const TradingAccountsDetailPageWrapper = () => {
   const [searchParams] = useSearchParams();
@@ -84,5 +85,9 @@ export const accountRoutes: RouteObject[] = [
   {
     path: '/account/customer-loyalty-plan/config',
     element: <CustomerLoyaltyPlanConfigWrapper />,
+  },
+  {
+    path: '/account/finance-questions',
+    element: <FinanceQuestionsPage />,
   },
 ];
