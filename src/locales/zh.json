@@ -4049,7 +4049,7 @@
     "userIdPlaceholder": "请输入用户 ID",
     "monthsDealExp": "是否有两个月交易经验",
     "lastDealCounts": "过去12月是否交易超过20次",
-    "lastOtc": "过去3年是否通过通过一个类似机构交易过OTC的保证金外汇或CFD",
+    "lastOtc": "过去3年是否通过一个类似机构交易过OTC的保证金外汇或CFD",
     "add": "新增财务安全问题",
     "edit": "修改财务安全问题",
     "batchDelete": "批量删除",
