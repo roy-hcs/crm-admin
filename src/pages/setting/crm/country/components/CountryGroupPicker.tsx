@@ -8,10 +8,11 @@ import type { CountryGroup } from '@/api/hooks/setting/country/types';
 
 /**
  * 按洲分组的国家勾选列表
- * 对齐旧页 batchDialog.html / chooseCountryDialog.html 的共同交互：
- * - 按洲分组（后端已分好组，continent = 洲名）
- * - 顶部：全选 / 重置（清空）
- * - 每个洲：全选 / 重置（仅该洲可见项）
+ * 对齐旧页 batchDialog.html 的交互：
+ * - 按洲分组，洲名纯文本展示（旧版无洲级 checkbox）
+ * - 顶部：全选 / 重置（全部国家）
+ * - 每个洲：全选 / 重置——「全选」只勾该洲**可见项**（旧版 :visible），
+ *   「重置」清空该洲**全部项**（旧版 clearPart 作用于整组含隐藏项）
  * - 模糊搜索框：按国家名过滤，自动隐藏无匹配国家的洲
  * - 勾选态由外部 selectedIds 控制（受控组件）
  */
@@ -28,7 +29,8 @@ export const CountryGroupPicker = ({
   onToggle: (id: number, checked: boolean) => void;
   onSelectAll: () => void;
   onClearAll: () => void;
-  onToggleContinent: (continent: string, checked: boolean) => void;
+  /** ids=要操作的国家 id 集合（全选传该洲可见项，重置传整洲） */
+  onToggleContinent: (ids: number[], checked: boolean) => void;
 }) => {
   const { t } = useTranslation();
   const [keyword, setKeyword] = useState('');
@@ -48,10 +50,6 @@ export const CountryGroupPicker = ({
       }))
       .filter(group => group.country.length > 0);
   }, [groups, normalizedKeyword]);
-
-  /** 某洲可见项是否全部已选中 */
-  const isContinentAllChecked = (visibleCountries: CountryGroup['country']) =>
-    visibleCountries.length > 0 && visibleCountries.every(item => selectedSet.has(item.id));
 
   return (
     <div className="flex flex-col gap-4">
@@ -107,27 +105,23 @@ export const CountryGroupPicker = ({
           <div className="text-muted-foreground py-6 text-center text-sm">{t('common.NoData')}</div>
         ) : (
           visibleGroups.map(group => {
-            const continentChecked = isContinentAllChecked(group.country);
+            // 该洲在原始分组里的全部项（用于「重置」清空整洲，含被过滤隐藏的项）
+            const allIds = (groups.find(g => g.continent === group.continent)?.country ?? []).map(
+              item => item.id,
+            );
+            // 该洲当前可见项（用于「全选」只勾可见，对齐旧版 :visible）
+            const visibleIds = group.country.map(item => item.id);
             return (
               <div key={group.continent} className="mb-5">
                 <div className="mb-2 flex items-center gap-2">
-                  <Checkbox
-                    id={`continent-${group.continent}`}
-                    checked={continentChecked}
-                    onCheckedChange={checked =>
-                      onToggleContinent(group.continent, checked === true)
-                    }
-                  />
-                  <label htmlFor={`continent-${group.continent}`} className="text-sm font-bold">
-                    {group.continent}
-                  </label>
+                  <span className="text-sm font-bold">{group.continent}</span>
                   <div className="ml-auto flex items-center gap-2 text-xs">
                     <Button
                       type="button"
                       variant="link"
                       size="sm"
                       className="h-auto p-0"
-                      onClick={() => onToggleContinent(group.continent, true)}
+                      onClick={() => onToggleContinent(visibleIds, true)}
                     >
                       {t('common.selectAll')}
                     </Button>
@@ -137,13 +131,13 @@ export const CountryGroupPicker = ({
                       variant="link"
                       size="sm"
                       className="h-auto p-0"
-                      onClick={() => onToggleContinent(group.continent, false)}
+                      onClick={() => onToggleContinent(allIds, false)}
                     >
                       {t('common.Reset')}
                     </Button>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 pl-6">
+                <div className="flex flex-wrap gap-2 pl-1">
                   {group.country.map(item => (
                     <label
                       key={item.id}

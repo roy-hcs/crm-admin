@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { RrhDialog } from '@/components/common/RrhDialog';
@@ -28,6 +28,8 @@ export const BatchSettingDialog = ({
 }) => {
   const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  /** 记录上一次 open，确保勾选态只在「打开瞬间」初始化一次 */
+  const prevOpenRef = useRef(false);
   const { mutateAsync: batchSetting, isPending } = useCountryBatchSetting();
 
   /** 按洲分组（ continentName 为洲名；空值归到「未分组」） */
@@ -45,9 +47,15 @@ export const BatchSettingDialog = ({
     }));
   }, [countries]);
 
-  /** 打开时用当前启用状态初始化勾选（对齐旧页 th:checked="${country.status}"） */
+  /**
+   * 仅在「关闭→打开」瞬间用当前启用状态初始化勾选（对齐旧页 th:checked="${country.status}"）。
+   * 不能依赖 countries：全局 refetchOnWindowFocus=true + 本列表 staleTime:0，
+   * 弹窗打开期间窗口失焦回归/重连会后台重拉，countries 引用变化会静默覆盖用户已勾未保存的选择。
+   */
   useEffect(() => {
-    if (!open) return;
+    const justOpened = open && !prevOpenRef.current;
+    prevOpenRef.current = open;
+    if (!justOpened) return;
     setSelectedIds(countries.filter(item => item.status).map(item => item.id));
   }, [open, countries]);
 
@@ -57,18 +65,11 @@ export const BatchSettingDialog = ({
     );
   }, []);
 
-  const handleToggleContinent = useCallback(
-    (continent: string, checked: boolean) => {
-      const group = groups.find(item => item.continent === continent);
-      const ids = (group?.country ?? []).map(item => item.id);
-      setSelectedIds(prev =>
-        checked
-          ? Array.from(new Set([...prev, ...ids]))
-          : prev.filter(value => !ids.includes(value)),
-      );
-    },
-    [groups],
-  );
+  const handleToggleContinent = useCallback((ids: number[], checked: boolean) => {
+    setSelectedIds(prev =>
+      checked ? Array.from(new Set([...prev, ...ids])) : prev.filter(value => !ids.includes(value)),
+    );
+  }, []);
 
   const handleSelectAll = useCallback(() => {
     setSelectedIds(countries.map(item => item.id));
@@ -78,7 +79,12 @@ export const BatchSettingDialog = ({
 
   const handleConfirm = useCallback(async () => {
     try {
-      await batchSetting(selectedIds.join(','));
+      const res = await batchSetting(selectedIds.join(','));
+      // batchSetting 走 apiFormPost：HTTP 200 + code≠0 不抛错，必须判 code 再关窗
+      if (res.code !== 0) {
+        toast.error(res.msg || t('common.AnErrorOccurred'));
+        return;
+      }
       toast.success(t('common.success'));
       setOpen(false);
       onSuccess?.();

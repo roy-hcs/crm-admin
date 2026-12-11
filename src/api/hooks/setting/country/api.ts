@@ -7,21 +7,21 @@
  *   - POST /system/country/edit          修改保存（id / status:Boolean / sort）
  *   - POST /system/country/changeStatus  启停单个（id / status:Boolean）
  *   - POST /system/country/batchSetting  批量设置（ids 逗号串；全量覆盖：勾选启用，其余停用）
- *   - GET  /system/country/chooseCountries 按洲分组的选中数据（country=已选 id 串）
  *
  * 不迁移的视图端点（返回 Thymeleaf HTML，SPA 用弹窗替代）：
  *   GET /system/country、GET /system/country/edit/{id}、GET /system/country/batchDialog、
  *   POST /system/country/chooseCountryDialog；导出 POST /system/country/export 旧菜单未提供入口。
+ * GET /system/country/chooseCountries（按洲分组选择数据）本页不消费；
+ * 该端点由 pointsMall 域的 useChooseCountries 封装，避免跨域重复实现。
  *
  * URL 写成字面量全路径，供契约扫描识别。
  * ⚠️ 注释里不要写「API 函数名 + 左括号」形态，否则会被 FN_RE 当作调用点计数。
  */
-import { apiFormPost, apiFormPostCustom, apiGet } from '@/api/client';
-import type { ApiResponse, FormParams } from '@/api/client';
+import { apiFormPost, apiFormPostCustom } from '@/api/client';
+import type { FormParams } from '@/api/client';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   CountryChangeStatusParams,
-  CountryChooseData,
   CountryEditParams,
   CountryFormValues,
   CountryListParams,
@@ -85,22 +85,3 @@ export function useCountryBatchSetting() {
     mutationFn: (ids: string) => apiFormPost('/system/country/batchSetting', { ids }),
   });
 }
-
-/**
- * 5. 按洲分组的选择数据（旧页 chooseCountryDialog 的数据端点）。
- * 后端 getCountries 会把每个国家的 status 改写为「id 是否在 country 串中」，
- * 供选择弹窗回显勾选态；country 为空串时全部未选中。
- */
-export function useChooseCountries(selectedIds: string, options?: { enabled?: boolean }) {
-  return useQuery({
-    queryKey: ['countryChoose', selectedIds],
-    queryFn: () =>
-      apiGet<CountryChooseData>(
-        `/system/country/chooseCountries?country=${encodeURIComponent(selectedIds)}`,
-      ),
-    enabled: options?.enabled ?? true,
-  });
-}
-
-/** 兼容AjaxResult包装的取值（apiGet 返回 ApiResponse<T>） */
-export type CountryChooseResponse = ApiResponse<CountryChooseData>;

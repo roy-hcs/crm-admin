@@ -71,7 +71,13 @@ export const EditCountryDialog = ({
   const onSubmit = useCallback(
     async (values: CountryFormValues) => {
       try {
-        await editCountry(values);
+        const res = await editCountry(values);
+        // edit 走 apiFormPost：HTTP 200 + code≠0（如脏 id 更新 0 行）不抛错，必须判 code，
+        // 否则会误报成功并关窗（对齐仓内表单弹窗先例）
+        if (res.code !== 0) {
+          toast.error(res.msg || t('common.AnErrorOccurred'));
+          return;
+        }
         toast.success(t('common.success'));
         onClose();
         onSuccess?.();
@@ -88,13 +94,13 @@ export const EditCountryDialog = ({
       open={open}
       onOpenChange={next => !next && onClose()}
       onCancel={onClose}
-      onConfirm={form.handleSubmit(values => void onSubmit(values))}
+      onConfirm={form.handleSubmit(onSubmit)}
       isConfirmDisabled={isPending}
       formLoading={isPending}
       type="submit"
       variant="default"
     >
-      <RrhForm form={form} onSubmit={form.handleSubmit(values => void onSubmit(values))}>
+      <RrhForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
         <div className="grid gap-5">
           <FormInput
             name="countryName"

@@ -46,19 +46,12 @@ export interface CountryListResult {
   msg?: string;
 }
 
-/** GET /system/country/chooseCountries 里按洲分组的结构 */
+/** 按洲分组的国家列表（批量设置弹窗前端按 continentName 分组的结果） */
 export interface CountryGroup {
   /** 洲名称 */
   continent: string;
-  /** 该洲下的国家，status 已被后端改写为「是否选中」 */
+  /** 该洲下的国家 */
   country: CountryItem[];
-}
-
-/** GET /system/country/chooseCountries 的 data */
-export interface CountryChooseData {
-  dataList: CountryGroup[];
-  /** 回显的选中国家 id 串（逗号分隔） */
-  country: string;
 }
 
 /**
