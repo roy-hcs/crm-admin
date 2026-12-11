@@ -12,6 +12,7 @@ export {
   useRolesList,
   useUserRoleList,
   useMenuList,
+  useMenuGroupIcons,
   useUserMenuList,
   useEmailList,
   useEmailFailList,

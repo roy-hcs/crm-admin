@@ -1567,6 +1567,14 @@
     "target": "Target",
     "orderNum": "Order",
     "icon": "Icon",
+    "iconPicker": {
+      "placeholder": "Please select icon",
+      "trigger": "Select icon",
+      "search": "Filter by icon name, e.g. shield",
+      "empty": "No matching icons",
+      "total": "{{total}} icons in total",
+      "truncated": "Showing first {{shown}} of {{total}} icons, type a keyword to narrow down"
+    },
     "permission": "Permission identifier defined in the controller, such as: @RequiresPermissions(\"\")",
     "targetOptions": {
       "1": "tab",

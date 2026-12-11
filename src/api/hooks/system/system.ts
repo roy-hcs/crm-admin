@@ -6,7 +6,8 @@ import {
   apiPost,
   apiPostFormData,
 } from '@/api/client';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useHasPerm } from '@/hooks/useHasPerm';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CrmRebateTradersItem,
   RebateLevelListResponse,
@@ -356,12 +357,90 @@ export function useUserMenuList(menuName?: string, visible?: string) {
   });
 }
 
+/**
+ * 侧边栏分组图标：管理后台「目录（M）」菜单上配置的图标名，按菜单名索引。
+ *
+ * - 数据源 `GET /system/menu/list`（契约已登记），返回全量 M/C/F 且每行带 icon；
+ * - 该端点带 `@RequiresPermissions("system:menu:list")`：用 enabled 门控避免无权限账号
+ *   发注定 403 的请求（useHasPerm 在权限未加载时放行，REQ-4 落地后自动生效）；
+ *   兜底仍关错误 toast、不重试，失败时用缓存渲染，无缓存则回退默认图标；
+ * - 只取 M（目录）行：菜单管理表单也只对 M 展示图标输入，口径一致；
+ * - 图标值可能是旧版历史值（`fa fa-xxx`、`#`），是否可渲染由侧边栏的字典决定。
+ *
+ * 首屏防闪烁：结果落 localStorage，下次进入页面直接用缓存渲染，避免
+ * 「默认图标 → 配置图标」的跳变；接口回来后覆盖，失败则保留缓存。
+ */
+const MENU_GROUP_ICONS_CACHE_KEY = 'crm.menu-group-icons';
+
+const readCachedMenuGroupIcons = (): Record<string, string> | undefined => {
+  try {
+    const raw = localStorage.getItem(MENU_GROUP_ICONS_CACHE_KEY);
+    if (!raw) return undefined;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined;
+    const iconByName: Record<string, string> = {};
+    for (const [menuName, icon] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof icon === 'string' && icon) iconByName[menuName] = icon;
+    }
+    return iconByName;
+  } catch {
+    // 缓存损坏 / 隐私模式禁用存储：当作没有缓存，走正常请求
+    return undefined;
+  }
+};
+
+const writeCachedMenuGroupIcons = (iconByName: Record<string, string>) => {
+  try {
+    const next = JSON.stringify(iconByName);
+    // 每次进页面都会重新请求一次，内容没变就不写，避免无谓的同步存储开销
+    if (localStorage.getItem(MENU_GROUP_ICONS_CACHE_KEY) === next) return;
+    localStorage.setItem(MENU_GROUP_ICONS_CACHE_KEY, next);
+  } catch {
+    // 配额满等写入失败只是失去首屏加速，不影响功能
+  }
+};
+
+export function useMenuGroupIcons() {
+  const hasMenuListPerm = useHasPerm('system:menu:list');
+  return useQuery({
+    queryKey: ['menuGroupIcons'],
+    enabled: hasMenuListPerm,
+    queryFn: async () => {
+      const rows = await apiGetCustom<MenuListItem[]>('/system/menu/list', undefined, false);
+      const iconByName: Record<string, string> = {};
+      for (const row of Array.isArray(rows) ? rows : []) {
+        if (row.menuType !== 'M') continue;
+        const icon = row.icon?.trim();
+        if (!icon || icon === '#') continue;
+        // 顶层目录优先，避免同名子目录覆盖顶层分组图标
+        if (row.parentId === '0' || iconByName[row.menuName] === undefined) {
+          iconByName[row.menuName] = icon;
+        }
+      }
+      writeCachedMenuGroupIcons(iconByName);
+      return iconByName;
+    },
+    // 首屏直接用上次结果渲染，避免「默认图标 → 配置图标」的跳变。
+    // initialDataUpdatedAt: 0 让它立刻视为过期：挂载后仍会请求一次最新配置，
+    // 且请求失败时数据保留为缓存值（placeholderData 会在失败后被丢弃，故不用它）。
+    initialData: () => readCachedMenuGroupIcons() ?? {},
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000,
+    // 无 system:menu:list 权限时必然 403，重试只会放大噪音
+    retry: false,
+  });
+}
+
 /***
  * 管理后台新增菜单
  */
 export function useAddManagementMenu() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (params: AddManagementMenu) => apiFormPost('/system/menu/add', params),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menuGroupIcons'] });
+    },
   });
 }
 
@@ -378,8 +457,12 @@ export function useAddUserMenu() {
  * 管理后台编辑菜单
  */
 export function useEditManagementMenu() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (params: EditManagementMenu) => apiFormPost('/system/menu/edit', params),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menuGroupIcons'] });
+    },
   });
 }
 
@@ -396,8 +479,12 @@ export function useEditUserMenu() {
  * 管理后台删除菜单
  */
 export function useDeleteManagementMenu() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (params: DeleteMenuParams) => apiGet(`/system/menu/remove/${params.menuId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menuGroupIcons'] });
+    },
   });
 }
 

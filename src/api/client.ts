@@ -77,8 +77,13 @@ export type ApiPostData = Record<string, unknown> | unknown[] | string | number 
 export async function apiGet<T = null>(url: string, options?: RequestInit) {
   return fetchWithAuth<ApiResponse<T>>(url, { ...options, method: 'GET' });
 }
-export async function apiGetCustom<T = null>(url: string, options?: RequestInit) {
-  return fetchWithAuth<T>(url, { ...options, method: 'GET' });
+export async function apiGetCustom<T = null>(
+  url: string,
+  options?: RequestInit,
+  /** 传 false 时静默失败（不弹全局错误 toast），用于「失败即回退默认值」的可选数据源 */
+  showErrorToast = true,
+) {
+  return fetchWithAuth<T>(url, { ...options, method: 'GET' }, showErrorToast);
 }
 /** 后端返回纯文本（如 /system/config/getConfig）时使用，保留统一的鉴权/重定向/错误提示行为 */
 export async function apiGetText<T = string>(url: string, options?: RequestInit) {
