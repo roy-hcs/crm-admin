@@ -28,8 +28,14 @@ export const BatchSettingDialog = ({
 }) => {
   const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  /** 记录上一次 open，确保勾选态只在「打开瞬间」初始化一次 */
-  const prevOpenRef = useRef(false);
+  /**
+   * 本次打开是否已完成勾选初始化。
+   * - 关闭时重置为 false；
+   * - 打开后等 countries 数据到达（首次打开全量 query 刚启用，fetch 未返回时是 []）再初始化一次；
+   * - 初始化后，打开期间后台 refetch（refetchOnWindowFocus=true + staleTime:0）导致的
+   *   countries 变化不再覆盖用户已勾未保存的选择。
+   */
+  const initializedRef = useRef(false);
   const { mutateAsync: batchSetting, isPending } = useCountryBatchSetting();
 
   /** 按洲分组（ continentName 为洲名；空值归到「未分组」） */
@@ -48,15 +54,22 @@ export const BatchSettingDialog = ({
   }, [countries]);
 
   /**
-   * 仅在「关闭→打开」瞬间用当前启用状态初始化勾选（对齐旧页 th:checked="${country.status}"）。
-   * 不能依赖 countries：全局 refetchOnWindowFocus=true + 本列表 staleTime:0，
-   * 弹窗打开期间窗口失焦回归/重连会后台重拉，countries 引用变化会静默覆盖用户已勾未保存的选择。
+   * 用服务端 status 初始化勾选（对齐旧页 th:checked="${country.status}"），在本次打开的
+   * 「数据首次到达」时执行一次：
+   * - 不能在打开瞬间用 countries：首次打开全量 query 刚启用、fetch 未返回时 countries 是 []，
+   *   若据此初始化为空，数据到达后就无法再初始化（旧版服务端直出首开必然正确，不能退化）；
+   * - 不能每次 countries 变化都初始化：全局 refetchOnWindowFocus=true + 本列表 staleTime:0，
+   *   打开期间失焦回归/重连后台重拉会静默覆盖用户已勾未保存的选择。
+   * 故用 initializedRef 守卫：等数据非空时初始化一次，之后不再随 countries 变化重置。
    */
   useEffect(() => {
-    const justOpened = open && !prevOpenRef.current;
-    prevOpenRef.current = open;
-    if (!justOpened) return;
+    if (!open) {
+      initializedRef.current = false;
+      return;
+    }
+    if (initializedRef.current || countries.length === 0) return;
     setSelectedIds(countries.filter(item => item.status).map(item => item.id));
+    initializedRef.current = true;
   }, [open, countries]);
 
   const handleToggle = useCallback((id: number, checked: boolean) => {
