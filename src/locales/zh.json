@@ -4022,5 +4022,24 @@
     "totalCount": "累计出金笔数",
     "totalAmount": "累计出金金额",
     "receiveAccount": "收款账户"
+  },
+  "countryPage": {
+    "title": "国家管理",
+    "desc": "维护国家或地区的启用状态与展示排序",
+    "index": "序号",
+    "countryName": "国家",
+    "continentName": "所在洲",
+    "status": "状态",
+    "sort": "排序",
+    "sortInvalid": "排序需为 1 到 999999999 的整数",
+    "sortPlaceholder": "请输入数字，越大越靠前",
+    "namePlaceholder": "请输入国家名称",
+    "editCountry": "修改国家",
+    "confirmDisable": "确认停用该国家吗？",
+    "confirmEnable": "确认启用该国家吗？",
+    "batchSetting": "批量设置",
+    "batchSettingTitle": "国家或地区 启用配置",
+    "batchSettingTip": "勾选后保存则视为启用，未勾选的国家将被停用",
+    "fuzzyPlaceholder": "搜索国家或地区"
   }
 }

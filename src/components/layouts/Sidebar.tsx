@@ -330,6 +330,12 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
               path: '/settings/crm/kyc',
               disabled: true,
             },
+            {
+              // 【fe-a-03】国家管理：旧 RuoYi 侧 /system/country（Controller 前缀），
+              // SPA 路由 /settings/crm/country，与 settingsRoutes.tsx 成对维护。
+              title: '国家管理',
+              path: '/settings/crm/country',
+            },
           ],
         },
         {
