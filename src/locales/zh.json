@@ -4041,5 +4041,19 @@
     "batchSettingTitle": "国家或地区 启用配置",
     "batchSettingTip": "勾选后保存则视为启用，未勾选的国家将被停用",
     "fuzzyPlaceholder": "搜索国家或地区"
+  },
+  "financeQuestions": {
+    "title": "财务安全问题",
+    "desc": "维护客户财务安全问题（财务情况调查问题）记录",
+    "userId": "用户 ID",
+    "userIdPlaceholder": "请输入用户 ID",
+    "monthsDealExp": "是否有两个月交易经验",
+    "lastDealCounts": "过去12月是否交易超过20次",
+    "lastOtc": "过去3年是否通过通过一个类似机构交易过OTC的保证金外汇或CFD",
+    "add": "新增财务安全问题",
+    "edit": "修改财务安全问题",
+    "batchDelete": "批量删除",
+    "deleteTips": "确认删除该财务安全问题吗？",
+    "batchDeleteTips": "确认删除选中的 {{count}} 条财务安全问题吗？"
   }
 }

@@ -478,6 +478,10 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
           title: '客户忠诚计划',
           path: '/account/customer-loyalty-plan',
         },
+        {
+          title: '财务安全问题',
+          path: '/account/finance-questions',
+        },
       ],
     },
     {
