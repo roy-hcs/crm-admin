@@ -1,73 +1,79 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RrhDialog } from '@/components/common/RrhDialog';
 import { useForm } from 'react-hook-form';
-import { RrhForm } from '@/components/form/RrhForm';
-import { toast } from 'sonner';
-import { RrhButton } from '@/components/common/RrhButton';
-import { Plus, RefreshCcw } from 'lucide-react';
-import { FormInput } from '@/components/form/FormInput';
-import { FormSelect } from '@/components/form/FormSelect';
-import { ExchangeRateItem } from '@/api/hooks/setting/types';
-import {
-  useAddExchangeRate,
-  useCurrencyList,
-  useEditExchangeRate,
-  useLatestExchangePrice,
-} from '@/api/hooks/setting/payment';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import {
-  applyInputNormalizer,
-  normalizePositiveIntegerInput,
-} from '@/pages/marketing/shared/formValueUtils';
+import { toast } from 'sonner';
+import { RefreshCcw } from 'lucide-react';
+import { RrhDialog } from '@/components/common/RrhDialog';
+import { RrhButton } from '@/components/common/RrhButton';
+import { RrhForm } from '@/components/form/RrhForm';
+import { FormInput } from '@/components/form/FormInput';
+import { FormRadio } from '@/components/form/FormRadio';
+import { useEditExchangeRate, useLatestExchangePrice } from '@/api/hooks/setting/payment';
+import type { ExchangeRateItem } from '@/api/hooks/setting/types';
 
-type FormValues = {
-  sCurrency: string;
-  tCurrency: string;
-  updateType: string;
-  marketPrice?: string;
-  buyRateFloat?: string;
-  inRate?: string;
-  sellRateRise?: string;
-  outRate?: string;
+/** 汇率：正数、最多 5 位小数（旧页 `parseFloat(x).toFixed(5)` 同口径） */
+const RATE_PATTERN = /^\d+(\.\d{1,5})?$/;
+
+const EMPTY_FORM = {
+  updateType: '1',
+  marketPrice: '',
+  buyRateFloat: '',
+  inRate: '',
+  sellRateRise: '',
+  outRate: '',
 };
 
+type FormValues = typeof EMPTY_FORM;
+
+/** 空串 / NaN → undefined（`apiFormPost` 会跳过 undefined，等价于旧页 disabled 的字段不提交） */
+function toNumber(value: string): number | undefined {
+  const trimmed = (value ?? '').trim();
+  if (trimmed === '') return undefined;
+  const num = Number(trimmed);
+  return Number.isNaN(num) ? undefined : num;
+}
+
+/** 下浮 / 上浮归一：0~100，保留 2 位小数（旧页 blur 里 `toFixed(2)` + 上下限夹取） */
+function clampPercent(value: string): number {
+  const num = Number((value ?? '').trim());
+  if (!Number.isFinite(num)) return 0;
+  return Math.min(100, Math.max(0, num));
+}
+
+/**
+ * 常规汇率编辑弹窗。
+ *
+ * 对齐当前后端仓库 `templates/system/exchangeRate/edit.html`：
+ *   - 货币是**只读文本**（旧页是 `<label>`，不参与提交，`s_currency/t_currency` 不会被 update）；
+ *   - 「更新方式」是单选：1-手动更新 / 2-自动更新；
+ *   - **手动模式**：只有买入/卖出汇率可填；市场价格、下浮、上浮整块隐藏且 disabled（不提交）；
+ *   - **自动模式**：市场价格只读 + 「获取最新价格」，下浮/上浮可填，
+ *     买入/卖出汇率变成只读并由 `市场价 × (1 ∓ 百分比)` 自动算出；
+ *     进入自动模式时旧页会立刻拉一次最新价并重算（`typeChange(2)` → `getLatestPrice()`）。
+ *   - 下浮/上浮失焦：夹到 0~100、保留 2 位，再用市场价格重算两个汇率；
+ *     买入/卖出失焦：保留 5 位小数。
+ */
 export const ExchangeRateDialog = ({
-  open: openProp,
-  setOpen: onOpenChange,
-  mode,
+  open,
+  setOpen,
   item,
-  trigger,
+  onSuccess,
 }: {
-  open?: boolean;
-  setOpen?: (open: boolean) => void;
-  mode: 'add' | 'edit';
+  open: boolean;
+  setOpen: (open: boolean) => void;
   item?: ExchangeRateItem;
-  trigger?: boolean;
+  onSuccess?: () => void;
 }) => {
   const { t } = useTranslation();
-  const [openLocal, setOpenLocal] = useState(false);
-  const open = openProp ?? openLocal;
-  const setOpen = onOpenChange ?? setOpenLocal;
-
-  const { mutateAsync: add, isPending } = useAddExchangeRate();
-  const { mutateAsync: edit, isPending: isEditPending } = useEditExchangeRate();
+  const { mutateAsync: edit, isPending } = useEditExchangeRate();
   const { mutateAsync: fetchLatestPrice, isPending: isLatestPriceLoading } =
     useLatestExchangePrice();
 
-  // 货币下拉选项来自货币设置中启用的货币
-  const { data: currencyRes } = useCurrencyList(
-    { pageNum: 1, pageSize: 1000, orderByColumn: '', isAsc: 'asc' },
-    { enabled: open },
-  );
-  const currencyOptions = useMemo(
-    () =>
-      (currencyRes?.rows || [])
-        .filter(row => row.status === 1)
-        .map(row => ({ value: row.currencyAbbr, label: row.currencyAbbr })),
-    [currencyRes],
-  );
+  const sCurrency = item?.sCurrency ?? item?.scurrency ?? '';
+  const tCurrency = item?.tCurrency ?? item?.tcurrency ?? '';
+  const pairLabel = sCurrency || tCurrency ? `${sCurrency || '-'}/${tCurrency || '-'}` : '-';
 
   const updateTypeOptions = useMemo(
     () => [
@@ -80,92 +86,46 @@ export const ExchangeRateDialog = ({
   const schema = useMemo(
     () =>
       z.object({
-        sCurrency: z
-          .string()
-          .min(1, t('rules.required', { field: t('exchangeRateSettingPage.sCurrency') })),
-        tCurrency: z
-          .string()
-          .min(1, t('rules.required', { field: t('exchangeRateSettingPage.tCurrency') })),
         updateType: z
           .string()
           .min(1, t('rules.required', { field: t('exchangeRateSettingPage.updateType') })),
-        marketPrice: z.string().optional(),
-        buyRateFloat: z.string().optional(),
-        inRate: z.string().optional(),
-        sellRateRise: z.string().optional(),
-        outRate: z.string().optional(),
+        marketPrice: z.string(),
+        buyRateFloat: z.string(),
+        inRate: z
+          .string()
+          .min(1, t('rules.required', { field: t('exchangeRateSettingPage.inRate') }))
+          .regex(RATE_PATTERN, t('exchangeRateSettingPage.rateInvalid')),
+        sellRateRise: z.string(),
+        outRate: z
+          .string()
+          .min(1, t('rules.required', { field: t('exchangeRateSettingPage.outRate') }))
+          .regex(RATE_PATTERN, t('exchangeRateSettingPage.rateInvalid')),
       }),
     [t],
   );
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      sCurrency: '',
-      tCurrency: '',
-      updateType: '1',
-      marketPrice: '',
-      buyRateFloat: '',
-      inRate: '',
-      sellRateRise: '',
-      outRate: '',
-    },
+    defaultValues: EMPTY_FORM,
   });
 
-  const sCurrency = form.watch('sCurrency');
-  const tCurrency = form.watch('tCurrency');
+  const updateType = form.watch('updateType');
+  const isAuto = updateType === '2';
 
-  useEffect(() => {
-    if (!open) return;
-
-    if (mode === 'edit' && item) {
-      form.reset({
-        sCurrency: item.sCurrency || '',
-        tCurrency: item.tCurrency || '',
-        updateType: String(item.updateType ?? '1'),
-        marketPrice:
-          item.marketPrice === null || item.marketPrice === undefined
-            ? ''
-            : String(item.marketPrice),
-        buyRateFloat:
-          item.buyRateFloat === null || item.buyRateFloat === undefined
-            ? ''
-            : String(item.buyRateFloat),
-        inRate: item.inRate === null || item.inRate === undefined ? '' : String(item.inRate),
-        sellRateRise:
-          item.sellRateRise === null || item.sellRateRise === undefined
-            ? ''
-            : String(item.sellRateRise),
-        outRate: item.outRate === null || item.outRate === undefined ? '' : String(item.outRate),
-      });
-      return;
-    }
-
-    form.reset({
-      sCurrency: '',
-      tCurrency: '',
-      updateType: '1',
-      marketPrice: '',
-      buyRateFloat: '',
-      inRate: '',
-      sellRateRise: '',
-      outRate: '',
-    });
-  }, [open, mode, item, form]);
-
-  const onCancel = () => onClose(false);
-
-  const onClose = (nextOpen: boolean) => {
-    setOpen(nextOpen);
-    if (!nextOpen) {
-      form.reset();
-    }
+  /** 用市场价 + 下浮/上浮重算买入、卖出汇率（旧页 `calculateRate`） */
+  const recalculate = (price: number) => {
+    const buyFloat = clampPercent(form.getValues('buyRateFloat'));
+    const sellRise = clampPercent(form.getValues('sellRateRise'));
+    form.setValue('inRate', (price * (1 - buyFloat / 100)).toFixed(5));
+    form.setValue('outRate', (price * (1 + sellRise / 100)).toFixed(5));
   };
 
-  const toOptionalNumber = (value: string | undefined) =>
-    value === undefined || value === '' ? undefined : Number(value);
-
-  const onFetchLatestPrice = async () => {
+  /**
+   * 拉最新市场价并重算。
+   * `withToast`：用户主动点按钮 / 切到自动模式时给成功提示；打开弹窗时的自动拉取保持静默
+   * （旧页打开也弹成功框，这里只是少一次噪音，数据行为一致）。
+   */
+  const applyLatestPrice = async (withToast: boolean) => {
     if (!sCurrency || !tCurrency) {
       toast.error(t('exchangeRateSettingPage.latestPriceNeedPair'));
       return;
@@ -173,44 +133,111 @@ export const ExchangeRateDialog = ({
     try {
       const res = await fetchLatestPrice({ sCurrency, tCurrency });
       if (res.code === 0 && res.data !== null && res.data !== undefined) {
-        form.setValue('marketPrice', String(res.data));
-        toast.success(t('exchangeRateSettingPage.latestPriceSuccess'));
-      } else {
-        toast.error(t('exchangeRateSettingPage.latestPriceError'));
+        const price = Number(res.data);
+        if (Number.isNaN(price)) {
+          toast.error(t('exchangeRateSettingPage.latestPriceError'));
+          return;
+        }
+        form.setValue('marketPrice', price.toFixed(5));
+        recalculate(price);
+        if (withToast) toast.success(t('exchangeRateSettingPage.latestPriceSuccess'));
+        return;
       }
+      toast.error(res.msg || t('exchangeRateSettingPage.latestPriceError'));
     } catch {
       toast.error(t('exchangeRateSettingPage.latestPriceError'));
     }
   };
 
+  useEffect(() => {
+    if (!open) return;
+    if (!item) return;
+    form.reset({
+      updateType: String(item.updateType ?? '1'),
+      marketPrice:
+        item.marketPrice === null || item.marketPrice === undefined ? '' : String(item.marketPrice),
+      buyRateFloat:
+        item.buyRateFloat === null || item.buyRateFloat === undefined
+          ? ''
+          : String(item.buyRateFloat),
+      inRate: item.inRate === null || item.inRate === undefined ? '' : String(item.inRate),
+      sellRateRise:
+        item.sellRateRise === null || item.sellRateRise === undefined
+          ? ''
+          : String(item.sellRateRise),
+      outRate: item.outRate === null || item.outRate === undefined ? '' : String(item.outRate),
+    });
+    // item 只用于初始化，回显后用户改动不应被覆盖
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, item]);
+
+  /**
+   * 进入自动模式时自动拉一次最新价（旧页 `typeChange(2)` → `getLatestPrice()`）。
+   * 用 token 去重：打开弹窗、换行、1→2 切换都会触发，但同一次打开只拉一次。
+   */
+  const handledTokenRef = useRef('');
+  useEffect(() => {
+    const token = `${open ? 'open' : 'closed'}|${item?.id ?? ''}|${updateType}`;
+    if (handledTokenRef.current === token) return;
+    handledTokenRef.current = token;
+    if (!open || updateType !== '2') return;
+    void applyLatestPrice(false);
+    // applyLatestPrice 依赖 form / 当前行币种，随 token 变化已覆盖
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, item?.id, updateType]);
+
+  const close = (next: boolean) => {
+    setOpen(next);
+    if (!next) form.reset(EMPTY_FORM);
+  };
+
+  /** 下浮/上浮失焦：归一 0~100 保留 2 位，再用市场价重算（旧页 blur 逻辑） */
+  const onPercentBlur = (field: 'buyRateFloat' | 'sellRateRise') => () => {
+    form.setValue(field, clampPercent(form.getValues(field)).toFixed(2));
+    const price = toNumber(form.getValues('marketPrice'));
+    if (price !== undefined) recalculate(price);
+  };
+
+  /** 买入/卖出失焦：保留 5 位小数（旧页 blur 逻辑） */
+  const onRateBlur = (field: 'inRate' | 'outRate') => () => {
+    const value = (form.getValues(field) ?? '').trim();
+    if (!value) return;
+    const num = Number(value);
+    if (Number.isNaN(num)) return;
+    form.setValue(field, num.toFixed(5));
+  };
+
   const onSubmit = async (data: FormValues) => {
+    const base = { id: Number(item?.id), updateType: Number(data.updateType) };
+    /**
+     * 手动模式下市场价/下浮/上浮在旧页是 disabled，不会被 serialize 提交；
+     * 这里同样不传（`apiFormPost` 会跳过 undefined），后端 `updateExchangeRate` 的
+     * `<if test="marketPrice != null">` 就不会把它们清空。
+     */
+    const params =
+      data.updateType === '1'
+        ? {
+            ...base,
+            inRate: toNumber(data.inRate),
+            outRate: toNumber(data.outRate),
+          }
+        : {
+            ...base,
+            marketPrice: toNumber(data.marketPrice),
+            buyRateFloat: toNumber(data.buyRateFloat),
+            inRate: toNumber(data.inRate),
+            sellRateRise: toNumber(data.sellRateRise),
+            outRate: toNumber(data.outRate),
+          };
+
     try {
-      const params = {
-        updateType: Number(data.updateType),
-        marketPrice: toOptionalNumber(data.marketPrice),
-        buyRateFloat: toOptionalNumber(data.buyRateFloat),
-        inRate: toOptionalNumber(data.inRate),
-        sellRateRise: toOptionalNumber(data.sellRateRise),
-        outRate: toOptionalNumber(data.outRate),
-      };
-      const res =
-        mode === 'add'
-          ? await add({
-              ...params,
-              sCurrency: data.sCurrency,
-              tCurrency: data.tCurrency,
-            })
-          : await edit({
-              ...params,
-              id: item?.id,
-              sCurrency: data.sCurrency,
-              tCurrency: data.tCurrency,
-            });
+      const res = await edit(params);
       if (res.code === 0) {
         toast.success(t('common.success'));
-        onClose(false);
+        close(false);
+        onSuccess?.();
       } else {
-        toast.error(res.msg);
+        toast.error(res.msg || t('common.AnErrorOccurred'));
       }
     } catch {
       toast.error(t('common.AnErrorOccurred'));
@@ -219,101 +246,91 @@ export const ExchangeRateDialog = ({
 
   return (
     <RrhDialog
-      title={
-        mode === 'add'
-          ? t('common.addField', { field: t('exchangeRateSettingPage.title') })
-          : t('common.modify', { field: t('exchangeRateSettingPage.title') })
-      }
-      trigger={
-        mode === 'add' && trigger ? (
-          <RrhButton type="button" Icon={<Plus className="size-3.5" />}>
-            {t('common.add')}
-          </RrhButton>
-        ) : null
-      }
-      isConfirmDisabled={isPending || isEditPending}
+      title={t('common.modify', { field: t('exchangeRateSettingPage.title') })}
       open={open}
-      onOpenChange={onClose}
-      onCancel={onCancel}
+      onOpenChange={close}
+      onCancel={() => close(false)}
       onConfirm={form.handleSubmit(onSubmit)}
+      isConfirmDisabled={isPending}
+      formLoading={isPending}
       variant="large"
       type="submit"
-      formLoading={isPending || isEditPending}
     >
-      <RrhForm
-        form={form}
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2"
-      >
-        <FormSelect
-          name="sCurrency"
-          label={t('exchangeRateSettingPage.sCurrency')}
-          placeholder={t('common.pleaseSelect')}
-          showRowValue={false}
-          options={currencyOptions}
-          disabled={mode === 'edit'}
-        />
-        <FormSelect
-          name="tCurrency"
-          label={t('exchangeRateSettingPage.tCurrency')}
-          placeholder={t('common.pleaseSelect')}
-          showRowValue={false}
-          options={currencyOptions}
-          disabled={mode === 'edit'}
-        />
-        <FormSelect
+      <RrhForm form={form} onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        {/* 货币：只读展示，不参与提交（旧页是 label，不是 input） */}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm leading-5 font-medium">
+            {t('exchangeRateSettingPage.currencyPair')}
+          </span>
+          <div
+            data-testid="exchange-rate-pair"
+            className="bg-muted/40 flex h-10 items-center rounded-md border px-2 text-sm"
+          >
+            {pairLabel}
+          </div>
+        </div>
+
+        <FormRadio
           name="updateType"
           label={t('exchangeRateSettingPage.updateType')}
-          placeholder={t('common.pleaseSelect')}
-          showRowValue={false}
           options={updateTypeOptions}
         />
-        <div className="flex items-end gap-2">
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {isAuto && (
+            <div className="flex items-end gap-2 md:col-span-2">
+              <FormInput
+                name="marketPrice"
+                label={t('exchangeRateSettingPage.marketPrice')}
+                placeholder="-"
+                disabled
+                className="flex-1"
+              />
+              <RrhButton
+                variant="outline"
+                type="button"
+                className="mb-[2px] flex items-center gap-1"
+                onClick={() => void applyLatestPrice(true)}
+                disabled={isLatestPriceLoading}
+              >
+                <RefreshCcw className="size-3.5" />
+                {t('exchangeRateSettingPage.fetchLatestPrice')}
+              </RrhButton>
+            </div>
+          )}
+
+          {isAuto && (
+            <FormInput
+              name="buyRateFloat"
+              label={t('exchangeRateSettingPage.buyRateFloat')}
+              placeholder={t('exchangeRateSettingPage.buyRateFloatPlaceholder')}
+              onBlur={onPercentBlur('buyRateFloat')}
+            />
+          )}
           <FormInput
-            name="marketPrice"
-            label={t('exchangeRateSettingPage.marketPrice')}
-            placeholder={t('common.pleaseInput', {
-              field: t('exchangeRateSettingPage.marketPrice'),
-            })}
-            className="flex-1"
+            name="inRate"
+            label={t('exchangeRateSettingPage.inRate')}
+            placeholder={t('common.pleaseInput', { field: t('exchangeRateSettingPage.inRate') })}
+            disabled={isAuto}
+            onBlur={onRateBlur('inRate')}
           />
-          <RrhButton
-            variant="outline"
-            type="button"
-            className="mb-[2px] flex items-center gap-1"
-            onClick={onFetchLatestPrice}
-            disabled={isLatestPriceLoading}
-          >
-            <RefreshCcw className="size-3.5" />
-            {t('exchangeRateSettingPage.fetchLatestPrice')}
-          </RrhButton>
+
+          {isAuto && (
+            <FormInput
+              name="sellRateRise"
+              label={t('exchangeRateSettingPage.sellRateRise')}
+              placeholder={t('exchangeRateSettingPage.sellRateRisePlaceholder')}
+              onBlur={onPercentBlur('sellRateRise')}
+            />
+          )}
+          <FormInput
+            name="outRate"
+            label={t('exchangeRateSettingPage.outRate')}
+            placeholder={t('common.pleaseInput', { field: t('exchangeRateSettingPage.outRate') })}
+            disabled={isAuto}
+            onBlur={onRateBlur('outRate')}
+          />
         </div>
-        <FormInput
-          name="buyRateFloat"
-          label={t('exchangeRateSettingPage.buyRateFloat')}
-          placeholder={t('exchangeRateSettingPage.buyRateFloatPlaceholder')}
-          onInput={event =>
-            applyInputNormalizer(event.currentTarget, normalizePositiveIntegerInput)
-          }
-        />
-        <FormInput
-          name="inRate"
-          label={t('exchangeRateSettingPage.inRate')}
-          placeholder={t('common.pleaseInput', { field: t('exchangeRateSettingPage.inRate') })}
-        />
-        <FormInput
-          name="sellRateRise"
-          label={t('exchangeRateSettingPage.sellRateRise')}
-          placeholder={t('exchangeRateSettingPage.sellRateRisePlaceholder')}
-          onInput={event =>
-            applyInputNormalizer(event.currentTarget, normalizePositiveIntegerInput)
-          }
-        />
-        <FormInput
-          name="outRate"
-          label={t('exchangeRateSettingPage.outRate')}
-          placeholder={t('common.pleaseInput', { field: t('exchangeRateSettingPage.outRate') })}
-        />
       </RrhForm>
     </RrhDialog>
   );
