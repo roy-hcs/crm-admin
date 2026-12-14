@@ -23,7 +23,7 @@
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | atlas 导出     | `D:/projects/crm-api-atlas/exports/openapi.admin.json`，编制时 7.2MB / `info.version = 2026-10-27T03-37-57-251Z`（**11-13 A0 周更后 = `2026-11-13T04-15-35-768Z`、947 path**），`info.description` 含 `crm@cbe492c20 · knowledgeBase@6d1d123ef(dirty) · crmFe@65f090239 · mamFe@9b8fef840`；文件 mtime 10-27 11:48 | 快照头**必须记录 `info.version` 与来源 commit**，不硬编码今天的日期。**version 保鲜口径已由人裁定（§2 末行）**：导出会随每轮 kb-sync 刷新，P2 执行前须重新读取当时的 `info.version`，不得照抄本表 10-27 的值                        |
 | atlas 覆盖     | OpenAPI 3.0.3；`/system/spreadPermPackage*` **7 条 path**：`post applicableUserList / assignAgent / countApplicableUsers / list / remove`、`put change-status`、`get getServerAccountTypes`                                                                                                                        | 清单 §2/§4.1 原写「11 条」**已由实测纠正**。Controller 的 16 端点里 `add` / `edit` / `checkNameUnique` / `checkCodeUnique` / `listEnabled` 等**不在 atlas**。P2 只按 atlas 现有内容生成快照，**不补、不猜**                         |
-| atlas 源仓范围 | `atlas.config.json` 的 `sources.admin.root = D:/projects/CRM/crm-admin/src/main`（**旧 RuoYi**），`frontends = crmFe / mamFe`，`vue3 = crm-fe-vue3/crm-fe`；**11-13 起新增独立段 `sources.adminFrontends.crmAdminReact` = React 新后台**（不在 `frontends` 里，避免归错 surface）                                  | A0 已由人审执行完毕（§8 / `docs/A0-TASK-CARD.md`，判卷 6/6）。P2 本批**仍不改 atlas 仓、不扩源仓**，但生成快照须用 A0 周更后的导出（含 React caller），不得拿 10-27 旧快照当最新                                                    |
+| atlas 源仓范围 | `atlas.config.json` 的 `sources.admin.root = D:/projects/CRM/crm-admin/src/main`（**旧 RuoYi**），`frontends = crmFe / mamFe`，`vue3 = crm-fe-vue3/crm-fe`；**11-13 起新增独立段 `sources.adminFrontends.crmAdminReact` = React 新后台**（不在 `frontends` 里，避免归错 surface）                                  | A0 已由人审执行完毕（§8，判卷 6/6）。P2 本批**仍不改 atlas 仓、不扩源仓**，但生成快照须用 A0 周更后的导出（含 React caller），不得拿 10-27 旧快照当最新                                                                             |
 | 客户端导出     | `src/api/client.ts` 共 **9** 个：`fetchWithAuth`、`apiGet`、`apiGetCustom`、`apiPost`、`apiPut`、`apiDelete`、`apiFormPost`、`apiFormPostCustom`、`apiPostFormData`                                                                                                                                                | 草案 §9 只列 6 个，**漏 `apiGet` / `apiPostFormData`** → 本批扫描目标 = 9 个，漏一个就是静默漏测                                                                                                                                    |
 | 测试桩         | `src/api/client.flatten.test.tsx` 有 9 处 P1 专用假路径 `/p1-flatten`                                                                                                                                                                                                                                              | 扫描**排除 `*.test.*` / `*.spec.*`**；不许把假路径塞进白名单（额度留给约定契约）                                                                                                                                                    |
 | atlas 保鲜期   | 用户口径：**每次知识库更新同步、最少一周一次**（清单 §3 A3）。**11-12 补充裁定**：`info.version` **无条件同步**，不管 atlas 内容有没有改动                                                                                                                                                                         | 已落到 KB `kb-sync` SKILL §2.5 + `docs/atlas-integration.md` §2.2/§6（双副本一致）。**版本是每轮必变的资产**：`snapshotId` 由每轮 `generatedAt` 生成，零变更也推进；P2 快照生成后若遇周更，须重生快照并人审差异，不许靠旧版本当最新 |
@@ -140,11 +140,11 @@ PASS / exit 0**，P1 判据未受影响。
 > 用户 **11-13 确认方向**：「扩 atlas 源仓让 React 调用点进契约」，目的 =
 > **atlas 也能收集后端抛给后台使用的 API 接口信息**；同日二次裁定
 > **仍保持 usage-driven（路线 A，否决 admin 全量）**，并授权 atlas 本地 git 提交做记录。
-> **完整执行记录 = `docs/A0-TASK-CARD.md`（§0.1 实跑 / §4.1 判卷）；判卷 =
-> `scripts/verify-a0.mjs`**。 **A0 已由人审执行完毕：`verify-a0.mjs --run-tests`
-> 6/6 PASS / exit 0（V7
+> **完整执行记录原在 A0 实施卡与
+> `scripts/verify-a0.mjs`（2026-12-14 文档清理已删，git 历史可查）**。
+> **A0 已由人审执行完毕：判卷 6/6 PASS / exit 0（V7
 > SKIP）**，本节只留 P2 需要知道的结论与判据修正，不重复实现细节。P2 /
-> P3a 的 flash **不得**自行执行 / 重跑 A0 任何一条（R-1；A0 卡 §7 明写勿重发）。
+> P3a 的 flash **不得**自行执行 / 重跑 A0 任何一条（R-1；A0 已明写勿重发）。
 
 ### 8.1 11-13 人审新实证（补强并纠正 11-12 的判断）
 
@@ -161,13 +161,13 @@ PASS / exit 0**，P1 判据未受影响。
 
 - 旧写法「`/system/spreadPermPackage*` path 数从 7 上升到含
   `add`/`edit`/`check*`」**不是 A0 的验收判据**：React 侧现在**没有该页面**（P3a 才补），A0 单独跑完 path 仍是
-  **7**。已移入 `A0-TASK-CARD.md` §4
-  **V7**（`node scripts/verify-a0.mjs --after-p3a`），触发时机 = **P3a 补页推到
+  **7**。已移入 A0 批次的 **V7**
+  判据（原实施卡与判卷器 2026-12-14 已删），触发时机 = **P3a 补页推到
   `origin/develop` 之后**再跑一轮 weekly/export（detached
   worktree 只看远端 ref）。
 - A0 本批判据 = **V1–V6**：配置独立源段（不在 `frontends`）、React caller
   ≥200 且 `admin:` surface、
-  `exportVersion == snapshotId`、时钟统一键（`state.json.repos` / ADR §2.3 /
+  `exportVersion == snapshotId`、时钟统一键（`state.json.repos` /
   kb-sync 双副本 / `kb-age.mjs`）同步、 `x-atlas-usage.callers`
   含 React 调用点、git 纪律。
 - **11-12

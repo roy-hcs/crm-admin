@@ -1,7 +1,7 @@
 # P3c 后端需求包：推广域补页读取契约（4 个小端点）
 
 > 产出：2026-11-18
-> P3c 批 0。背景：React 后台补齐推广域缺失页面（推广链接页族 + 客户详情推广 tab，任务卡见 P3c-TASK-CARD.md），功能语义按 RuoYi 旧页 1:1 复刻。以下 4 个读取端点在旧后台只以 Thymeleaf 页面渲染（ModelMap 塞 Model）或 shiro 标签形态存在，**SPA 无法消费，需要 JSON 化**。全部为只读查询端点，无写操作；实现上是把现有 service 调用原样暴露，不需要新业务逻辑。先例：`GET /system/spreadPermPackage/getServerAccountTypes`、`GET /system/spreadPermPackage/getOwnerAuthorizedResources`
+> P3c 批 0。背景：React 后台补齐推广域缺失页面（推广链接页族 + 客户详情推广 tab），功能语义按 RuoYi 旧页 1:1 复刻。以下 4 个读取端点在旧后台只以 Thymeleaf 页面渲染（ModelMap 塞 Model）或 shiro 标签形态存在，**SPA 无法消费，需要 JSON 化**。全部为只读查询端点，无写操作；实现上是把现有 service 调用原样暴露，不需要新业务逻辑。先例：`GET /system/spreadPermPackage/getServerAccountTypes`、`GET /system/spreadPermPackage/getOwnerAuthorizedResources`
 > 就是同款 SPA 化改造（SpreadPermPackageController），照这两个的写法即可。
 
 ## 优先级与阻塞关系

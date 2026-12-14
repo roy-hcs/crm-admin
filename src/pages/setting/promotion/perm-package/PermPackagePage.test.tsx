@@ -7,7 +7,7 @@ import { PermPackagePage } from './PermPackagePage';
 import { server } from '@/test/msw/server';
 
 /**
- * P3b 组件集成用例（B5，docs/P3b-TASK-CARD.md §1 覆盖表）。
+ * 权限包页面组件集成用例。
  *
  * 被测：PermPackagePage.tsx 的 resetForm() 链路。
  * oracle = 当前实现的可观测输出（清单 §3 拍板 B）：MSW 捕获的列表请求 body

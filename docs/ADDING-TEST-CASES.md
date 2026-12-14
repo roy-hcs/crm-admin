@@ -147,7 +147,7 @@ md5 / `git diff`
    - 漂移 / 缺口清单（`docs/react-feature-drift-analysis.md`、`docs/react-migration-gap-analysis.md`）；
    - 缺陷单与口径记录（如 CAP-32154 / CAP-17682 /
      CAP-31939，见存量用例头注与任务卡）；
-   - 本仓批次任务卡覆盖表（`docs/P*-TASK-CARD.md`、`P1-TASK-ORDER.md §8` 等）；
+   - 本仓批次任务卡覆盖表（`docs/P2-TASK-CARD.md`）；
    - 旧版 release / RuoYi 页面**只读对照**——**只用于发现差异，绝不当 oracle**。
 2. **证据必填**：覆盖表每条边界写「实现文件 + 符号 / 行为」或「清单条目」。测试同事口头、未留档的用例**只能当线索**，必须实现侧证实；推不出期望值 → 按
    `TASK-CARD-TEMPLATE.md §3.4` **停机**，写清卡在哪一行，不猜口径（R-8）。

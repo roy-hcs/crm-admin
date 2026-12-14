@@ -5,7 +5,7 @@
 > `vitest.config.ts` / `package.json` / `docs/TEST-CONVENTIONS.md §1`
 > 为准，每批判卷以本批 `scripts/verify-<batch>.json`
 > 为准；本文不复制判据，也不重复纪律全文。相关文档：[功能漂移清单](./react-feature-drift-analysis.md)、[迁移缺口清单](./react-migration-gap-analysis.md)、
-> [ADR-001 SPA vs RuoYi](./react-vs-ruoyi-adr.md)、`AGENTS.md`、
+> `AGENTS.md`、
 > `docs/REACT-TEST-INFRA-CHECKLIST.md`、`docs/TASK-CARD-TEMPLATE.md`。
 > **引用纪律**：文档之间互相引用一律用「节号 + 内容锚点」，不写会漂移的行号；不写会随代码增长的计数常量，用例数、调用点数等一律以现场扫描与判据 JSON 为准。
 
@@ -378,5 +378,5 @@ scripts/
   `th:each`
   生成的 DOM，脆弱且慢。中间最便宜的一层（纯函数 / 组件）在服务端渲染里没有位置。
 - 拆分后：计算与格式化落到可单测的纯函数（L1），接口契约成为一等公民（L2），表单提交体可在组件层断言（L3），E2E 只留纵切（L4）。
-- 代价也要认：新增「契约不同步」这一缺陷类别（§2 的四类之一主要由此而来），且服务端不再天然按权限裁剪页面——权限必须由后端接口守卫兜底。
-- 完整对比与处置方案见 [ADR-001](./react-vs-ruoyi-adr.md)。
+- 代价也要认：新增「契约不同步」这一缺陷类别（§2 的四类之一主要由此而来），且服务端不再天然按权限裁剪页面——权限必须由后端接口守卫兜底（RBAC 三原则见
+  `docs/DECISION-LOG.md` ADR-001 条目）。

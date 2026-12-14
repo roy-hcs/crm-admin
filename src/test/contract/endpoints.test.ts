@@ -417,7 +417,7 @@ describe('P2 契约断言（atlas 快照 vs src 调用点）', () => {
     // 白名单 6 → 4 条（11-14 #4/#6 修复，P2 卡 §9.8）→ 3 条（#5 改投 /editRule 后命中
     // 快照，P2 卡 §9.9）；三次都是调用点修好后由 orphan 断言判红触发的收口，断言未改。
     // P3a 补页新增 5 个 atlas 快照缺口（add / edit / checkNameUnique / checkCodeUnique /
-    // listEnabled），按 P3a 卡 §7.3 停机披露；待补页推 origin/develop 后跑 weekly/export 收口，
+    // listEnabled），经停机披露后由补页推 origin/develop 的 weekly/export 收口，
     // 不塞白名单、不改断言。
     expect(failures).toEqual([]);
     // assert: skip 计数锁口径 —— 无法静态判定的动态拼接必须显式登记而非静默丢弃（C3）。

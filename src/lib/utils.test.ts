@@ -41,7 +41,7 @@ describe('normalizeTimeByPrecision（P0 node 纯函数示例）', () => {
   });
 });
 
-/* ===== 以下为 P1 追加（P1-TASK-ORDER.md §3 #2~#5）；P0 既有断言保持原样。 ===== */
+/* ===== 以下为 P1 追加（test-plan §8 #2~#5）；P0 既有断言保持原样。 ===== */
 
 describe('transformTotalList（P1 #2，test-plan §8 #2）', () => {
   const rows: TotalItem[] = [

@@ -1,7 +1,7 @@
 # 权限包管理 · data-testid 契约（P3a）
 
-> 事实来源：`docs/P3a-PAGE-PLAN.md` §5，旧 RuoYi 模板
-> `CRM/crm-admin/src/main/resources/templates/system/spreadPermPackage/`。本文件是 P3b 组件用例的落点清单，**不是预设阻断项**：先有用例，再由 agent 按
+> 事实来源：旧 RuoYi 模板
+> `CRM/crm-admin/src/main/resources/templates/system/spreadPermPackage/`。本文件是权限包组件用例的落点清单，**不是预设阻断项**：先有用例，再由 agent 按
 > `land-test-case` 补 testid；此处记录 P3a 已落地的那一批。
 
 ## 1. 已落地的 testid（25 个：24 固定 + 1 模板）

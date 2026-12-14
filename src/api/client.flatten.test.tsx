@@ -8,7 +8,7 @@ import { server } from '@/test/msw/server';
  *
  * 为何是 .tsx：需 jsdom 提供 base URL 才能解析相对 /api 路径——node project 下
  * fetch('/api/...') 报 ERR_INVALID_URL（MSW 拦截前就要解析 URL），人审 11-12 探针实证
- * （P1-TASK-ORDER.md §1.2）。
+ * （结论见 docs/DECISION-LOG.md 伪漂移订正 ③）。
  *
  * 为何断 body：apiFormPostBase 把 flattenParams(params).toString() 放进 POST body
  * （client.ts:173-183），URL 原样传入、不含任何 query——只断 URL / 只断「请求发出去了」

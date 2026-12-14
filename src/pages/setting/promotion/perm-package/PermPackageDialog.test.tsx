@@ -7,13 +7,13 @@ import { PermPackageDialog } from './components/PermPackageDialog';
 import { server } from '@/test/msw/server';
 
 /**
- * P3b 组件集成用例（B1–B4，docs/P3b-TASK-CARD.md §1 覆盖表）。
+ * 权限包弹窗组件集成用例。
  *
- * 被测：PermPackageDialog.tsx（mode="add"，B1–B4 边界均为新增弹窗路径）。
+ * 被测：PermPackageDialog.tsx（mode="add"，各边界均为新增弹窗路径）。
  * oracle = 当前实现的可观测输出（清单 §3 拍板 B）：DOM 提示文案、input 截断值、
  * MSW 捕获的请求计数与参数——期望值逐条从实现行号推导，见各 // assert: 注释。
  *
- * MSW：handler 用 server.use 就地注册（任务卡 §0，不新增第三个文件）；
+ * MSW：handler 用 server.use 就地注册（不新增第三个文件）；
  * onUnhandledRequest:'error' 无条件启用（setup.ts:73）——add/edit/checkNameUnique/
  * checkCodeUnique/getServerAccountTypes 全部显式声明，意外请求即用例失败（R-5）。
  * 「不发出 add/edit 请求」以捕获计数断言，而不是靠未声明请求炸出来（负向行为也要可观测）。
