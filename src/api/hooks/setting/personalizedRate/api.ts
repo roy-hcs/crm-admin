@@ -11,7 +11,7 @@
  *   ② applicableUserSettings 提交为 JSON 字符串：后端 addSave(@RequestBody) 用
  *      JSONUtil.toBean(str, ...) 解析，传对象会失败（旧页也是 JSON.stringify）。
  *
- * 契约登记状态见 PR body；静态校验见 src/test/contract/endpoints.test.ts。
+ * 契约：oracle = src/test/contract/admin-paths.json（atlas 生成物），断言 = src/test/contract/endpoints.test.ts。
  */
 import { apiFormPost, apiFormPostCustom, apiPost } from '@/api/client';
 import type { FormParams } from '@/api/client';
