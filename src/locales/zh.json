@@ -329,7 +329,12 @@
     "settled": "已结算",
     "unsettled": "待结算",
     "invalidAmountRange": "金额区间有误",
-    "amountRange": "金额区间"
+    "amountRange": "金额区间",
+    "SELECT_USER": "选择用户",
+    "noData": "暂无数据",
+    "view": "查看",
+    "CLEAR": "清除",
+    "amount": "数额"
   },
   "home": {
     "DataOverview": "数据总览",
@@ -921,6 +926,12 @@
     "menuType": "菜单类型",
     "orderNum": "显示排序",
     "icon": "菜单图标",
+    "target": "打开方式",
+    "targetOptions": {
+      "1": "页签",
+      "2": "新窗口"
+    },
+    "permission": "控制器中定义的权限标识，如：@RequiresPermissions(\"\")",
     "iconPicker": {
       "placeholder": "请选择图标",
       "trigger": "选择图标",
@@ -928,13 +939,7 @@
       "empty": "无匹配图标",
       "total": "共 {{total}} 个图标",
       "truncated": "仅显示前 {{shown}} 个，输入关键词继续筛选（共 {{total}} 个）"
-    },
-    "target": "打开方式",
-    "targetOptions": {
-      "1": "页签",
-      "2": "新窗口"
-    },
-    "permission": "控制器中定义的权限标识，如：@RequiresPermissions(\"\")"
+    }
   },
   "CRMUserOperationsLogsPage": {
     "title": "CRM用户操作日志"
@@ -2911,7 +2916,8 @@
     "parameterFillMethodTips": "修改参数填写方式将会清空所有用户已填写的返佣参数",
     "paramFillTypeOptions": {
       "1": "Basic方式",
-      "2": "级差方式"
+      "2": "级差方式",
+      "3": "灵活独立定佣"
     },
     "paramsNotMethod": "参数未填返佣方案",
     "notFillTypeOptions": {
@@ -2932,7 +2938,52 @@
     "emptyAncestorError": "上级未输入返佣参数时，下级不能输入",
     "exceedAncestorError": "下级返佣参数不能大于上级返佣参数",
     "modifyTotalRebateWarning": "修改返佣总值将会清空已填写的下级代理参数，确定要修改吗？",
-    "maxTwoDecimalPlaces": "最多保留两位小数"
+    "maxTwoDecimalPlaces": "最多保留两位小数",
+    "paramFillTypeTip1": "逐个填写代理实际获得的返佣参数，同一代理节点在各链路中共用一个值",
+    "paramFillTypeTip2": "按上下级递减填写额度；末级代理获得自身参数，上级获得与下级的级差",
+    "paramFillTypeTip3": "为每位代理单独配置本人及各级上级的实得返佣参数。合计不得超过本链路上限，填 0 或留空表示该代理在这条链路不返佣",
+    "chain": {
+      "config": "链路配置",
+      "configYes": "已配置",
+      "configNo": "未配置",
+      "editTitle": "编辑链路参数",
+      "limit": "返佣上限",
+      "limitPlaceholder": "请输入",
+      "headTip": "从最高级逐级向下至当前代理",
+      "sum": "链路合计",
+      "empty": "未找到可配置的代理链路",
+      "nodeUpLevel": "向上第 {{n}} 级",
+      "nodeDirect": "直属上级",
+      "nodeCurrent": "当前级",
+      "save": "保存参数",
+      "sumExceeds": "链路合计超过返佣上限",
+      "valuePlaceholder": "留空为 0",
+      "modeTag": "自定义参数 · 灵活",
+      "idLabel": "ID",
+      "totalEmpty": "请填写返佣总值",
+      "totalNegative": "返佣总值需大于0",
+      "valueNegative": "返佣参数需大于0",
+      "ruleLabel": "返佣规则：",
+      "searchPlaceholder": "搜索返佣规则名称",
+      "set": "设置",
+      "unitAmount": "数额",
+      "unitPoints": "点",
+      "unitPerLot": "每手",
+      "unitPerOrder": "每订单",
+      "unitPerContract": "每合约",
+      "faqTitle": "常见问题",
+      "faqIntro": "灵活独立定佣按客户关系链返佣。每位代理都有一条由本人和各级上级组成的链路，需分别配置。",
+      "faqQ1": "一笔交易按哪条链路返佣？",
+      "faqA1": "先确定交易归属的代理，再按该代理的链路返佣。链路包含当前代理和沿客户关系向上找到的各级代理，每个人的参数就是他在这条链路中实际获得的返佣参数。",
+      "faqQ2": "如何配置一条或多条链路？",
+      "faqA2": "1、在代理列表找到要配置的代理，点击“编辑”。弹窗从最高级排到当前代理，底部标有“当前代理”。\n2、填写本条链路的返佣上限，再设置每位代理的实得参数。返佣上限须不小于 0，填写参数须为非负数，最多保留两位小数，合计不能超过上限。\n3、点击“保存参数”。要同时配置多位代理，可用“批量设置”切换卡片或列表填写，再点击“保存”所有修改。",
+      "faqQ3": "中间一级填 0 或留空，会影响上级吗？",
+      "faqA3": "填 0 或留空，都表示该代理在本条链路不返佣，链路会继续向上计算。比如从最高级到当前级依次填 3、留空、2，最高级拿 3，当前级拿 2，中间级不返佣。",
+      "faqQ4": "同一代理在不同链路的参数可以不同吗？",
+      "faqA4": "可以。每条链路单独配置和结算。同一代理在一条链路里填 3，在另一条链路里可以填 5 或留空。修改其中一条，只影响归属到该链路的交易。",
+      "faqQ5": "整条链路还没配置怎么办？",
+      "faqA5": "未保存配置的链路不会套用其他链路的参数。请先为对应代理保存这条链路的配置。客户关系变化后，请重新核对涉及到的链路。"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -3301,12 +3352,12 @@
     "sellRateRise": "卖出汇率上浮",
     "sellRateRisePlaceholder": "请输入卖出汇率上浮，不超过100的2位小数正数",
     "outRate": "卖出汇率",
-    "rateInvalid": "请输入正数，最多 5 位小数",
     "fetchLatestPrice": "获取最新价格",
     "latestPriceNeedPair": "该汇率缺少币种信息，无法获取市场价格",
     "latestPriceSuccess": "汇率已更新",
     "latestPriceError": "获取市场价格失败",
     "deleteConfirm": "确定删除该汇率吗？",
+    "rateInvalid": "请输入正数，最多 5 位小数",
     "tabRegular": "常规汇率",
     "tabPersonalized": "个性化汇率",
     "personalized": {
@@ -4078,6 +4129,120 @@
     "totalCount": "累计出金笔数",
     "totalAmount": "累计出金金额",
     "receiveAccount": "收款账户"
+  },
+  "user": {
+    "reabte": {
+      "setting": {
+        "template1": "请输入佣金参数",
+        "template2": "平级",
+        "template3": "不返佣",
+        "template4": "固定返佣",
+        "template5": "获取下级佣金%",
+        "template8": "请选择佣金参数",
+        "template10": "查看完整上级",
+        "template11": "上级",
+        "template12": "查看详情",
+        "template13": "关闭",
+        "template14": "请选择返佣层级",
+        "template15": "未知层级",
+        "template16": "点",
+        "template17": "手",
+        "template18": "订单",
+        "template19": "请选择上级",
+        "template22": "越级",
+        "template23": "限定",
+        "template24": "代",
+        "template25": "合约",
+        "template9": "查看",
+        "times": "次"
+      }
+    },
+    "attribution": {
+      "and": {
+        "origin": "归属与来源"
+      }
+    },
+    "recommended": {
+      "source": "推荐来源",
+      "sourceTip": "选择上级可用的推广链接后会自动生成新的推荐来源/邀请码覆盖(30天内仅可调整3次)"
+    },
+    "register": {
+      "source": "注册来源",
+      "sourceTip": "注册来源为账户初始注册时来源禁止修改"
+    }
+  },
+  "front": {
+    "crm": {
+      "user": {
+        "b": "上级：",
+        "info": {
+          "i": "返佣设置"
+        }
+      }
+    },
+    "promote": {
+      "link": {
+        "o": "交易返佣",
+        "p": "手续费返佣",
+        "q": "入金返佣",
+        "r": "返佣层级：",
+        "s": "返佣模板"
+      }
+    },
+    "id": "序号",
+    "name": "姓名：",
+    "phone": "手机号：",
+    "email": "邮箱："
+  },
+  "crm": {
+    "rebate": {
+      "commissionGroup": "佣金组",
+      "commission": {
+        "limit": "上限：",
+        "uper": {
+          "empty": "上级未设置，请先设置上级参数"
+        },
+        "customer": {
+          "value": {
+            "negative": "返佣参数需大于0"
+          },
+          "rebate": {
+            "value": "返佣参数"
+          }
+        }
+      }
+    },
+    "user": {
+      "setting": {
+        "rebate": {
+          "tip": {
+            "title": "确定修改返佣设置吗？",
+            "desc": "当前用户未设置下级用户关联的佣金组，确定后将取消下级用户相对应的佣金组"
+          }
+        }
+      }
+    }
+  },
+  "role": {
+    "source": {
+      "i": "不能选择自己",
+      "j": "不能选择自己的下级"
+    }
+  },
+  "sys": {
+    "common": {
+      "level": "级"
+    }
+  },
+  "background": {
+    "conditional": {
+      "selection": "请选择"
+    }
+  },
+  "agency": {
+    "verify": {
+      "info": "代理信息"
+    }
   },
   "countryPage": {
     "title": "国家管理",

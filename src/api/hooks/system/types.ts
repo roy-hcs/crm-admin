@@ -825,6 +825,9 @@ export type CrmUserInfo = {
     crmUser: CrmUser;
     lastLogininfor: OperationsLogsItem;
     userLanguage: string | null;
+    /** 上级展示文案「姓名 (showId)」（setUserInfo 注入） */
+    userInviter?: string;
+    userInviterName?: string;
   };
 };
 export interface CrmUserWalletItem {

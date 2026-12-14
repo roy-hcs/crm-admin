@@ -78,6 +78,8 @@ export type CrmUserItem = BaseEntity & {
   tags: string;
   walletCurrencies: string | null;
   vipId: string | null;
+  /** getUserInfo(setUserInfo) 注入：推荐来源原始值（code/链接 id，提交与回显选中用）；展示文案在 source 字段 */
+  sourceText?: string;
   points: string | null;
   shortCode: string | null;
   userName: string;

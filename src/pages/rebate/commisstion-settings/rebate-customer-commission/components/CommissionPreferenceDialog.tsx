@@ -87,7 +87,13 @@ export const CommissionPreferenceDialog = () => {
     const normalizedValues = {
       ...values,
       paramFillType: values.commissionType === '2' ? values.paramFillType : '',
-      notFillType: values.commissionType === '2' ? values.notFillType : '',
+      // 灵活独立定佣(paramFillType=3)下「参数未填返佣方案」不适用，前后端双重兜底强制视为参数=0
+      notFillType:
+        values.commissionType === '2'
+          ? values.paramFillType === '3'
+            ? '2'
+            : values.notFillType
+          : '',
       agentEdit:
         values.commissionType === '2' && values.paramFillType === '2' ? values.agentEdit : '',
       editLevel:
@@ -185,37 +191,54 @@ export const CommissionPreferenceDialog = () => {
 
         {commissionTypeValue === '2' && (
           <div>
-            <FormSwitchGroup
-              className="py-6"
-              name="paramFillType"
-              label={t('commissionRebateSettings.parameterFillMethod')}
-              switchItems={[
-                {
-                  value: '1',
-                  label: t('commissionRebateSettings.paramFillTypeOptions.1'),
-                },
-                {
-                  value: '2',
-                  label: t('commissionRebateSettings.paramFillTypeOptions.2'),
-                },
-              ]}
-            />
+            {/* 标题/提示/按钮组上下结构（tip 文案长，label 同行会挤压换行） */}
+            <div className="py-6">
+              <div className="text-sm font-medium">
+                {t('commissionRebateSettings.parameterFillMethod')}
+              </div>
+              <div className="text-muted-foreground mt-1 text-xs leading-4">
+                {paramFillTypeValue === '1' && t('commissionRebateSettings.paramFillTypeTip1')}
+                {paramFillTypeValue === '2' && t('commissionRebateSettings.paramFillTypeTip2')}
+                {paramFillTypeValue === '3' && t('commissionRebateSettings.paramFillTypeTip3')}
+              </div>
+              <FormSwitchGroup
+                className="mt-3"
+                name="paramFillType"
+                switchItems={[
+                  {
+                    value: '1',
+                    label: t('commissionRebateSettings.paramFillTypeOptions.1'),
+                  },
+                  {
+                    value: '2',
+                    label: t('commissionRebateSettings.paramFillTypeOptions.2'),
+                  },
+                  {
+                    value: '3',
+                    label: t('commissionRebateSettings.paramFillTypeOptions.3'),
+                  },
+                ]}
+              />
+            </div>
 
-            <FormSwitchGroup
-              className="py-6"
-              name="notFillType"
-              label={t('commissionRebateSettings.paramsNotMethod')}
-              switchItems={[
-                {
-                  value: '1',
-                  label: t('commissionRebateSettings.notFillTypeOptions.1'),
-                },
-                {
-                  value: '2',
-                  label: t('commissionRebateSettings.notFillTypeOptions.2'),
-                },
-              ]}
-            />
+            {/* 灵活独立定佣(paramFillType=3)下「参数未填返佣方案」不适用（提交时强制视为参数=0） */}
+            {paramFillTypeValue !== '3' && (
+              <FormSwitchGroup
+                className="py-6"
+                name="notFillType"
+                label={t('commissionRebateSettings.paramsNotMethod')}
+                switchItems={[
+                  {
+                    value: '1',
+                    label: t('commissionRebateSettings.notFillTypeOptions.1'),
+                  },
+                  {
+                    value: '2',
+                    label: t('commissionRebateSettings.notFillTypeOptions.2'),
+                  },
+                ]}
+              />
+            )}
 
             {paramFillTypeValue === '2' && (
               <div>

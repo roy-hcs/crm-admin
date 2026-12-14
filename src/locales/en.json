@@ -310,7 +310,12 @@
     "downloadLink": "Download link",
     "downloadManagement": "Download management",
     "icon": "icon",
-    "deleteConfirm": "Are you sure you want to delete this {{field}}?"
+    "deleteConfirm": "Are you sure you want to delete this {{field}}?",
+    "SELECT_USER": "Select user",
+    "noData": "No data",
+    "view": "View",
+    "CLEAR": "Clear",
+    "amount": "Amount"
   },
   "home": {
     "AccountOverview": "Account opening overview",
@@ -1567,6 +1572,11 @@
     "target": "Target",
     "orderNum": "Order",
     "icon": "Icon",
+    "permission": "Permission identifier defined in the controller, such as: @RequiresPermissions(\"\")",
+    "targetOptions": {
+      "1": "tab",
+      "2": "new window"
+    },
     "iconPicker": {
       "placeholder": "Please select icon",
       "trigger": "Select icon",
@@ -1574,11 +1584,6 @@
       "empty": "No matching icons",
       "total": "{{total}} icons in total",
       "truncated": "Showing first {{shown}} of {{total}} icons, type a keyword to narrow down"
-    },
-    "permission": "Permission identifier defined in the controller, such as: @RequiresPermissions(\"\")",
-    "targetOptions": {
-      "1": "tab",
-      "2": "new window"
     }
   },
   "paymentLogsPage": {
@@ -2889,7 +2894,8 @@
     },
     "paramFillTypeOptions": {
       "1": "Basic mode",
-      "2": "step difference method"
+      "2": "step difference method",
+      "3": "Flexible independent commission"
     },
     "parameterFillMethod": "Parameter filling method",
     "parameterFillMethodTips": "Modifying the parameter filling method will clear all rebate parameters filled in by users.",
@@ -2911,7 +2917,52 @@
     "viewGenerations": "Can view algebra (optional)",
     "viewGenerationsPlaceholder": "0-99 (no limit if not configured)",
     "viewSubordinate": "Check the lower level rebate parameters",
-    "viewSubordinateDesc": "The agent can view the parameters of the lower-level agent on the user side"
+    "viewSubordinateDesc": "The agent can view the parameters of the lower-level agent on the user side",
+    "chain": {
+      "config": "Chain configuration",
+      "configYes": "Configured",
+      "configNo": "Not configured",
+      "editTitle": "Edit chain parameters",
+      "limit": "Rebate cap",
+      "limitPlaceholder": "Enter",
+      "headTip": "From the highest level down to the current agent",
+      "sum": "Chain total",
+      "empty": "No configurable agent chain found",
+      "nodeUpLevel": "{{n}} level(s) up",
+      "nodeDirect": "Direct upline",
+      "nodeCurrent": "Current level",
+      "save": "Save parameters",
+      "sumExceeds": "Chain total exceeds the rebate cap",
+      "valuePlaceholder": "Leave empty for 0",
+      "modeTag": "Custom · Flexible",
+      "idLabel": "ID",
+      "totalEmpty": "Please enter the total rebate",
+      "totalNegative": "Total rebate must be greater than 0",
+      "valueNegative": "Rebate parameter must be greater than 0",
+      "ruleLabel": "Rebate rule: ",
+      "searchPlaceholder": "Search rule name",
+      "set": "Set up",
+      "unitAmount": "Amount",
+      "unitPoints": "pts",
+      "unitPerLot": "/lot",
+      "unitPerOrder": "/order",
+      "unitPerContract": "/contract",
+      "faqTitle": "FAQ",
+      "faqIntro": "Flexible independent commission rebates by client relationship chain. Each agent has a chain consisting of themselves and all upline agents, which must be configured separately.",
+      "faqQ1": "Which chain is used for rebating a trade?",
+      "faqA1": "First determine the agent the trade belongs to, then rebate along that agent's chain. The chain includes the current agent and all agent levels found going up the client relationship; each person's parameter is the rebate parameter they actually receive in this chain.",
+      "faqQ2": "How to configure one or more chains?",
+      "faqA2": "1. Find the agent to configure in the agent list and click \"Edit\". The dialog is ordered from the highest level down to the current agent, marked \"Current level\" at the bottom.\n2. Fill in the rebate cap of this chain, then set each agent's actual parameter. The cap must be no less than 0, parameters must be non-negative, keep at most two decimal places, and the total must not exceed the cap.\n3. Click \"Save parameters\".",
+      "faqQ3": "If a middle level is 0 or left empty, does it affect the upline?",
+      "faqA3": "Filling 0 or leaving empty means the agent gets no rebate in this chain, and the chain continues to be calculated upward. For example, filling 3, empty, 2 from the highest to the current level: the highest gets 3, the current gets 2, the middle gets none.",
+      "faqQ4": "Can the same agent have different parameters in different chains?",
+      "faqA4": "Yes. Each chain is configured and settled separately. The same agent can fill 3 in one chain and 5 or empty in another. Modifying one chain only affects trades attributed to that chain.",
+      "faqQ5": "What if a whole chain is not configured yet?",
+      "faqA5": "A chain without saved configuration will not adopt parameters from other chains. Save the chain configuration for the corresponding agent first. After client relationships change, please re-check the involved chains."
+    },
+    "paramFillTypeTip1": "Fill in the rebate parameter each agent actually receives; the same agent node shares one value across all chains",
+    "paramFillTypeTip2": "Fill in amounts decreasing from upline to downline; the last-level agent receives its own parameter and the upline receives the difference",
+    "paramFillTypeTip3": "Configure the actual rebate parameters of each agent and their upline separately. The total must not exceed this chain's cap; filling 0 or leaving empty means the agent gets no rebate in this chain"
   },
   "dashboard": {
     "agreementSetting": "Protocol settings",
@@ -3301,12 +3352,12 @@
     "sellRateRise": "Sell Rate Rise",
     "sellRateRisePlaceholder": "Enter sell rate rise, positive number up to 100 with 2 decimals",
     "outRate": "Sell Rate",
-    "rateInvalid": "Enter a positive number with at most 5 decimals",
     "fetchLatestPrice": "Fetch Latest Price",
     "latestPriceNeedPair": "This rate has no currency pair, so the market price cannot be fetched",
     "latestPriceSuccess": "Exchange rate updated",
     "latestPriceError": "Failed to fetch market price",
     "deleteConfirm": "Are you sure to delete this exchange rate?",
+    "rateInvalid": "Enter a positive number with at most 5 decimals",
     "tabRegular": "Regular Rate",
     "tabPersonalized": "Personalized Rate",
     "personalized": {
@@ -4078,6 +4129,120 @@
     "totalCount": "Total withdrawals",
     "totalAmount": "Total withdrawal amount",
     "receiveAccount": "Receiving account"
+  },
+  "user": {
+    "reabte": {
+      "setting": {
+        "template1": "Enter commission parameter",
+        "template2": "Peer level",
+        "template3": "No rebate",
+        "template4": "Fixed rebate",
+        "template5": "Get subordinates commission %",
+        "template8": "Select commission parameter",
+        "template10": "View full upline",
+        "template11": "Upline",
+        "template12": "View details",
+        "template13": "Close",
+        "template14": "Select rebate level",
+        "template15": "Unknown level",
+        "template16": "pts",
+        "template17": "/lot",
+        "template18": "/order",
+        "template19": "Select upline",
+        "template22": "Skip level",
+        "template23": "Limited to",
+        "template24": "generations",
+        "template25": "/contract",
+        "template9": "View",
+        "times": "times"
+      }
+    },
+    "attribution": {
+      "and": {
+        "origin": "Attribution & Source"
+      }
+    },
+    "recommended": {
+      "source": "Recommended source",
+      "sourceTip": "Selecting an available promotion link of the upline will automatically generate a new recommended source / invitation code (can only be adjusted 3 times within 30 days)"
+    },
+    "register": {
+      "source": "Registration source",
+      "sourceTip": "The registration source is the original source at registration and cannot be modified"
+    }
+  },
+  "front": {
+    "crm": {
+      "user": {
+        "b": "Upline:",
+        "info": {
+          "i": "Rebate settings"
+        }
+      }
+    },
+    "promote": {
+      "link": {
+        "o": "Trading rebate",
+        "p": "Fee rebate",
+        "q": "Deposit rebate",
+        "r": "Rebate level:",
+        "s": "Rebate template"
+      }
+    },
+    "id": "No.",
+    "name": "Name:",
+    "phone": "Mobile:",
+    "email": "Email:"
+  },
+  "crm": {
+    "rebate": {
+      "commissionGroup": "Commission Group",
+      "commission": {
+        "limit": "Cap: ",
+        "uper": {
+          "empty": "Upline not set, please set the upline parameter first"
+        },
+        "customer": {
+          "value": {
+            "negative": "Rebate parameter must be greater than 0"
+          },
+          "rebate": {
+            "value": "Rebate parameter"
+          }
+        }
+      }
+    },
+    "user": {
+      "setting": {
+        "rebate": {
+          "tip": {
+            "title": "Are you sure you want to modify the rebate settings?",
+            "desc": "The current user has commission groups associated by subordinate users unset; confirming will cancel the corresponding commission groups of the subordinates"
+          }
+        }
+      }
+    }
+  },
+  "role": {
+    "source": {
+      "i": "Cannot select yourself",
+      "j": "Cannot select your own downline"
+    }
+  },
+  "sys": {
+    "common": {
+      "level": "L"
+    }
+  },
+  "background": {
+    "conditional": {
+      "selection": "Select"
+    }
+  },
+  "agency": {
+    "verify": {
+      "info": "Agent info"
+    }
   },
   "countryPage": {
     "title": "Country Management",

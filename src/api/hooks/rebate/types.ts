@@ -687,3 +687,80 @@ export type EditCustomerCommissionDetailParams = {
   userId: string;
   arr: EditCustomerCommissionDetailParamsItem[];
 };
+
+// ---------------------------------------------------------------------------
+// 链式返佣（灵活独立定佣 paramFillType=3，CAP-32160/drift-10）
+// ---------------------------------------------------------------------------
+
+/** 链路节点（chainDetail.nodes 元素；chain_json 序列化同构，顶层→本人顺序） */
+export type ChainNodeItem = {
+  userId: string;
+  rebateTraderId?: string | null;
+  showId?: string | null;
+  lastName?: string | null;
+  name?: string | null;
+  email?: string | null;
+  rebateLevelId?: string | null;
+  rebateLevel?: number | null;
+  rebateLevelName?: string | null;
+  /** 0=本人，1=直属上级，2=向上第2级…… */
+  topOffset?: number | null;
+  current?: boolean;
+  /** 实得返佣参数（历史名 rebateValue 已于 a429d68ed2 全链路改名 commissionValue） */
+  commissionValue?: number | null;
+  inviter?: string | null;
+};
+
+/** GET /system/crmRebateCustomerCommission/chainDetail 响应数据 */
+export type ChainSettingData = {
+  anchorUserId: string;
+  traderId: string;
+  totalRebate: number | null;
+  configured: boolean;
+  nodes: ChainNodeItem[];
+};
+
+export type ChainSettingRes = {
+  code: number;
+  msg?: string;
+  data: ChainSettingData;
+};
+
+/** POST /system/crmRebateCustomerCommission/saveChain 载荷（operator/paramFillType 由后端注入） */
+export type SaveChainParams = {
+  anchorUserId: string;
+  traderId: string;
+  totalRebate: number;
+  nodes: {
+    userId: string;
+    commissionValue: number;
+  }[];
+};
+
+/** POST /system/crmRebateCustomerCommission/chainList 行（锚点代理 + 活动链路配置） */
+export type ChainCommissionItem = {
+  userId: string | null;
+  rebateTraderId: string | null;
+  rebateValue: number | null;
+  totalRebate: number | null;
+  rebateType: number | null;
+  /** 非空即已配置链路 */
+  chainJson: string | null;
+  lastName: string | null;
+  name: string | null;
+  showId: string | null;
+  email: string | null;
+  rebateLevelId: string | null;
+  rebateLevel: number | null;
+  rebateLevelName: string | null;
+  fullName?: string | null;
+  paramFillType?: number | null;
+};
+
+export type ChainListRes = BasicRes<ChainCommissionItem>;
+
+export type ChainListParams = BasicParams & {
+  rebateTraderId?: string;
+  name?: string;
+  email?: string;
+};

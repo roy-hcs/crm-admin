@@ -26,6 +26,7 @@ import { REBATE_MODEL_SETTING } from '@/lib/constant';
 import { RrhStatusAlert } from '@/components/common/RrhStatusAlert';
 import { AddTradingRebateSettingButton } from './components/AddTradingRebateSettingButton';
 import { EditTradingRebateSettingDialog } from './components/EditTradingRebateSettingDialog';
+import { CommissionPreferenceDialog } from '../commisstion-settings/rebate-customer-commission/components/CommissionPreferenceDialog';
 import { RrhDeleteAlert } from '@/components/common/RrhDeleteAlert';
 import { useGetDealAccountGroupList } from '@/api/hooks/account';
 import { RrhButton } from '@/components/common/RrhButton';
@@ -380,6 +381,8 @@ export const TradingRebateSettingsPage = () => {
               languageList={languageList}
               dealAccountGroupListRes={dealAccountGroupListRes}
             />
+            {/* 佣金方案偏好设置入口（CAP-31887：从佣金设置页外移至交易返佣设置工具栏） */}
+            <CommissionPreferenceDialog />
             {rebateModelSetting === 1 && (
               <RrhButton
                 variant="outline"
