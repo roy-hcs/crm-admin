@@ -16,7 +16,6 @@
 >   KB-crm-e2e 跨仓边界）、
 >   `.claude/rules/component-construction.md`（组件构造）、
 >   `docs/COMMENT-CONVENTIONS.md`（注释规范）、
->   `docs/REACT-TEST-INFRA-CHECKLIST.md`（十三条红线 / A–D 裁定 / 门禁原则）、
 >   `docs/TASK-CARD-TEMPLATE.md`（分工 / 12 行指令 / JSON 差值）、
 >   `docs/VERIFY-BATCH-TEMPLATE.json`（新批次起点 / 字段说明）、
 >   `docs/DECISION-VERIFY-OPTIONAL-FIELDS.md`（B1 拍板单 / 回归卡）。

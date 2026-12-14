@@ -4,7 +4,7 @@ import { renderWithProviders } from '@/test/utils/render';
 import { Button } from './button';
 
 /**
- * 示例用例（RTL 渲染，REACT-TEST-INFRA-CHECKLIST.md §5）。
+ * 示例用例（RTL 渲染，P0 起步示例）。
  * 目标：验证 renderWithProviders + jsdom + setup 链路可用；
  * Button 为零请求组件，不触发 MSW 未声明请求。
  */

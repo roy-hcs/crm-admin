@@ -6,7 +6,6 @@
 > **上位文件（引用不复制，冲突以其为准）**：`docs/TEST-CONVENTIONS.md §2`（不可协商纪律）、
 > `docs/TASK-CARD-TEMPLATE.md`（分工 / 覆盖表 / JSON 差值 /
 > 12 行指令 / 停机条件 / 回执）、
-> `docs/REACT-TEST-INFRA-CHECKLIST.md §0 §3`（十三条红线 / A–D 裁定）、
 > `scripts/verify-<batch>.json`（本批判卷基线）、`docs/react-test-plan.md`（现行体系方案）。
 > **裁定依据**：`crm-knowledge/docs/DECISION-REQUEST-REACT-ADMIN.md`（C1/C2/C3 全 A）。
 

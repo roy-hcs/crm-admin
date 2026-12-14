@@ -4,9 +4,8 @@
 > `crm-admin` 内、能用 `pnpm test` 判卷的批次（P0 起）。
 > **跨仓 / 非 vitest 批次不适用本模板的 JSON 差值**：如
 > **A0**（扩 atlas 源仓，11-13 已执行完毕）用独立只读判卷器；别把跨仓改动塞进
-> `verify-<batch>.json`。上位文件：`docs/REACT-TEST-INFRA-CHECKLIST.md`（§0 十三条红线、§3
-> A–D 裁定、§6 门禁原则）——
-> **不复制、不重写，直接引用**；冲突以清单 + 本批 JSON 配置为准。原 P1 执行单（已随 2026-12-14 文档清理删除）**不再作为后续批次的模板**。原 P0 返工执行单（2026-12-14 文档清理已删，git 历史可查）旧指令永久作废，勿重发。
+> `verify-<batch>.json`。上位文件：`docs/TEST-CONVENTIONS.md`（§2 写用例 / 改判据纪律、§3 跨仓边界）——
+> **不复制、不重写，直接引用**；冲突以真源 + 本批 JSON 配置为准。原 P1 执行单（已随 2026-12-14 文档清理删除）**不再作为后续批次的模板**。原 P0 返工执行单（2026-12-14 文档清理已删，git 历史可查）旧指令永久作废，勿重发。
 
 ---
 
@@ -79,9 +78,9 @@ marker 空格数不符、工作区检查须在跑命令之前判），均已固�
 
 ### 1.3 可直接复制的指令（约 12 行）
 
-> 读 `docs/REACT-TEST-INFRA-CHECKLIST.md` §0 /
-> §3、`docs/TASK-CARD-TEMPLATE.md`、 `scripts/verify-<batch>.json`
-> 与本批覆盖表。**红线十三条以清单为准，本指令不重复**。按覆盖表写用例，只落盘
+> 读 `docs/TEST-CONVENTIONS.md` §2 / §3、`docs/TASK-CARD-TEMPLATE.md`、
+> `scripts/verify-<batch>.json`
+> 与本批覆盖表。**纪律以真源为准，本指令不重复**。按覆盖表写用例，只落盘
 > `allowedNewStatus`
 > 里的文件；实现文件只允许即改即还原的变异。撞到环境 / 口径问题就**停机回报**，带原始输出，不要自行换方案、不要猜业务口径。做完跑
 > `node scripts/verify-test-batch.mjs --config scripts/verify-<batch>.json`，把门禁 stdout 贴进回执后停机。**门禁 exit

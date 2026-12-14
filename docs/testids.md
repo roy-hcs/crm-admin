@@ -121,3 +121,18 @@ P3a 阶段曾缺 `add` / `edit` / `checkNameUnique` / `checkCodeUnique` /
 > ⚠️ **注释写法纪律**：`endpoints.test.ts` 的 `FN_RE` 对整份 `src`
 > 文本扫描且**不剥离注释**，所以 `src`
 > 下任何注释都不要写出「API 函数名 + 左括号」的形态（会被当成新调用点，改变 641 这个计数）。文档文件（docs/）不在扫描范围内，不受此限。
+
+## 7. testid 命名契约（全仓通用；原执行清单 §7，2026-12-14 迁入）
+
+```
+${域}-${元素}-${类型}
+类型 ∈ field | button | link | screen | list | dialog | item | trigger | option
+```
+
+- 推广权限包页前缀 `spread-perm-`：如 `spread-perm-name-field`、
+  `spread-perm-submit-button`、`spread-perm-list`、`spread-perm-reset-button`、
+  `spread-perm-server-trigger`。
+- 本仓先登记本文件；**不要自己写进
+  `crm-e2e/contracts/testids.json`**（那份由 crm-e2e 侧按 A4 裁定后生成，挂账见
+  `docs/DECISION-LOG.md`）。
+- 动态列表项用模板拼接，清单里只记前缀。

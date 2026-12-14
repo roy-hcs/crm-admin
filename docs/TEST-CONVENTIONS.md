@@ -55,6 +55,14 @@
   是刻意选择（纯 hook，不需要 QueryClient / Router / i18n）；③
   `client.flatten.test.tsx` 用 `.tsx` 是 P1 拍板 B 需要 jsdom 提供 base
   URL。**禁止一刀切把合规用例「修」成红，也禁止后来者删掉例外。**
+- **工具链与交付边界（原执行清单红线 R-10 / R-11 /
+  §6 第 7 条，2026-12-14 吸收）**：不改 pnpm 全局配置、不用
+  `--no-frozen-lockfile`、不手动删 `node_modules`、不 `CI=true` 重建、不改
+  `pnpm-lock.yaml`；`packageManager`
+  一次性写入授权已用掉（A6 闭环）。工具链异常 = **停机回报**，不把 `pnpm`
+  包装层 exit
+  1 当「基线本来是红的」。**L1~L3 绿 ≠ 浏览器可用**：浏览器验收被 A1（测试环境 / 种子数据，挂账见
+  `docs/DECISION-LOG.md`）阻塞时，交付说明必须如实标注「未在浏览器验证」，不得声称已通过。
 - **新增用例的入口 SOP**：`docs/ADDING-TEST-CASES.md`（一套主干 + 有卡 / 无卡两入口）、`docs/NO-CARD-CASE-LEDGER.md`（无卡用例台账）。**存量用例全部无
   `kb_ref` /
   caseId，是合规默认态，不是欠账**；流程正文以手册为准，本节只挂指针。
@@ -79,8 +87,8 @@
 > `--skip-mutations`，红→绿证明义务不减（细则见 `docs/ADDING-TEST-CASES.md §1.0`
 > 与 §2）。
 
-1. **每批流程**：读 `REACT-TEST-INFRA-CHECKLIST.md §0/§3` +
-   `TASK-CARD-TEMPLATE.md` + 本批 `verify-<batch>.json` + 覆盖表，按模板 §1.3 的
+1. **每批流程**：读 `TASK-CARD-TEMPLATE.md` + 本批
+   `verify-<batch>.json` + 覆盖表，按模板 §1.3 的
    **12 行指令**执行；**门禁直接跑入库共享判据
    `scripts/verify-style.json`（零本机配置）**，只有开新批次才 = 复制上批 JSON 改差值，**不写新执行单**。分工：人定契约 / 机器判卷 / 执行者写用例 / 回执只填机器判不了的三样；人不逐格复核回执，只看 exit
    code + 裁定披露。**新增用例一律走本流程**；绕过任务卡直接补缺陷代码，是存量漂移的头号来源（盘点结论见

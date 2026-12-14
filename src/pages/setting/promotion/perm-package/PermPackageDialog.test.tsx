@@ -22,10 +22,10 @@ import { server } from '@/test/msw/server';
  * serverIds 为空（spreadPermPackage.ts:182 enabled && serverIds.length>0），
  * 其余均为手动 mutation / blur 触发——首个断言可安全落在 render 之后。
  *
- * GOLDEN-REF（2026-12-09 / 整理 #4）：本文件是 AGENTS.md §6 的 few-shot 标准件（复杂 dom / integration 标杆）。
- * 纪律全文见 AGENTS.md §6 与 docs/REACT-TEST-INFRA-CHECKLIST.md，引用不复制。
+ * GOLDEN-REF（2026-12-09 / 整理 #4）：本文件是 TEST-CONVENTIONS.md §1 的 few-shot 标准件（复杂 dom / integration 标杆）。
+ * 纪律全文见 docs/TEST-CONVENTIONS.md，引用不复制。
  * 对账判据：scripts/verify-golden.json（V10 追溯 / MUT-G3 变异）。
- * kb_ref / caseId 尚未回填（C1=A 已定通道；正式补引用须按 AGENTS.md §7 走 dry-run + 正式编号），不得自行编 ID 或补引用。
+ * kb_ref / caseId 尚未回填（C1=A 已定通道；正式补引用须按 TEST-CONVENTIONS.md §3 走 dry-run + 正式编号），不得自行编 ID 或补引用。
  */
 
 /* ── 捕获点：每条用例 beforeEach 清零 ── */

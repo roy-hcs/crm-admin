@@ -2,7 +2,7 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config';
 
 /**
- * Vitest 配置（P0 基建骨架，REACT-TEST-INFRA-CHECKLIST.md §5 / react-test-plan.md §7.2）：
+ * Vitest 配置（P0 基建骨架，react-test-plan.md §7.2）：
  * 复用 vite.config.ts 的 react 插件与 `@` alias，只叠加 test 段，不改 vite.config.ts。
  * 双环境 projects（拍板 A：DOM 环境 = jsdom ^27.4.0，不采用 happy-dom）：
  *   unit: .test.ts 结尾 → node 环境（纯函数 / 契约用例）

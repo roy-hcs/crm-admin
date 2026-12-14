@@ -3,9 +3,9 @@
 > ✅ **状态：11-13 13:35 放行 → 16:20 人审验收通过**（门禁
 > `14/14 PASS / exit 0`）。
 > **§6 指令已执行完毕、勿重发**；人审独立复核（含首次 13/14 的成因与白名单裁定待办）见
-> **§9**。上位：`docs/REACT-TEST-INFRA-CHECKLIST.md`
-> §0/§3/§5（**v1.11**）、`docs/TASK-CARD-TEMPLATE.md`；判卷配置
-> `scripts/verify-p2.json`。红线十三条、A–D 裁定**不复制只引用**；冲突以清单 + 本卡 +
+> **§9**。上位：`docs/TEST-CONVENTIONS.md`
+> §2/§3、`docs/TASK-CARD-TEMPLATE.md`；判卷配置
+> `scripts/verify-p2.json`。纪律**不复制只引用**；冲突以真源 + 本卡 +
 > JSON 为准。
 
 ---

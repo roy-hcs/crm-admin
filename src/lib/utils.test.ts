@@ -12,7 +12,7 @@ import {
 } from '@/lib/utils';
 
 /**
- * 示例用例（node 纯函数，REACT-TEST-INFRA-CHECKLIST.md §5）。
+ * 示例用例（node 纯函数，P0 起步示例）。
  * 覆盖点对应 react-test-plan.md §8 #4 的 normalizeTimeByPrecision 一角；
  */
 describe('normalizeTimeByPrecision（P0 node 纯函数示例）', () => {
