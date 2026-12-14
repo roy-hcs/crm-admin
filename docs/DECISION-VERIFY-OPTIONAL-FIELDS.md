@@ -1,7 +1,7 @@
 # 拍板单 B1 · 判据环境指纹可选化 + 共享判据入库
 
 > 状态：**已裁定并执行**（2026-12-10）。放行依据 = 使用者「提交 commit，然后开始方案 b」；上一轮已给出 A/B/C 三条路径与代价，使用者选「先做 A，B 另立一轮」，本轮即该轮。本文是裁定留痕 + 回归卡，不是新规范；纪律全文仍以
-> `AGENTS.md §6` 为准。
+> `docs/TEST-CONVENTIONS.md §2` 为准。
 
 ## 一、编号与状态
 
@@ -19,9 +19,9 @@ lint 告警数）当成**必填判据**，导致：① 同事 clone 后必须自
 
 ## 三、为什么停机
 
-`AGENTS.md §6 第 4 条`：「绿必须能被改红：变异走『改实现 → 红 → 还原 → 绿 →
-`git diff`
-为空』闭环；**判据变更须『单独放行 + 回归卡 + 变异红→绿』**」。`§6 第 5 条`「边界只增不减」。agent 无权自行放宽判据，须人裁定「跳过等值比较」是否属于减边界。
+`docs/TEST-CONVENTIONS.md §2`
+第 4 条：「绿必须能被改红：变异走『改实现 → 红 → 还原 → 绿 → `git diff`
+为空』闭环；**判据变更须『单独放行 + 回归卡 + 变异红→绿』**」。同节第 5 条「边界只增不减」。agent 无权自行放宽判据，须人裁定「跳过等值比较」是否属于减边界。
 
 ## 四、事实证据（逐字原文 + 可定向地址）
 
@@ -80,7 +80,9 @@ typecheck、`V4` coverage、`V5` lint 的 exit code 与 errors、`V9`
 4. `docs/VERIFY-BATCH-TEMPLATE.json`：改定位为「新批次复制起点 + 字段说明」，删五个本机字段，`_fillGuide`
    把四个字段从「必填」改为「可选」并写明跳过时保留什么；本身也可直接 `--config`
    执行。
-5. 入口指针：`AGENTS.md §0 / §5 / §6 / §9`、`TASK-CARD-TEMPLATE.md §1.2`、`ADDING-TEST-CASES.md §2`、`admin-add-testcase`
+5. 入口指针：`AGENTS.md`（当时 §0 / §5 / §6 / §9；2026-12-14 整理后测试纪律在
+   `docs/TEST-CONVENTIONS.md`、台账在
+   `docs/DECISION-LOG.md`）、`TASK-CARD-TEMPLATE.md §1.2`、`ADDING-TEST-CASES.md §2`、`admin-add-testcase`
    skill 主本 + `.claude`
    逐字副本，统一改为「默认直接跑入库共享判据；只有开新批次才复制模板改差值」。
 

@@ -160,4 +160,4 @@ KB 侧 `case.md` 的 `target` 三分保留作**语义标签**；本仓执行层�
   `renderWithProviders`，2 个刻意例外），
   **不按 target 分流**，也不要给存量用例补 target 字段。
 - 裁定记录：`D:/projects/crm-knowledge/docs/DECISION-REQUEST-REACT-ADMIN.md`；完整通道口径见本仓
-  `AGENTS.md §7`。
+  `docs/TEST-CONVENTIONS.md §3`。

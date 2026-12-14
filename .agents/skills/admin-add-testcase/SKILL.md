@@ -7,7 +7,7 @@ description: crm-admin 新增 vitest 用例 SOP 编排。
 
 > **本 skill 是编排，不是规范。** 唯一真源（**引用不复制**）：
 > `docs/ADDING-TEST-CASES.md`（流程 / 三层卡 / 反向同步 / 停机边界）、
-> `AGENTS.md §6`（不可协商纪律）、`docs/TASK-CARD-TEMPLATE.md`（覆盖表 /
+> `docs/TEST-CONVENTIONS.md §2`（不可协商纪律）、`docs/TASK-CARD-TEMPLATE.md`（覆盖表 /
 > JSON 差值 / 12 行指令 / 停机条件）、本批
 > `scripts/verify-<batch>.json`（判卷）。本文件**不抄红线全文、不写行号、不写会增长的计数常量**；口径变了改真源文档，这里只同步指针。
 >
@@ -15,7 +15,7 @@ description: crm-admin 新增 vitest 用例 SOP 编排。
 > `.agents/skills/`（跨 agent 通用位置，随仓库分发）； `.claude/skills/`
 > 下是**逐字副本**，只因 Claude
 > Code 只扫描该路径。改主本必须同步副本并校验 md5。不扫描 skill 目录的 agent
-> **不必安装**：skill 只是快捷方式，读 `AGENTS.md §6` 指针按手册执行即等效触发。
+> **不必安装**：skill 只是快捷方式，读 `AGENTS.md §4` 指针按手册执行即等效触发。
 
 ## 0 · 适用与仓根校验（先做，别在错仓开工）
 
@@ -38,7 +38,7 @@ description: crm-admin 新增 vitest 用例 SOP 编排。
 
 ## 1 · 必读顺序
 
-1. `AGENTS.md §0`（唯一真源 / 入口一致性）、`§6`（纪律与分流引言 + 测试准入判据）
+1. `AGENTS.md §0`（唯一真源 / 入口一致性）、`docs/TEST-CONVENTIONS.md §2`（纪律与分流引言 + 测试准入判据）
 2. `docs/ADDING-TEST-CASES.md`
    全文（尤其 §1.0 准入分流「测 / 不测」、§1 有卡 / 无卡分流、§3 `kb_ref`
    双格式、§5 反向同步、§6 停机边界）

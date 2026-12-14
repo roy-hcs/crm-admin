@@ -30,10 +30,10 @@
 | 17  | `src/pages/account/trading-accounts-detail/fundFlow/FundFlowPage.test.tsx`                         | 账户详情 · 资金流水        | `dom`                                     | CAP-32158 / drift-08（旧版 CAP-31663 已发布）：操作类型列 19/20 两枚举拦截 + `oprType` 回退；旧模板 `account_flow.html` formatter 对照同上                                                                        | 无正式卡（批次 CAP-32158，同上）                                                                                           |
 
 - **卡状态口径**：全部无 `kb_ref` / caseId。三份 `GOLDEN-REF`
-  头注已写明「C1=A 已定通道；正式补引用须按 `AGENTS.md §7`
+  头注已写明「C1=A 已定通道；正式补引用须按 `docs/TEST-CONVENTIONS.md §3`
   走 dry-run + 正式编号，不得自行编 ID」。
 - **`project` 列口径**：按 `vitest.config.ts` 双 project 的文件后缀判定；`.tsx`
-  走 `dom` 但第 1、5 行是 `AGENTS.md §5` 记录的**刻意例外**（不用
+  走 `dom` 但第 1、5 行是 `docs/TEST-CONVENTIONS.md §1` 记录的**刻意例外**（不用
   `renderWithProviders`）， `verify-style.json` 的 `requiredSnippets`
   已按扩展名分层，**不许一刀切「修」成红**。
 - **边界来源 ≠

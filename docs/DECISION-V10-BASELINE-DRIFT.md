@@ -7,8 +7,8 @@
 > `// assert:`**（纯注释，零断言 / 调用点改动，12-09 #5 先例）。补齐后判卷
 > **14/14
 > PASS**，详见 §十一。§四 的 13/14 是**补齐前的历史快照**，保留作证据链；V10-01 的跨批次口径缺口（§六 /
-> §七）**仍挂账未裁定**。任何判据变更仍须走
-> `AGENTS.md §6 第 4 条`「单独放行 + 回归卡 + 变异红→绿」。
+> §七）**仍挂账未裁定**。任何判据变更仍须走 `docs/TEST-CONVENTIONS.md §2`
+> 第 4 条「单独放行 + 回归卡 + 变异红→绿」。
 
 ## 一、编号与状态
 
@@ -18,7 +18,7 @@
 | 状态       | 红项已补齐（14/14）、推送已按方案 ① 执行；**跨批次口径仍待裁定**               |
 | 是否动判据 | **否**。`verify-style.json` / `verify-test-batch.mjs` 零改动；测试文件仅加注释 |
 | 性质       | `crm-admin` 批次判卷口径缺口，非业务缺陷、非本轮治理提交回归                   |
-| 归档       | 本文；`AGENTS.md §9` 只留一行指针                                              |
+| 归档       | 本文；台账真源 `docs/DECISION-LOG.md`                                          |
 
 ## 二、一句话问题
 
@@ -31,7 +31,7 @@
 
 - 使用者指令「没有问题的话，对代码进行同步并推送」把 push 绑定在「无问题」上；push 是外部动作，故先停机出拍板单，裁定 ① 后才推。
 - 红线 4 / C5：不许改断言或调用点换绿、不许把契约缺口塞白名单换绿；
-  `AGENTS.md §6 第 4 条` 判据变更须单独放行 + 回归卡 + 变异红→绿。
+  `docs/TEST-CONVENTIONS.md §2` 第 4 条判据变更须单独放行 + 回归卡 + 变异红→绿。
 - 该红项**已在远程代码中**（`44cfbac` / `93cdc9b`
   已合并进 develop），不推也不会消失；因此方案 ① 选择如实推送 + 独立留痕，不掩盖、不刷状态。
 
@@ -64,7 +64,7 @@
 | 同文件 `:232`（对照）                                  | `// assert: applicable_mode=2 且 direct_bind → 无解绑入口（解绑等于放开权限）`                                                   |
 | `src\pages\setting\...\PermPackageDialog.test.tsx:316` | `await waitFor(() => expect(captured.count).toHaveLength(1));`                                                                   |
 | 同文件 `:317`（对照）                                  | `// assert: 白名单请求体 applicableMode=1 + 勾选的类型 1（useCountApplicableUsers 平铺参数）`                                    |
-| `AGENTS.md §9`                                         | 「#5 逐 expect 追溯扫描订正」已记该文件两处 `waitFor` 前置守卫缺注释、并「#5 已补齐 15 文件 / 231 expect / 142 条 `// assert:`」 |
+| `docs/DECISION-LOG.md`                                 | 「#5 逐 expect 追溯扫描订正」已记该文件两处 `waitFor` 前置守卫缺注释、并「#5 已补齐 15 文件 / 231 expect / 142 条 `// assert:`」 |
 
 归因：`44cfbac` / `93cdc9b`（CAP-32161
 drift-11 权限包黑白名单）改了这两个文件；`git pull --rebase origin develop`
@@ -94,7 +94,8 @@ drift-11 权限包黑白名单）改了这两个文件；`git pull --rebase orig
    `4bf601e` / `d2d7a30` / `ccd058e` /
    `e561b1e`，`ahead 4 / behind 0`、工作区 clean。
 2. `git push origin develop`：`04dae54..e561b1e`，push 后复 fetch `0/0`。
-3. 本文立案 + `AGENTS.md §9` 加一行指针；**判据、测试文件、放行单零改动**。
+3. 本文立案 + 台账登记（台账现归档
+   `docs/DECISION-LOG.md`）；**判据、测试文件、放行单零改动**。
 
 提交免疫实证（同一轮）：B 提交 `1c88a1d` 后 HEAD 变化 +
 status 由 10 行变 clean，复跑判卷仍 14/14
@@ -187,8 +188,8 @@ git -C /d/projects/crm-admin rev-list --left-right --count HEAD...origin/develop
 `validators.ts` 的默认参数字面量换成常量，入库共享判据 G1 变异的 `find`
 串命中 0 次，判卷 13/14；修测试代码无法消除，须机械对齐判据。
 
-**为什么停机**：`AGENTS.md §6 第 4 条`「判据变更须单独放行 + 回归卡 + 变异红→绿」；红线 4
-/
+**为什么停机**：`docs/TEST-CONVENTIONS.md §2`
+第 4 条「判据变更须单独放行 + 回归卡 + 变异红→绿」；红线 4 /
 C5 禁改断言 / 调用点 / 塞白名单换绿。使用者本轮「让代码能通过校验」不构成对「动判据」的明示授权，故出拍板单由人拍板。
 
 **事实证据（仓根 `D:\projects\crm-admin\`）**：

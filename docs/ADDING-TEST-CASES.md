@@ -3,7 +3,7 @@
 > **适用**：在本仓新增 / 扩展 vitest 用例（`src/**/*.test.ts(x)`），无论有没有 KB 用例卡。
 > **不适用**：跨库写入、Playwright e2e（归
 > `crm-e2e`）、后端集成测试、覆盖率门槛。
-> **上位文件（引用不复制，冲突以其为准）**：`AGENTS.md §6`（不可协商纪律）、
+> **上位文件（引用不复制，冲突以其为准）**：`docs/TEST-CONVENTIONS.md §2`（不可协商纪律）、
 > `docs/TASK-CARD-TEMPLATE.md`（分工 / 覆盖表 / JSON 差值 /
 > 12 行指令 / 停机条件 / 回执）、
 > `docs/REACT-TEST-INFRA-CHECKLIST.md §0 §3`（十三条红线 / A–D 裁定）、
@@ -43,7 +43,7 @@
 > 「有卡 / 无卡」分流的是**怎么测**；本节分流的是**要不要测**。不判准入直接开工，就是「为生成用例而生成用例」的来源（CAP-32158 复盘：简单漂移修复配了 5 条低边际价值用例，用例计算耗时 30 秒，治理固定开销 20 分钟）。
 
 **测 / 不测是显式拍板项**（任务开工时由人定，或 agent 给建议后向人问一句），
-**禁止 agent 按「仓里用例文化」氛围自行推断**——AGENTS.md 没有任何一行要求功能修复必须配用例；推断不出来的就问，不默认「测」。
+**禁止 agent 按「仓里用例文化」氛围自行推断**——现行规范没有任何一行要求功能修复必须配用例；推断不出来的就问，不默认「测」。
 
 | 档                      | 判定（按改动点逐个判，满足任一「必测」情形即该点必测）                                                                                                                                    |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,9 +66,10 @@
 - **不算正式卡**：`crm-knowledge/sources/testcases/**`
   下的隔离草案（`status: draft`、 `CANDIDATE-NOT-ASSIGNED`
   之类占位 id）、`drafts/*.cases.md` 大纲、只在 `vitest-cards.json` 里挂
-  `pending` 的条目。**归档 ≠ 放行**（`AGENTS.md §7` 仍停机项）。
+  `pending` 的条目。**归档 ≠ 放行**（`docs/TEST-CONVENTIONS.md §3` 仍停机项）。
 - 判定不了就**按路径 B 走**：`kb_ref` / caseId 是**非阻断项**（与 `testid`
-  同级，见 `AGENTS.md §6` 第 6 条）。**不停机等卡、不自编 ID、不据此降门禁**。
+  同级，见 `docs/TEST-CONVENTIONS.md §2`
+  第 6 条）。**不停机等卡、不自编 ID、不据此降门禁**。
   **只持有本仓同样适用**：crm-e2e 仓缺席 ≡ 该模块无正式卡 → 路径 B，回执「口径差异披露」可登记一行
   `REPO_UNAVAILABLE`（不是停机项）。缺 crm-e2e 只损失路径 A 的卡边界清单与卡↔用例对账；缺 KB 只损失可选事实源与裁定溯源 —— 分类 / 覆盖表 / 门禁 / 变异 / 台账均在本仓闭环（`verify-test-batch.mjs`
   与本批 JSON 零跨仓路径）。
@@ -90,7 +91,7 @@
 | 1   | **分类先于转译**：三问 + 代码锚点，按 `TASK-CARD-TEMPLATE.md §6` 映射落点                                                      | `crm-knowledge/.agents/skills/kb-testcase/ROUTING.md §2`；**缺省分类不是 e2e**；`unit → *.test.ts / unit (node)`、`component + integration → *.test.tsx / dom (jsdom)`                                                                                            |
 | 2   | **人定覆盖表**：边界最低集 + 落盘文件 / project + **证据列**                                                                   | `TASK-CARD-TEMPLATE.md §1.1`；oracle 恒为**当前实现的可观测输出**，期望值先读实现推导；回执写「输入 → 期望 → 实现文件:行号」，禁止编（R-8）                                                                                                                       |
 | 3   | **默认直接跑入库共享判据 `scripts/verify-style.json`**；只有开新批次才复制改差值（无上批 → `docs/VERIFY-BATCH-TEMPLATE.json`） | `TASK-CARD-TEMPLATE.md §1.2`；**不写新执行单**；`mutations.find` 全文件唯一；`requiredSnippets` 按扩展名分层，别删刻意例外。其余放行单是本机临时产物、已被 `.gitignore` 忽略，别 `git add -f`；本机环境指纹字段可选，见 `docs/DECISION-VERIFY-OPTIONAL-FIELDS.md` |
-| 4   | 按 `TASK-CARD-TEMPLATE.md §1.3` 的 12 行指令写用例                                                                             | 逐 expect 可证伪 `// assert:`、MSW 就地 `server.use`、`renderWithProviders`（两个刻意例外按 `AGENTS.md §5`）；先照三份 `GOLDEN-REF` 形状                                                                                                                          |
+| 4   | 按 `TASK-CARD-TEMPLATE.md §1.3` 的 12 行指令写用例                                                                             | 逐 expect 可证伪 `// assert:`、MSW 就地 `server.use`、`renderWithProviders`（两个刻意例外按 `docs/TEST-CONVENTIONS.md §1`）；先照三份 `GOLDEN-REF` 形状                                                                                                           |
 | 5   | 跑门禁 + 变异红→绿 + `git diff` 空                                                                                             | `node scripts/verify-test-batch.mjs --config scripts/verify-style.json`（开新批次才换本批 JSON），**以 exit code 为准**，只读扫描只作预检                                                                                                                         |
 | 6   | 回执只填三样 + 贴门禁 stdout；**登记台账**                                                                                     | `TASK-CARD-TEMPLATE.md §2 / §4`；人审只看 exit code + 裁定披露 + 抽查边界有无缩水；`docs/NO-CARD-CASE-LEDGER.md` 追加一行                                                                                                                                         |
 
@@ -179,7 +180,7 @@ md5 / `git diff`
   `kb-testcase/SKILL.md` 步骤 6 / 步骤 8）；`DECISION-REQUEST-REACT-ADMIN.md`
   的「仍停机」明写**本通道未获写入授权**。
 - 从 `.test.tsx` 反推 `case.md` 会把「当前实现」写成「业务口径」——正是 spec
-  coding 被延后的同一个理由（`AGENTS.md §9`：不做规格源、不造第二份 oracle）。
+  coding 被延后的同一个理由（`docs/DECISION-LOG.md`：不做规格源、不造第二份 oracle）。
 
 一句话：**KB 是上游事实源，不是 admin 用例的镜像**。若目的是让测试同事看覆盖率 / 进度，用台账导出只读视图；若目的是修正 KB 事实，走 B，由人裁定。
 
@@ -193,7 +194,7 @@ md5 / `git diff`
 1. 想给无卡用例**编 C-ID / 补 `kb_ref` / 生成正式 `case.md`**
    才能继续 → 停，按 §5 走 A 或立项 B。
 2. 想给 admin 门禁**新增「必须有
-   `kb_ref`」之类的跨仓判据**才能继续 → 停。判据变更须「单独放行 + 回归卡 + 变异红→绿」（`AGENTS.md §6`
+   `kb_ref`」之类的跨仓判据**才能继续 → 停。判据变更须「单独放行 + 回归卡 + 变异红→绿」（`docs/TEST-CONVENTIONS.md §2`
    第 4 条）。
 3. 期望值只能从 KB 卡 / 旧后台业务描述推、实现侧证实不了 → 停，走 Q 澄清，不许拿它当 oracle。
 
@@ -225,7 +226,8 @@ pnpm exec prettier --check docs/ADDING-TEST-CASES.md docs/NO-CARD-CASE-LEDGER.md
 > 是**放行单状态记录**：新增文档 / 用例带来的状态行由人审刷新该数组并在
 > `_comment` 写理由， **判定规则与判据值（`expected` / `assertMaxDistance` /
 > `forbiddenPatterns` / `mutations` / `requiredSnippets` /
-> `mustNotChange`）一字不动**，沿用 `AGENTS.md §9` 记录的状态行刷新先例。
+> `mustNotChange`）一字不动**，沿用 `docs/DECISION-LOG.md`
+> 记录的状态行刷新先例。
 
 ---
 

@@ -2,8 +2,8 @@
 
 > 现行方案 · 2026-12-09。范围：`crm-admin`（React 19 + Vite 6 + TypeScript +
 > TanStack Query v5）。本文回答「测什么、在哪测、怎么补」。运行事实以
-> `vitest.config.ts` / `package.json` / `AGENTS.md §5` 为准，每批判卷以本批
-> `scripts/verify-<batch>.json`
+> `vitest.config.ts` / `package.json` / `docs/TEST-CONVENTIONS.md §1`
+> 为准，每批判卷以本批 `scripts/verify-<batch>.json`
 > 为准；本文不复制判据，也不重复纪律全文。相关文档：[功能漂移清单](./react-feature-drift-analysis.md)、[迁移缺口清单](./react-migration-gap-analysis.md)、
 > [ADR-001 SPA vs RuoYi](./react-vs-ruoyi-adr.md)、`AGENTS.md`、
 > `docs/REACT-TEST-INFRA-CHECKLIST.md`、`docs/TASK-CARD-TEMPLATE.md`。
@@ -36,7 +36,7 @@
 
 这四类都不是「算法难」，而是**人肉比对旧模板才发现的差异**——正是自动化测试性价比最高的地方。反过来说，UI 布局、列顺序、文案这些规格仍在变的部分，现在铺测试只会变成负担。
 
-**oracle 口径**：旧版 release 与 KB 功能卡只用来发现「该测什么」；断言依据一律是**当前实现的可观测输出**（`AGENTS.md §6`
+**oracle 口径**：旧版 release 与 KB 功能卡只用来发现「该测什么」；断言依据一律是**当前实现的可观测输出**（`docs/TEST-CONVENTIONS.md §2`
 / `TASK-CARD-TEMPLATE.md §1`），不把旧模板、产品口径或 KB 描述层当断言 oracle。
 
 ## 3. 目标与非目标
@@ -259,7 +259,7 @@ scripts/
 每批固定流程：
 
 1. 读
-   `AGENTS.md §6`、`REACT-TEST-INFRA-CHECKLIST.md §0/§3`、`TASK-CARD-TEMPLATE.md`、本批
+   `docs/TEST-CONVENTIONS.md §2`、`REACT-TEST-INFRA-CHECKLIST.md §0/§3`、`TASK-CARD-TEMPLATE.md`、本批
    `verify-<batch>.json` 与覆盖表。
 2. 出「覆盖表 + JSON 差值 +
    12 行指令」；新批次 = 复制上批 JSON 改差值，不另写执行单。
@@ -284,7 +284,7 @@ scripts/
 - 全量门禁 `scripts/verify-style.json` 覆盖全部存量用例；`requiredSnippets`
   分层（只给确认走 `renderWithProviders` 的 `.tsx`
   要求统一入口），刻意例外不许一刀切「修」成红，也不许删除例外。
-- 不可协商纪律以 `AGENTS.md §6`
+- 不可协商纪律以 `docs/TEST-CONVENTIONS.md §2`
   为准（引用不复制）：oracle 口径、变异闭环、判据变更闭环、`testid`
   非阻断项、边界只增不减、撞到口径问题停机回报。
 
