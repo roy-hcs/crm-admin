@@ -27,13 +27,7 @@ import { PersonalizedRateFilterForm } from './PersonalizedRateFilterForm';
 import { EMPTY_RATE_FILTERS, type PersonalizedRateFilterValues } from './filterTypes';
 import { PersonalizedRateDialog } from './PersonalizedRateDialog';
 import { ApplicableUserListDialog } from './ApplicableUserListDialog';
-
-/** 汇率展示：固定 5 位小数（旧页 `parseFloat(x).toFixed(5)`），空值显示 - */
-function formatRate(value?: number | string | null): string {
-  if (value === null || value === undefined || value === '') return '-';
-  const num = Number(value);
-  return Number.isNaN(num) ? String(value) : num.toFixed(5);
-}
+import { formatRate } from '@/pages/marketing/shared/formValueUtils';
 
 function ratePairLabel(row: PersonalizedRateItem): string {
   const s = row.sCurrency ?? row.scurrency ?? '';

@@ -9,14 +9,8 @@ import { RrhButton } from '@/components/common/RrhButton';
 import { useHasPerm } from '@/hooks/useHasPerm';
 import { useExchangeRateList } from '@/api/hooks/setting/payment';
 import type { ExchangeRateItem } from '@/api/hooks/setting/types';
+import { formatRate } from '@/pages/marketing/shared/formValueUtils';
 import { ExchangeRateDialog } from './ExchangeRateDialog';
-
-/** 汇率固定 5 位小数（旧页 `row.inRate.toFixed(5)`） */
-function formatRate(value?: number | null): string {
-  if (value === null || value === undefined) return '-';
-  const num = Number(value);
-  return Number.isNaN(num) ? '-' : num.toFixed(5);
-}
 
 /**
  * 货币对展示。

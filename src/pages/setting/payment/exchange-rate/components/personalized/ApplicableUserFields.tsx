@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useCrmFormContext } from '@/contexts/form';
+import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { FormCrmRoleMultiSelect } from '@/components/form/FormCrmRoleMultiSelect';
 import { FormCrmUserMultiSelect } from '@/components/form/FormCrmUserMultiSelect';
 import { FormCrmTagMultiSelect } from '@/components/form/FormCrmTagMultiSelect';
@@ -39,14 +40,14 @@ export function ApplicableUserFields({
   const { form } = useCrmFormContext<PersonalizedRateFormSchema>();
   const selectedTypes = form.watch('applicableTypes') ?? [];
 
-  const toggleType = (value: string) => {
+  const toggleType = (value: string, onChange: (next: string[]) => void) => {
     const isChecked = selectedTypes.includes(value);
     const next = isChecked
       ? selectedTypes.filter(item => item !== value)
       : [...selectedTypes, value];
-    // 勾选/取消只负责展开收起，不触发校验：立刻抛「请选择xx」会在用户还没开始选的时候
-    // 就把错误铺满表单（旧页也是提交时才校验）。
-    form.setValue('applicableTypes', next, { shouldDirty: true });
+    // 走 FormField 的 onChange（而不是裸 setValue）：提交失败后勾选会按 reValidateMode
+    // 重校验并清掉组级「请至少选择」错误；首次提交前又不会提前把错误铺满表单。
+    onChange(next);
     if (!isChecked) return;
     // 取消勾选时清掉该类型已选的值，避免「勾了又取消」仍把旧值提交给后端
     const field = APPLICABLE_TYPE_VALUE_FIELDS.find(item => item.type === value);
@@ -61,28 +62,44 @@ export function ApplicableUserFields({
 
   return (
     <div className="flex flex-col gap-3" data-testid="personalized-rate-applicable-user">
-      {/* 不用 fieldset/legend：flex 容器里的 legend 在不同浏览器下是否算 flex item 不一致，
-          勾满 6 类后容易出现标题和复选框换行错位 */}
-      <div role="group" aria-label={t('exchangeRateSettingPage.personalized.applicableUser')}>
-        <p className="mb-2 text-sm font-medium">
-          {t('exchangeRateSettingPage.personalized.applicableUser')}
-        </p>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {APPLICABLE_TYPE_OPTIONS.map(option => (
-            <label key={option.value} className="flex cursor-pointer items-center gap-1.5 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 cursor-pointer"
-                value={option.value}
-                data-testid={`personalized-rate-type-${option.value}`}
-                checked={selectedTypes.includes(option.value)}
-                onChange={() => toggleType(option.value)}
-              />
-              {t(`exchangeRateSettingPage.personalized.${option.labelKey}`)}
-            </label>
-          ))}
-        </div>
-      </div>
+      {/* 用 FormField 包住复选框组：zod 的组级必填错误（applicableTypes）原本无处渲染，
+          不勾类型点确定会静默拦截且没有任何反馈（旧页会 alertWarning）。 */}
+      <FormField
+        control={form.control}
+        name="applicableTypes"
+        render={({ field }) => (
+          <FormItem>
+            {/* 不用 fieldset/legend：flex 容器里的 legend 在不同浏览器下是否算 flex item 不一致，
+                勾满 6 类后容易出现标题和复选框换行错位 */}
+            <div role="group" aria-label={t('exchangeRateSettingPage.personalized.applicableUser')}>
+              <p className="mb-2 text-sm font-medium">
+                {t('exchangeRateSettingPage.personalized.applicableUser')}
+              </p>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {APPLICABLE_TYPE_OPTIONS.map(option => (
+                  <label
+                    key={option.value}
+                    className="flex cursor-pointer items-center gap-1.5 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 cursor-pointer"
+                      value={option.value}
+                      data-testid={`personalized-rate-type-${option.value}`}
+                      checked={selectedTypes.includes(option.value)}
+                      onChange={() =>
+                        toggleType(option.value, field.onChange as (next: string[]) => void)
+                      }
+                    />
+                    {t(`exchangeRateSettingPage.personalized.${option.labelKey}`)}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <FormMessage data-testid="personalized-rate-type-error" />
+          </FormItem>
+        )}
+      />
 
       <div className="flex flex-col gap-4">
         {selectedTypes.includes('2') && (

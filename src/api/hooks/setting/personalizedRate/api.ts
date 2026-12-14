@@ -1,39 +1,22 @@
 /**
- * 个性化汇率 · API 层（fe-a-06 批次二）
+ * 个性化汇率 · API 层
  *
- * 端点对照 `PersonalizedExchangeRateController.java`（prefix = `/system/personalizedExchangeRate`）：
- *   POST /list                 查询列表（form 表单，已登记 atlas 快照）
- *   POST /add                  新增（**JSON body**，旧模板 `prefix + "/add"` 变量拼接 → 快照未登记）
- *   POST /edit                 编辑（**JSON body**，同上）
- *   POST /remove               删除（form，已登记）
- *   POST /updateStatus         启停（form，已登记）
+ * 端点：/list、/remove、/updateStatus（form）、/add、/edit（JSON body）；
+ * 适用用户清单走通用端点 POST /system/crmApplicableUserSettings/applicableUserList。
+ * GET /add、GET /edit/{id} 是 Thymeleaf 视图页，SPA 用弹窗替代，不迁移。
  *
- * 适用用户清单**不在本 Controller**：后端已把它收口成通用端点
- *   POST /system/crmApplicableUserSettings/applicableUserList
- *   （form：`id` + `businessCode` + `pageNum` + `pageSize`，快照已登记）
- * 个性化汇率专属的 `/system/personalizedExchangeRate/applicableUserList` 已删除，
- * `businessCode` 取 `Constants.PERSONALIZED_EXCHANGE_RATE = "personalyRate"`。
+ * 与旧页的两处差异（已核对后端源码）：
+ *   ① 货币对下拉用 /system/exchangeRate/list 而非旧页 /exchangeRate/currencyPairList：
+ *      返回体同为 ExchangeRate 子集，前者 SQL 同样支持双币种模糊匹配，功能等价。
+ *   ② applicableUserSettings 提交为 JSON 字符串：后端 addSave(@RequestBody) 用
+ *      JSONUtil.toBean(str, ...) 解析，传对象会失败（旧页也是 JSON.stringify）。
  *
- *   GET  /edit/{id}、GET /add 是 Thymeleaf 视图页，SPA 用客户端弹窗替代，**不迁移**。
- *
- * ⚠️ `/add`、`/edit` 两个端点的契约状态（详见交付说明《待后端确认/补充接口清单》）：
- *   两者都是后端**真实存在**的映射，只是旧模板用 `prefix + "/xxx"` 拼接、atlas 提取器抓不到 caller。
- *   本文件按字面量全路径书写，便于契约扫描如实暴露 MISS；收口路径 = 本页合并后跑一轮
- *   atlas 周更导出 → 重生 `admin-paths.json` → MISS 自动转命中。
- *   **不塞 allowlist、不改断言、不改生成物换绿**。
- *
- * 与旧页的两处实现差异（已核对后端源码，非自行简化）：
- *   ① 货币对下拉改用 `POST /system/exchangeRate/list`（快照已登记）而不是旧页的
- *      `/system/exchangeRate/currencyPairList`：后者返回体同为 `ExchangeRate` 子集
- *      （id + 两个币种），前者 SQL 同样支持 `sCurrency`/`tCurrency` 双向模糊匹配，
- *      功能等价且少一个未登记端点。
- *   ② 新增/编辑提交 `applicableUserSettings` 为 **JSON 字符串**：后端
- *      `addSave(@RequestBody ...)` 里 `JSONUtil.toBean(applicableUserSettingsStr, ...)`，
- *      传对象会反序列化失败。这是旧页 `JSON.stringify(...)` 的同一口径。
+ * 契约登记状态见 PR body；静态校验见 src/test/contract/endpoints.test.ts。
  */
 import { apiFormPost, apiFormPostCustom, apiPost } from '@/api/client';
 import type { FormParams } from '@/api/client';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { toOptionalNumber } from '@/pages/marketing/shared/formValueUtils';
 import {
   PERSONALIZED_RATE_BUSINESS_CODE,
   PERSONALIZED_RATE_STATUS,
@@ -47,12 +30,6 @@ import {
   type PersonalizedRateListParams,
   type PersonalizedRateListResult,
 } from './types';
-import {
-  isPersonalizedRateMockEnabled,
-  MOCK_PERSONALIZED_RATE_ROWS,
-  warnPersonalizedRateMock,
-} from './mock';
-
 /**
  * 表单态 → 后端 `CrmApplicableUserSettings` 线格式（数组保持数组，id 保持字符串）。
  *
@@ -75,14 +52,6 @@ export function toApplicableUserSettingsPayload(
     countryId: has('6') ? settings.countryId : '',
     tags: has('7') ? settings.tags : [],
   };
-}
-
-/** 空串转 undefined：避免把「未填写」当成 0 / 空字符串提交 */
-function toOptionalNumber(value: string): number | undefined {
-  const trimmed = value.trim();
-  if (trimmed === '') return undefined;
-  const parsed = Number(trimmed);
-  return Number.isNaN(parsed) ? undefined : parsed;
 }
 
 /**
@@ -134,23 +103,18 @@ export function toPersonalizedRateListParams(params: PersonalizedRateListParams)
   return form;
 }
 
-/** 1. 列表（`VITE_PERSONALIZED_RATE_MOCK=1` 时替换为只读样例，见 mock.ts 安全闸门） */
+/** 1. 列表 */
 export function usePersonalizedRateList(
   params: PersonalizedRateListParams,
   options?: { enabled?: boolean },
 ) {
   return useQuery({
     queryKey: ['personalizedRateList', params],
-    queryFn: async (): Promise<PersonalizedRateListResult> => {
-      if (isPersonalizedRateMockEnabled) {
-        warnPersonalizedRateMock();
-        return { rows: MOCK_PERSONALIZED_RATE_ROWS, total: MOCK_PERSONALIZED_RATE_ROWS.length };
-      }
-      return apiFormPostCustom<PersonalizedRateListResult>(
+    queryFn: (): Promise<PersonalizedRateListResult> =>
+      apiFormPostCustom<PersonalizedRateListResult>(
         '/system/personalizedExchangeRate/list',
         toPersonalizedRateListParams(params),
-      );
-    },
+      ),
     enabled: options?.enabled ?? true,
   });
 }

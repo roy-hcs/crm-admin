@@ -16,6 +16,7 @@ import {
 } from '@/pages/marketing/shared/formValueUtils';
 import {
   APPLICABLE_TYPE_VALUE_FIELDS,
+  RATE_PATTERN,
   fromListItem,
   normalizeApplicableUserSettings,
   toIdList,
@@ -27,9 +28,6 @@ import type { BaseOption } from '@/components/common/RrhMultiSelect';
 import { CurrencyPairSelect } from './CurrencyPairSelect';
 import { ApplicableUserFields } from './ApplicableUserFields';
 import { EMPTY_RATE_FORM, toRateFormValues, type PersonalizedRateFormSchema } from './formSchema';
-
-/** 汇率输入：最多 5 位小数（旧页 `onkeyup` 正则 + 后端 BigDecimal(10,5) 口径） */
-const RATE_PATTERN = /^\d+(\.\d{1,5})?$/;
 
 export const PersonalizedRateDialog = ({
   open,

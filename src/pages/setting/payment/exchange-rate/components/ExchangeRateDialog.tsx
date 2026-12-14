@@ -12,6 +12,7 @@ import { FormInput } from '@/components/form/FormInput';
 import { FormRadio } from '@/components/form/FormRadio';
 import { useEditExchangeRate, useLatestExchangePrice } from '@/api/hooks/setting/payment';
 import type { ExchangeRateItem } from '@/api/hooks/setting/types';
+import { toOptionalNumber } from '@/pages/marketing/shared/formValueUtils';
 
 /** 汇率：正数、最多 5 位小数（旧页 `parseFloat(x).toFixed(5)` 同口径） */
 const RATE_PATTERN = /^\d+(\.\d{1,5})?$/;
@@ -26,14 +27,6 @@ const EMPTY_FORM = {
 };
 
 type FormValues = typeof EMPTY_FORM;
-
-/** 空串 / NaN → undefined（`apiFormPost` 会跳过 undefined，等价于旧页 disabled 的字段不提交） */
-function toNumber(value: string): number | undefined {
-  const trimmed = (value ?? '').trim();
-  if (trimmed === '') return undefined;
-  const num = Number(trimmed);
-  return Number.isNaN(num) ? undefined : num;
-}
 
 /** 下浮 / 上浮归一：0~100，保留 2 位小数（旧页 blur 里 `toFixed(2)` + 上下限夹取） */
 function clampPercent(value: string): number {
@@ -194,7 +187,7 @@ export const ExchangeRateDialog = ({
   /** 下浮/上浮失焦：归一 0~100 保留 2 位，再用市场价重算（旧页 blur 逻辑） */
   const onPercentBlur = (field: 'buyRateFloat' | 'sellRateRise') => () => {
     form.setValue(field, clampPercent(form.getValues(field)).toFixed(2));
-    const price = toNumber(form.getValues('marketPrice'));
+    const price = toOptionalNumber(form.getValues('marketPrice'));
     if (price !== undefined) recalculate(price);
   };
 
@@ -218,16 +211,16 @@ export const ExchangeRateDialog = ({
       data.updateType === '1'
         ? {
             ...base,
-            inRate: toNumber(data.inRate),
-            outRate: toNumber(data.outRate),
+            inRate: toOptionalNumber(data.inRate),
+            outRate: toOptionalNumber(data.outRate),
           }
         : {
             ...base,
-            marketPrice: toNumber(data.marketPrice),
-            buyRateFloat: toNumber(data.buyRateFloat),
-            inRate: toNumber(data.inRate),
-            sellRateRise: toNumber(data.sellRateRise),
-            outRate: toNumber(data.outRate),
+            marketPrice: toOptionalNumber(data.marketPrice),
+            buyRateFloat: toOptionalNumber(data.buyRateFloat),
+            inRate: toOptionalNumber(data.inRate),
+            sellRateRise: toOptionalNumber(data.sellRateRise),
+            outRate: toOptionalNumber(data.outRate),
           };
 
     try {

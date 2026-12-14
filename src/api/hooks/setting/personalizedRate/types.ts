@@ -59,7 +59,8 @@ export const APPLICABLE_TYPE_OPTIONS: ReadonlyArray<{
 
 /**
  * 勾了类型就必须填值（旧页 `applicableUserSettings/edit.html` 的 `applicableTypeSelectors`）。
- * 校验顺序即数组顺序，只报第一个缺失项。
+ * 数组顺序是展示顺序；校验时 6 类**一次性全报**，各字段的错误挂在其自己的 FormMessage 上，
+ * 见 `PersonalizedRateDialog` 的 `superRefine`。
  */
 export const APPLICABLE_TYPE_VALUE_FIELDS: ReadonlyArray<{
   type: ApplicableType;
@@ -326,5 +327,5 @@ export function isApplicableType(value: string): value is ApplicableType {
   return APPLICABLE_TYPE_OPTIONS.some(option => option.value === value);
 }
 
-/** 汇率输入约束：正数、最多 5 位小数（旧页 `onkeyup` 正则同口径） */
-export const RATE_PATTERN = /^\d*(\.\d{0,5})?$/;
+/** 汇率输入约束：正数、最多 5 位小数（与输入归一化和后端 BigDecimal(10,5) 同口径） */
+export const RATE_PATTERN = /^\d+(\.\d{1,5})?$/;
