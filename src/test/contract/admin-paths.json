@@ -1,8 +1,8 @@
 {
   "generatedFrom": {
-    "atlasVersion": "2026-12-09T01-52-45-004Z",
-    "sourceCommits": "crm@653f66685 · knowledgeBase@7244430e8 · crmFe@43de3123a · mamFe@675b8e326 · crmAdminReact@707363c79",
-    "generatedAt": "2026-12-09T02:44:08.658Z"
+    "atlasVersion": "2026-12-14T09-14-04-288Z",
+    "sourceCommits": "crm@410babbd2 · knowledgeBase@6329fce2f · crmFe@fe8b500df · mamFe@675b8e326 · crmAdminReact@129160c29",
+    "generatedAt": "2026-12-14T09:14:28.821Z"
   },
   "paths": {
     "POST /common/upload": true,
@@ -316,6 +316,7 @@
     "POST /system/crmUser/editAccountOperate": true,
     "POST /system/crmUser/editAdminRemark": true,
     "POST /system/crmUser/export": true,
+    "POST /system/crmUser/forceOffline": true,
     "POST /system/crmUser/getInviterInfo": true,
     "GET /system/crmUser/getKycInfo/{userId}": true,
     "POST /system/crmUser/getRebateUpperList": true,
@@ -516,11 +517,9 @@
     "POST /system/exam/question/remove": true,
     "POST /system/exam/template/changeStatus": true,
     "POST /system/exam/template/remove": true,
-    "POST /system/exchangeRate/add": true,
     "POST /system/exchangeRate/edit": true,
     "GET /system/exchangeRate/latest-exchange": true,
     "POST /system/exchangeRate/list": true,
-    "POST /system/exchangeRate/remove": true,
     "POST /system/export/list": true,
     "POST /system/export/markDownloaded/{taskId}": true,
     "POST /system/export/remove/{taskId}": true,
@@ -741,6 +740,8 @@
     "POST /system/performanceFeeRebate/reportList": true,
     "POST /system/performanceFeeRebate/verify": true,
     "POST /system/performanceFeeRebate/verifyList": true,
+    "POST /system/personalizedExchangeRate/add": true,
+    "POST /system/personalizedExchangeRate/edit": true,
     "POST /system/personalizedExchangeRate/list": true,
     "POST /system/personalizedExchangeRate/remove": true,
     "POST /system/personalizedExchangeRate/updateStatus": true,
