@@ -105,3 +105,24 @@ export function normalizeDateValue(
   if (!value) return '';
   return value instanceof Date ? format(value, pattern) : toStringValue(value);
 }
+
+/**
+ * 表单字符串 → 可选数字：trim 后为空或不是有限数时返回 undefined。
+ * apiFormPost 会跳过 undefined，等价于旧页 disabled 的字段不提交。
+ * 必须先 trim：直接 Number(' ') 会得到 0，把「未填写」当成 0 提交。
+ */
+export function toOptionalNumber(value: string): number | undefined {
+  const trimmed = (value ?? '').trim();
+  if (trimmed === '') return undefined;
+  const num = Number(trimmed);
+  return Number.isFinite(num) ? num : undefined;
+}
+
+/**
+ * 汇率展示：固定 5 位小数（旧页 `parseFloat(x).toFixed(5)`），空值/非法值统一显示 '-'。
+ */
+export function formatRate(value?: number | string | null): string {
+  if (value === null || value === undefined || value === '') return '-';
+  const num = Number(value);
+  return Number.isFinite(num) ? num.toFixed(5) : '-';
+}

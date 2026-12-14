@@ -285,8 +285,15 @@ export type SaveCurrencyParams = {
 // ---------- 汇率设置 ----------
 export type ExchangeRateItem = {
   id: number;
-  sCurrency: string;
-  tCurrency: string;
+  /**
+   * `ExchangeRate` 实体没有 `@JsonProperty`，Jackson 旧式命名会把 `getSCurrency()`
+   * 序列化成 `scurrency`（旧模板 `exchangeRate.html` 读的也是小写）。
+   * 两套命名都声明，读取统一 `sCurrency ?? scurrency`。
+   */
+  sCurrency?: string | null;
+  tCurrency?: string | null;
+  scurrency?: string | null;
+  tcurrency?: string | null;
   inRate: number | null;
   outRate: number | null;
   marketPrice: number | null;
@@ -297,10 +304,14 @@ export type ExchangeRateItem = {
 };
 export type ExchangeRateListRes = BasicRes<ExchangeRateItem>;
 
-export type SaveExchangeRateParams = {
-  id?: number;
-  sCurrency: string;
-  tCurrency: string;
+/**
+ * 编辑汇率入参。
+ *
+ * 不含 `sCurrency/tCurrency`：后端编辑页把它们渲染成 `<label>`，`editSave` 也不改币种
+ * （`updateExchangeRate` 的 `s_currency/t_currency` 只在非空时才写）。
+ */
+export type UpdateExchangeRateParams = {
+  id: number;
   updateType: number;
   marketPrice?: number;
   buyRateFloat?: number;
