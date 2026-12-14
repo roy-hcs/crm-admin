@@ -479,6 +479,8 @@ export type CustomRebateData = {
   maxRebate: number | null;
   minRebate: number;
   hasChildren: boolean;
+  /** 灵活独立定佣(paramFillType=3)时返回链路上限，替代 maxRebate 展示 */
+  totalRebate?: number | null;
 };
 
 /** getUpperInput / getUpperUserRebateTwo 接口返回的上级规则项 */
@@ -517,11 +519,12 @@ export type InviterLevelData = {
   crmRebateLevel: { levelName: string; level: number } | null;
 };
 
-/** 推荐来源选项（spreadLink/link 接口返回） */
+/** 推荐来源选项（spreadLink/link 接口返回，TableDataInfo<Map<String,String>>） */
 export type SpreadLinkItem = {
+  /** 选项值，形状 "{当前用户showId}-{推广码}"（保存进 crm_user.source） */
   id: string;
-  label: string;
-  value: string;
+  /** 展示文案，形状 "直客链接|链接名|推广码" */
+  text: string;
 };
 
 /** getInviterCustomRebate 接口返回的上级链返佣项 */

@@ -38,6 +38,7 @@ import {
   UserWalletListRes,
 } from './types';
 import { BasicParams } from '../review';
+import type { CrmUserItem } from '../account';
 
 /**
  * 获取代理账户统计数据
@@ -365,7 +366,7 @@ export function useGetRuleGroups() {
 export function useGetCustomRebate() {
   return useMutation({
     mutationFn: (params: { rebateTraderId: string; userId: string; inviter?: string }) =>
-      apiFormPostCustom<{ code: number; data: CustomRebateData }>(
+      apiFormPostCustom<{ code: number; msg?: string; data: CustomRebateData }>(
         '/system/crmRebateTwoCommissionGroup/getCustomRebate',
         params,
       ),
@@ -483,5 +484,49 @@ export function useGetInviterCustomRebate() {
         '/system/crmRebateTwoCommissionGroup/getInviterCustomRebate',
         params,
       ),
+  });
+}
+
+/**
+ * 上级选择候选列表（返佣设置页「选择上级」弹窗）。
+ * 后端按 sys.rebate.level.model2.flat.leapfrog.setting 过滤层级合规候选，
+ * 始终排除自己与自己的全部下级；level 不传时返回全部已设置返佣层级的用户。
+ * POST /system/crmUser/getRebateUpperList
+ */
+export function useGetRebateUpperList(
+  params: BasicParams & {
+    userId: string;
+    level?: string;
+    name?: string;
+  },
+  { enabled }: { enabled?: boolean } = { enabled: true },
+) {
+  return useQuery({
+    queryKey: ['getRebateUpperList', params],
+    queryFn: () =>
+      apiFormPostCustom<{ rows: CrmUserItem[]; total: number }>(
+        '/system/crmUser/getRebateUpperList',
+        params,
+      ),
+    enabled,
+  });
+}
+
+/**
+ * 完整上级链（沿 inviter 递归，倒序=顶层→本人，每级附返佣层级，@DataMask 脱敏）。
+ * POST /system/crmUser/getUpperAllList
+ */
+export function useGetUpperAllList(
+  params: { userId: string },
+  { enabled }: { enabled?: boolean } = { enabled: true },
+) {
+  return useQuery({
+    queryKey: ['getUpperAllList', params],
+    queryFn: () =>
+      apiFormPostCustom<{ rows: CrmUserItem[]; total: number }>(
+        '/system/crmUser/getUpperAllList',
+        params,
+      ),
+    enabled,
   });
 }

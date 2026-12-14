@@ -51,6 +51,10 @@ import {
   CustomerCommissionDetailRes,
   TraderUserChildrenRes,
   EditCustomerCommissionDetailParams,
+  ChainListParams,
+  ChainListRes,
+  ChainSettingRes,
+  SaveChainParams,
 } from './types';
 import { BasicParams } from '../review';
 import { RebateLevelItem } from '../system';
@@ -788,5 +792,47 @@ export function useSetCommissionType() {
   return useMutation({
     mutationFn: (params: SetCommissionTypeParams) =>
       apiPost(`/system/crmRebateCustomerCommission/setCommissionType`, params),
+  });
+}
+
+/**
+ * 灵活独立定佣：按返佣规则分页列出可配置链路的代理（服务端固定按 paramFillType=3 过滤）
+ */
+export function useChainList(
+  params: ChainListParams,
+  { enabled }: { enabled?: boolean } = { enabled: true },
+) {
+  return useQuery({
+    queryKey: ['getChainList', params],
+    queryFn: () =>
+      apiFormPostCustom<ChainListRes>('/system/crmRebateCustomerCommission/chainList', params),
+    enabled,
+  });
+}
+
+/**
+ * 灵活独立定佣：查询某代理在某返佣规则下的链路详情（节点顶层→本人、上限、配置状态）
+ */
+export function useChainDetail(
+  params: { traderId: string; userId: string },
+  { enabled }: { enabled?: boolean } = { enabled: true },
+) {
+  return useQuery({
+    queryKey: ['getChainDetail', params],
+    queryFn: () =>
+      apiGetCustom<ChainSettingRes>(
+        `/system/crmRebateCustomerCommission/chainDetail?traderId=${params.traderId}&userId=${params.userId}`,
+      ),
+    enabled,
+  });
+}
+
+/**
+ * 灵活独立定佣：保存链路配置（服务端按实际上级链重建并校验，防篡改成员/顺序）
+ */
+export function useSaveChain() {
+  return useMutation({
+    mutationFn: (params: SaveChainParams) =>
+      apiPost(`/system/crmRebateCustomerCommission/saveChain`, params),
   });
 }

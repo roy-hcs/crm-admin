@@ -321,3 +321,14 @@ drift 待办（§9~§12）复核结果见 react-feature-drift-analysis.md
   `1c0b9a94a2→0b54ceab01`，29 模板文件）**无新增独立页面**——CAP-31887 新模板 chainCommission/chainEdit 经核为返佣链式编辑**弹窗子页**
   （无 sys_menu 行）；已迁移页面功能漂移 3 组（审核详情黑名单即时提示 CAP-31939（已发布）、灵活返佣链式编辑 CAP-31887（未发布）、权限包白黑名单 CAP-31975（未发布）），见 react-feature-drift-analysis.md
   §14。页面级缺口维持约 55 个不变。
+
+### 4. kb-sync 2026-12-14 新增缺口（3 项，均已迁移页面）
+
+> 来源：test 线 df98e6f5d→ad77e12b1 模板变更分诊（与 react-feature-drift-analysis.md
+> §19 同源；本轮 10 模板全部修改/删除、无新增页面，§二不追加）。P0 1 项。
+
+| #   | 页面                                                                                 | 缺失功能                                                                                                                                                                                           | 证据 / 来源                                                                                                           |
+| --- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1   | 交易历史 `/reports/trading/history`                                                  | **P0**：批量删除入参形状失配——后端 `batchRemove` 改 `@RequestBody` JSON，React 仍 form 编码提交，升级后该操作必然失败；另批量上限 100→500 未跟进                                                   | 旧版 `crmUserDeal.html`（`18d409b667`）；React `report.ts:328 useBatchDeleteTradingHistory` + `BatchDeleteDialog.tsx` |
+| 2   | 出金审核详情 `/review/withdrawal/detail`                                             | 缺通道最低额「2% 浮动确认」：后端要求 [min×0.98, min) 金额携带 `minFloatConfirmed` 才放行，React 无确认弹窗与标记，该区间打款直接被拒                                                              | 旧版 `crmWithdrawVerify/detail.html` +39（CAP-32293 `92164f3451`）；React 0 命中 minFloatConfirmed                    |
+| 3   | 返佣设置（`/account/crm-accounts-detail` 返佣 tab + `/rebate/commisstion-settings`） | ✅ 已补齐（CAP-32160 本分支，2026-12-14）：A 页卡片「设置」入口换用 `commissionChain.edit`，B 页链式列表行操作补同键门控，「灵活独立定佣」页签按 `commissionChain.view` 门控；含旧键不放行回归锚点 | 旧版 `crmRebateCustomerCommission` 族 4 模板（CAP-32315 `ad77e12b1`）；配套 `sql/update_rebate_chain.sql` 发版必跑    |

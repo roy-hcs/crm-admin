@@ -11,7 +11,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { CustomerCommissioForm } from './components/CustomerCommissioForm';
-import { CommissionPreferenceDialog } from './components/CommissionPreferenceDialog';
 import { EditCommissionParamsDialog } from './components/EditCommissionParamsDialog';
 
 export function CustomerCommissionPage() {
@@ -26,7 +25,11 @@ export function CustomerCommissionPage() {
     name: '',
     email: '',
   });
-  const { data: data, isLoading: loading } = useCustomerCommissionList(
+  const {
+    data: data,
+    isLoading: loading,
+    refetch,
+  } = useCustomerCommissionList(
     {
       pageSize,
       ...commonParams,
@@ -150,7 +153,6 @@ export function CustomerCommissionPage() {
               columns={columns}
             />
           </div>
-          <CommissionPreferenceDialog />
         </div>
         <DataTable
           columns={tableColumns}
@@ -168,7 +170,7 @@ export function CustomerCommissionPage() {
         onOpenChange={setOpen}
         rebateTraderId={currentItem?.rebateTraderId || ''}
         userId={currentItem?.userId || ''}
-        onSuccess={() => {}}
+        onSuccess={() => refetch()}
       />
     </div>
   );
