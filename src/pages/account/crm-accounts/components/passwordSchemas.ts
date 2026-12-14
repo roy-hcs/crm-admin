@@ -4,7 +4,7 @@ import { LOGIN_PASSWORD_MAX_LENGTH, passwordSchema } from '@/lib/validators';
 
 /**
  * 创建 CRM 账户表单字段校验。
- * CAP-31830：登录密码选填，填写时按 8-30 位（大小写字母 + 数字）校验。
+ * 登录密码选填，填写时按 8-30 位（大小写字母 + 数字）校验。
  */
 export const addUserSchema = (t: TFunction<'translation', undefined>) => {
   return {
@@ -37,7 +37,7 @@ export const addUserSchema = (t: TFunction<'translation', undefined>) => {
 };
 
 /**
- * 重置密码校验：登录密码按 CAP-31830 放宽到 8-30 位，资金密码仍按 8-20 位。
+ * 重置密码校验：登录密码 8-30 位，资金密码 8-20 位。
  * max 由调用方按 type 场景传入，避免资金密码被一起放宽。
  */
 export const resetPasswordSchema = (t: TFunction<'translation', undefined>, max: number) => {

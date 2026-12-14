@@ -84,7 +84,7 @@ export const FundFlowPage = ({ id }: { id: string }) => {
         header: t('table.operationType'),
         cell: ({ row }) => {
           // 与旧版 account_flow.html formatter 对齐：SO compensation(19) /
-          // SO Credit Compensation(20) 两枚举直接取字典标签（CAP-32158）
+          // SO Credit Compensation(20) 两枚举直接取字典标签
           const { type } = row.original;
           if (type === 19 || type === 20) {
             return t(`tradingAccountTransactions.type.${type}`);

@@ -49,7 +49,6 @@ const toFormValues = (item: FinanceQuestionItem): FinanceQuestionFormValues => (
  * 财务情况调查问题（fe-a-04）
  * 旧 RuoYi 页 templates/system/crmUserFinanceQuestion/crmUserFinanceQuestion.html 的 SPA 复刻：
  * 四个筛选项、列表、新增/编辑、单选/批量删除、导出。
- * 5 个业务端点均为真实后端接口且已登记契约，无 Mock、无待补接口。
  * 老页 GET /edit/{id} 返回 HTML（后端直出），SPA 编辑回显直接取列表行数据。
  */
 export const FinanceQuestionsPage = () => {

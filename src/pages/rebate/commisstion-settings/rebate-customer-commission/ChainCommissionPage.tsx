@@ -20,14 +20,14 @@ import { CustomerCommissioForm } from './components/CustomerCommissioForm';
 import { ChainEditDialog } from './components/ChainEditDialog';
 
 /**
- * 灵活独立定佣列表页（paramFillType=3，CAP-32160/drift-10）。
+ * 灵活独立定佣列表页（paramFillType=3）。
  * 规格基线：旧后台 chainCommission.html（CAP-31887）——按返佣规则列出全部代理，
  * 展示链路配置状态，行操作「编辑」打开链路编辑弹窗。
  */
 export function ChainCommissionPage() {
   const [searchParams] = useSearchParams();
   const { t } = useTranslation();
-  // 行操作「编辑」受链式专属权限门控（CAP-32315：commissionChain.edit，旧版 editFlag 同口径）
+  // 行操作「编辑」受链式专属权限门控（commissionChain.edit，旧版 editFlag 同口径）
   const canEditChain = useHasPerm('system:customer:commissionChain.edit');
   const rebateTraderId = searchParams.get('id');
   const [open, setOpen] = useState(false);

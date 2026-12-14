@@ -66,8 +66,8 @@ export function useExchangeRateList(params: BasicParams, options?: { enabled?: b
 }
 
 // 编辑汇率
-// 新增 / 删除端点后端仍存在，但当前后端仓库的列表页已经没有入口（`add.html` 已删除、
-// 模板只剩「编辑」按钮），前端不保留没有入口的写操作，故只封装编辑。
+// 只封装编辑：新增 / 删除端点后端仍在，但旧版列表页没有这两个入口（模板只剩「编辑」按钮），
+// 前端不留没有入口的写操作。
 export function useEditExchangeRate() {
   return useMutation({
     mutationFn: (params: UpdateExchangeRateParams) =>

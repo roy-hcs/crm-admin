@@ -1,5 +1,5 @@
 /**
- * CRM 客户详情「推广」tab · API hooks（P3c 批 2）
+ * CRM 客户详情「推广」tab · API hooks
  *
  * 端点对照 `CrmUserSpreadController.java`（prefix = /system/crmUserSpread）：
  * - GET /oneUserSpreadInfo/{userId}：推广 tab 整页视图端点，不迁移（React 用
@@ -113,8 +113,8 @@ export function useSaveSpreadOpenAccountLimit() {
 }
 
 /**
- * 8. 推广 tab 权限聚合（P3c REQ-6，后端待补：现有聚合只在 GET 页面渲染 Model 里）
- * TODO(P3c-REQ-6)：端点落地后把 enabled 关闭态移除即可接线。
+ * 8. 推广 tab 权限聚合（专用聚合端点未落地：现有聚合只在 GET 页面渲染 Model 里）
+ * TODO：聚合端点落地后把 enabled 关闭态移除即可接线。
  */
 export function useUserSpreadAggregate(userId: string, options?: { enabled?: boolean }) {
   return useQuery({

@@ -49,7 +49,7 @@ export function CrmUserSpreadPage({ userId }: { userId: string }) {
     isLoading: boundLoading,
     refetch: refetchBound,
   } = useBoundPermPackages(userId, { enabled: !!userId });
-  // TODO(P3c-REQ-6)：聚合端点落地后改为 { enabled: !!userId }
+  // TODO：聚合端点落地后改为 { enabled: !!userId }
   useUserSpreadAggregate(userId, { enabled: false });
 
   // 链接段
@@ -373,7 +373,7 @@ export function CrmUserSpreadPage({ userId }: { userId: string }) {
 function PermDetailBody({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const { data: boundPackages } = useBoundPermPackages(userId, { enabled: !!userId });
-  // TODO(P3c-REQ-6)：聚合数据（servers/leverList/otherPermCount/permItemCount 等）
+  // TODO：聚合端点落地后补聚合数据（servers/leverList/otherPermCount/permItemCount 等）
   useUserSpreadAggregate(userId, { enabled: false });
   const aggregate = undefined as
     | Awaited<ReturnType<typeof useUserSpreadAggregate>>['data']
@@ -419,7 +419,7 @@ function PermDetailBody({ userId }: { userId: string }) {
         <p className="text-muted-foreground text-xs">
           {t('crmUserSpreadTab.perm.aggregated.subtitle')}
         </p>
-        {/* TODO(P3c-REQ-6)：servers 卡片 / 杠杆 tag 行 / 其他权限三列 / 推广操作 */}
+        {/* TODO：servers 卡片 / 杠杆 tag 行 / 其他权限三列 / 推广操作 */}
         {!aggregate && (
           <p className="text-muted-foreground py-4 text-center text-sm">
             {t('spreadLinkPage.platformFormTodo')}

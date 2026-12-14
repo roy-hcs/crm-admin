@@ -5,7 +5,7 @@ import { useHasPerm } from './useHasPerm';
 import { useUserStore } from '@/store/userStore';
 
 /**
- * P3c 批 1 权限最小机制用例。
+ * 权限最小机制用例。
  * oracle = useHasPerm 判定 + HasPerm 渲染门控（shiro hasPermission 语义）。
  */
 

@@ -30,7 +30,7 @@ export function CommissionSettingsPage() {
     enabled: type === 'trading',
   });
   const isChainMode = commissionSetting?.data?.paramFillType === '3';
-  // 灵活独立定佣页签按链式专属查看权限门控（CAP-32315 键；chainList 后端无权限注解，纯展示层门控）
+  // 灵活独立定佣页签按链式专属查看权限门控（commissionChain.edit；chainList 后端无权限注解，纯展示层门控）
   const canViewChain = useHasPerm('system:customer:commissionChain.view');
 
   useEffect(() => {

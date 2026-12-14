@@ -381,7 +381,7 @@ export const TradingRebateSettingsPage = () => {
               languageList={languageList}
               dealAccountGroupListRes={dealAccountGroupListRes}
             />
-            {/* 佣金方案偏好设置入口（CAP-31887：从佣金设置页外移至交易返佣设置工具栏） */}
+            {/* 佣金方案偏好设置入口 */}
             <CommissionPreferenceDialog />
             {rebateModelSetting === 1 && (
               <RrhButton

@@ -110,7 +110,6 @@ export const DepositRebateSettingsForm = ({
         renderItem={option => {
           return (
             <div>
-              {/* TODO: 优化样式 */}
               <span>{option.serviceProperty === 1 ? t('common.live') : t('common.demo')}</span>
               {option.serviceType && <span> {serverMap[option.serviceType]} | </span>}
               <span>{option.label}</span>

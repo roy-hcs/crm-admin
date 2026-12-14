@@ -12,9 +12,8 @@ import {
 } from '@/lib/utils';
 
 /**
- * P0 示例用例（node 纯函数，REACT-TEST-INFRA-CHECKLIST.md §5）。
+ * 示例用例（node 纯函数，REACT-TEST-INFRA-CHECKLIST.md §5）。
  * 覆盖点对应 react-test-plan.md §8 #4 的 normalizeTimeByPrecision 一角；
- * P1 再按 §8 1~6 补全其余纯函数断言。
  */
 describe('normalizeTimeByPrecision（P0 node 纯函数示例）', () => {
   it('minute 精度：个位补零、丢弃秒', () => {

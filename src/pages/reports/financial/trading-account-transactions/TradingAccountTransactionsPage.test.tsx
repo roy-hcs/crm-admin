@@ -7,7 +7,7 @@ import { TradingAccountTransactionsForm } from './TradingAccountTransactionsForm
 import { server } from '@/test/msw/server';
 
 /**
- * CAP-32158 组件用例：交易账户资金流水操作类型列映射 + 搜索表单字典来源。
+ * 交易账户资金流水操作类型列映射 + 搜索表单字典来源。
  * oracle = 表格操作类型列的可观测文案（zh locale）与 MSW 捕获的 /system/dict/type 请求 dictType。
  * 旧版基线（crmUserDeal.html，CAP-31663 已发布）：type 19/20 先取字典标签、其余走原后台
  * oprType 分类；搜索下拉用 sys_finance_type 字典。

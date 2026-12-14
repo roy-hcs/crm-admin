@@ -7,7 +7,7 @@ import { CommissionPreferenceDialog } from './CommissionPreferenceDialog';
 import { server } from '@/test/msw/server';
 
 /**
- * CAP-32160/drift-10：佣金方案偏好弹窗第三值「灵活独立定佣」(paramFillType=3)。
+ * 佣金方案偏好弹窗第三值「灵活独立定佣」(paramFillType=3)。
  * oracle = MSW 捕获的 POST /system/crmRebateCustomerCommission/setCommissionType 请求体
  * 与弹窗内区块的条件渲染。
  * 规格基线：旧后台 commissionSetting.html（CAP-31887）——mode3 下隐藏「参数未填返佣方案」，

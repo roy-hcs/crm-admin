@@ -640,7 +640,7 @@ export function useCrmUserVipAdd() {
  *
  * 排查提示：此为写库 mutation，按红线**未发任何运行时保存请求**，结论仅来自静态比对；
  * 若线上仍报错，优先查后端权限 `system:crmUserVip:edit` 与 languageList 非空
- * （editRule 直接遍历该列表，传 null 会 NPE）。台账见 docs/P2-TASK-CARD.md §9.9。
+ * （editRule 直接遍历该列表，传 null 会 NPE）。
  */
 export function useCrmUserVipEdit() {
   return useMutation({

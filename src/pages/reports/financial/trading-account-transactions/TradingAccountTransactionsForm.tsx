@@ -57,7 +57,7 @@ export const TradingAccountTransactionsForm = ({
   const { t } = useTranslation();
   const { data: dealAccountGroupListData } = useGetDealAccountGroupList();
   // 操作类型搜索下拉与旧版 crmUserDeal.html 一致，用资金变化类型字典 sys_finance_type
-  // （含 SO compensation / SO Credit Compensation 两枚举，CAP-32158）
+  // （含 SO compensation / SO Credit Compensation 两枚举）
   const { data: operationTypeRes } = useDictType('sys_finance_type');
 
   const form = useForm({

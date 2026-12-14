@@ -9,7 +9,7 @@ import { ChainEditDialog } from './ChainEditDialog';
 import { server } from '@/test/msw/server';
 
 /**
- * CAP-32160/drift-10：链式返佣编辑弹窗（灵活独立定佣 paramFillType=3，B 页列表与
+ * 链式返佣编辑弹窗（灵活独立定佣 paramFillType=3，B 页列表与
  * 账户详情卡片视图共用件）。规格基线：旧后台 chainEdit.html（CAP-31887）。
  * oracle = MSW 捕获的 POST /system/crmRebateCustomerCommission/saveChain 请求体
  * （载荷字段名 commissionValue——a429d68ed2 由 rebateValue 改名后的契约）与校验拦截行为

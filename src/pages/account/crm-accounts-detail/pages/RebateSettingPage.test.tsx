@@ -7,7 +7,7 @@ import { server } from '@/test/msw/server';
 import { useUserStore } from '@/store/userStore';
 
 /**
- * CAP-32160/drift-10：账户详情返佣设置 tab。
+ * 账户详情返佣设置 tab。
  * 场景 A：灵活独立定佣卡片视图（paramFillType=3）——mode3 判定分支锚点（轻量）。
  * 场景 B：级差方式(paramFillType=2)行式视图的自定义参数值回显——
  *         HAR 实证（新旧版 getCustomRebate 响应一致，8 条 rebateValue 有值）后

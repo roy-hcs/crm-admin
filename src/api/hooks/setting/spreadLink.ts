@@ -1,5 +1,5 @@
 /**
- * 推广链接（平台/个人）· API hooks（P3c 批 2）
+ * 推广链接（平台/个人）· API hooks
  *
  * URL 全部写成字面量全路径，供 `scripts/gen-api-contract.mjs` / `endpoints.test.ts`
  * 的调用点扫描识别（同 spreadPermPackage.ts 头注约定）。
@@ -13,8 +13,8 @@
  *   GET /removePersonal/{id}、GET /setOpenAccount——React 用
  *   客户端弹窗 + 本地 state 替代服务端渲染页，字段与行为由 Dialog 组件承接；
  *   GET/POST setDefault 全仓无触发入口，系死端点，不迁移）；
- * - 3 个 P3c REQ 读取端点（configWebsites / levers / detail/{id}）为后端待补
- *   （docs/P3c-BACKEND-REQUESTS.md REQ-1/2/3），hook 先落、调用点按 enabled 关闭，
+ * - 3 个读取端点（configWebsites / levers / detail/{id}）后端暂未提供
+ *   hook 先落、调用点按 enabled 关闭，
  *   端点上线后置开即可（见各 hook 注释）。
  *
  * 交互口径（2026-11-18 使用者拍板）：功能语义 1:1 复刻，组件交互沿用 React 仓
@@ -159,8 +159,8 @@ export function useOwnerAuthorizedResources(ownerId: string, options?: { enabled
 }
 
 /**
- * 12. 域名列表（P3c REQ-1，后端待补）
- * TODO(P3c-REQ-1)：端点落地后把 enabled 关闭态移除即可接线。
+ * 12. 域名列表（专用端点未落地）
+ * TODO：专用端点落地后把 enabled 关闭态移除即可接线。
  */
 export function useSpreadConfigWebsites(linkType: string, options?: { enabled?: boolean }) {
   return useQuery({
@@ -174,8 +174,8 @@ export function useSpreadConfigWebsites(linkType: string, options?: { enabled?: 
 }
 
 /**
- * 13. 杠杆候选（P3c REQ-2，后端待补）
- * TODO(P3c-REQ-2)：端点落地后把 enabled 关闭态移除即可接线。
+ * 13. 杠杆候选（专用端点未落地）
+ * TODO：专用端点落地后把 enabled 关闭态移除即可接线。
  */
 export function useSpreadLevers(options?: { enabled?: boolean }) {
   return useQuery({
@@ -186,8 +186,8 @@ export function useSpreadLevers(options?: { enabled?: boolean }) {
 }
 
 /**
- * 14. 编辑回显详情（P3c REQ-3，后端待补）
- * TODO(P3c-REQ-3)：端点落地后把 enabled 关闭态移除即可接线。
+ * 14. 编辑回显详情（专用端点未落地）
+ * TODO：专用端点落地后把 enabled 关闭态移除即可接线。
  */
 export function useSpreadLinkDetail(id: string, options?: { enabled?: boolean }) {
   return useQuery({
@@ -285,9 +285,9 @@ export function usePersonalLinkEnabledConfig(options?: { enabled?: boolean }) {
 }
 
 /**
- * 18. 开户限制当前值（P3c REQ-5，后端待补：mt_account_setting KV 非 sys_config，
+ * 18. 开户限制当前值（专用端点未落地：mt_account_setting KV 非 sys_config，
  * 不能走 getConfig；保存端点 mtAccountSetting/setOpenAccount 现成）
- * TODO(P3c-REQ-5)：端点落地后把 enabled 关闭态移除即可接线。
+ * TODO：专用端点落地后把 enabled 关闭态移除即可接线。
  */
 export function useSpreadOpenAccountLimit(options?: { enabled?: boolean }) {
   return useQuery({

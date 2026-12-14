@@ -1,7 +1,7 @@
 /**
- * 个性化汇率 · 类型定义（fe-a-06 批次二）
+ * 个性化汇率 · 类型定义
  *
- * 事实来源（只读核对，未改后端一行）：
+ * 事实来源：
  *   - `CRM/crm-admin/.../controller/system/PersonalizedExchangeRateController.java`
  *     （prefix = `/system/personalizedExchangeRate`）
  *   - `CRM/crm-common/.../domain/PersonalizedExchangeRate.java`
@@ -9,16 +9,8 @@
  *   - 旧模板 `system/personalizedExchangeRate/{personalizedExchangeRate,add,applicableUserList}.html`
  *   - 旧常规汇率页 `system/exchangeRate/exchangeRate.html` 顶部 Tab（常规汇率 / 个性化汇率）
  *
- * 与旧页的口径差异（已在《待后端确认/补充接口清单》登记）：
- *   ① 编辑回显 `applicableUserSettings` 已由后端补齐（CAP-32170 / 方案 A）：
- *      `/list` 每行带上聚合后的配置，`applicableUserSettings` 经
- *      `JsonRawValueSerializer` 直出为 **JSON 对象**（不再是字符串、也不再恒为 null）。
- *      前端两种形态都收（`normalizeApplicableUserSettings`），老环境返回 null 时自动退回
- *      「重新选择 + 覆盖确认」。
- *   ② `applicableMode` 在个性化汇率里固定为 1（白名单）：旧 add.html 传
- *      `applicableMode=1&allowedModes=false`，页面上没有白/黑名单单选。
- *   ③ `applicableTypes` 不含 1（不限）：旧 add.html 传 `hideAllType=true`，类型 1 不可选。
- *      历史数据里若出现 1（"全部"），弹窗会给出「保存将收窄范围」的提示并要求二次确认。
+ * 固定口径：个性化汇率无黑白名单，`applicableMode` 恒 1（白名单）、表单不携带该字段
+ * （旧 add.html 显式传 `applicableMode=1&allowedModes=false`，页面无单选）。
  */
 
 /** 状态：1-关闭 / 2-开启（后端 `Constants.ONE` / `Constants.TWO`，注意与常见 0/1 相反） */
@@ -108,7 +100,7 @@ export interface ApplicableUserSettingsPayload {
 /**
  * `applicableUserSettings` 归一成对象。
  *
- * 后端现在（CAP-32170）用 `JsonRawValueSerializer` 把存在 String 字段里的 JSON 文本直出为
+ * 后端（CAP-32170 起）用 `JsonRawValueSerializer` 把存在 String 字段里的 JSON 文本直出为
  * JSON 对象；但同一实体在别的接口/旧部署里仍可能是**字符串**（或空串、null），
  * 所以这里两种形态都收：字符串走 `JSON.parse`，解析失败一律当「没有配置」处理，
  * 让弹窗退回「重新选择 + 覆盖确认」，而不是把一段坏 JSON 塞进表单。
@@ -193,7 +185,7 @@ export interface PersonalizedRateItem {
   applicableUserCount?: number | null;
   updateTime?: string | null;
   /**
-   * 适用用户配置。`/list` 现在（CAP-32170）按当前页 id 批量回填：
+   * 适用用户配置。`/list`（CAP-32170 起）按当前页 id 批量回填：
    * 正常是**对象**；老环境 / 其他调用方可能给 JSON 字符串或 null，
    * 读取一律走 `normalizeApplicableUserSettings`。存在即整份回填。
    */

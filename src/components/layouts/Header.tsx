@@ -90,8 +90,8 @@ export function Header() {
                 ) : keyword.trim() ? (
                   <div className="max-h-[70vh] min-h-25 overflow-auto">
                     {searchRes?.data?.map(item => {
-                      // TODO: there are nameCn and nameEn, need to confirm which field to show, and there is a field permission, it looks like it needs to be handled too
-                      // there is a pagePath field, but it is old system, the path mismatch current system, need to change current project's path or need a mapping table
+                      // TODO：搜索结果字段待定（nameCn / nameEn 选哪个 + 字段权限是否处理）；
+                      // pagePath 是旧系统路径，与本仓路由不匹配，需映射表或换本仓路径
                       return (
                         <div key={item.id}>
                           {item.nameCn} {item.pagePath}

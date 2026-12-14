@@ -129,7 +129,7 @@ export const LoginForm = ({
           if (userInfoData?.user) {
             setUser(userInfoData.user);
             if (REQ4_READY) {
-              // P3c REQ-4：/system/user/getInfo 落地后自动接线；失败不阻塞登录，
+              // /system/user/getInfo 落地后自动接线；失败不阻塞登录，
               // permissions 保持 null（门控关闭态，见 useHasPerm）
               fetchAdminInfo()
                 .then(info => setPermissions(info.permissions ?? []))

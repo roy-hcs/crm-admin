@@ -6,7 +6,7 @@ import { FundFlowPage } from './FundFlowPage';
 import { server } from '@/test/msw/server';
 
 /**
- * CAP-32158 组件用例：账户详情资金流水（旧版 account_flow.html，CAP-31663 已发布）操作类型列。
+ * 账户详情资金流水（旧版 account_flow.html，CAP-31663 已发布）操作类型列。
  * oracle = 表格操作类型列的可观测文案（zh locale）：
  * type 19/20 先取字典标签，其余走原后台 oprType 分类、无匹配显示 '-'。
  * 无正式卡 → 路径 B（docs/ADDING-TEST-CASES.md §1）；kb_ref / caseId 非阻断项，不自行编 ID。

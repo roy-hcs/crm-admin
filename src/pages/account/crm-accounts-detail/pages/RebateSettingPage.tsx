@@ -324,7 +324,6 @@ const AttributionSection = ({
   onSourceChange: (id: string) => void;
   onClearInviter: () => void;
   onSelectInviter: () => void;
-  /** 有上级时展示「查看完整上级」入口（CAP-32291） */
   onViewUpperChain?: () => void;
 }) => {
   const { t } = useTranslation();
@@ -652,7 +651,7 @@ const TradeRebateCards = ({
   onRefreshRule: (ruleId: string) => void;
 }) => {
   const { t } = useTranslation();
-  // 设置入口受链式专属权限门控（CAP-32315：commission1.edit → commissionChain.edit）
+  // 设置入口受链式专属权限门控（commission1.edit → commissionChain.edit）
   const canEditChain = useHasPerm('system:customer:commissionChain.edit');
   const [tab, setTab] = useState<TradeRebateTab>('all');
   const [keyword, setKeyword] = useState('');
@@ -1152,7 +1151,7 @@ export const RebateSettingPage = ({ userId }: { userId: string }) => {
   const [rebateType, setRebateType] = useState<number>(1);
 
   /**
-   * 初始页面数据组合查询（CAP-32160 对齐）：原 oneUserTemplateInfo/{rebateType}/{userId}
+   * 初始页面数据组合查询（对齐旧版端点组合）：原 oneUserTemplateInfo/{rebateType}/{userId}
    * 是 Thymeleaf 视图端点（返回 HTML，无 JSON），改为等价 JSON 拼装——
    * model/rebateLevelSetting 走 sys_config getConfig，commissionType/paramFillType
    * 走全局偏好 getCommissionSetting（同源 sys.rebate.* key），用户维度走 getUserInfo。
@@ -1562,7 +1561,6 @@ export const RebateSettingPage = ({ userId }: { userId: string }) => {
         onSelect={handleUpperSelected}
       />
 
-      {/* 查看完整上级链弹窗（CAP-32291） */}
       <UpperChainDialog
         open={upperChainOpen}
         onOpenChange={setUpperChainOpen}

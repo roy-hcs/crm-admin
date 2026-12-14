@@ -172,7 +172,7 @@ export function TradingAccountTransactionsPage() {
         accessorFn: row => row.type,
         // 操作类型列与旧版 crmUserDeal.html formatter 对齐：
         // SO compensation(19) / SO Credit Compensation(20) 两枚举直接取字典标签，
-        // 其余走原后台 oprType 分类（CAP-32158）
+        // 其余走原后台 oprType 分类
         cell: ({ row }) => {
           const { type } = row.original;
           if (type === 19 || type === 20) {

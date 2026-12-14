@@ -12,7 +12,7 @@ type UpperChainDialogProps = {
 };
 
 /**
- * 查看完整上级链弹窗（CAP-32160 / CAP-32291）。
+ * 查看完整上级链弹窗。
  * 数据源 POST /system/crmUser/getUpperAllList（沿 inviter 递归、倒序=顶层→本人、
  * 每级附返佣层级、@DataMask 脱敏），替代旧版 Thymeleaf 片段页 connectUpperAccount。
  */

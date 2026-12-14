@@ -10,7 +10,7 @@ export const crmAccountTypeOptions = [
   { label: 'common.account.type.sale', value: '4' },
 ];
 
-// TODO: get this data from API later
+// TODO：角色选项硬编码（value 为后端角色 id），如有字典/接口来源再替换
 export const roleOptions = [
   { label: 'common.role.crmUser', value: '131' },
   { label: 'common.role.mam', value: '198' },

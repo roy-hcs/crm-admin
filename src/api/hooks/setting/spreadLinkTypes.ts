@@ -1,5 +1,5 @@
 /**
- * 推广链接（平台/个人）· 类型定义（P3c）
+ * 推广链接（平台/个人）· 类型定义
  *
  * 事实来源 = `CRM/crm-common/.../domain/SpreadLink.java`（43 字段，此处只取页面消费子集，
  * 字段名与后端实体一致）+ `SpreadLinkController.java` 与旧模板
@@ -80,7 +80,7 @@ export interface SpreadLinkListResult {
 }
 
 /**
- * 编辑回显详情 —— P3c REQ-3（GET /system/spreadLink/detail/{id}）。
+ * 编辑回显详情 —— GET /system/spreadLink/detail/{id}（专用端点未落地）。
  * 端点未落地前 detail 相关 hook 不接线；形状以需求包约定为准。
  */
 export interface SpreadLinkDetail {
@@ -138,7 +138,7 @@ export interface OwnerAuthorizedResources {
   walletCurrencies: string[];
 }
 
-/** 域名配置（SpreadLinkConfig，P3c REQ-1） */
+/** 域名配置（SpreadLinkConfig） */
 export interface SpreadLinkConfigItem {
   id: string;
   /** 1 直客 / 2 代理 */
@@ -198,7 +198,7 @@ export type UserSpreadLinkRow = {
   depositCount: number;
 };
 
-/** 客户详情推广 tab 权限明细聚合（P3c REQ-6，端点后端待补） */
+/** 客户详情推广 tab 权限明细聚合（专用端点未落地） */
 export interface SpreadAggregateDetail {
   permPackages: { id: string; code: string; name: string; status: number }[];
   permPackageCount: number;

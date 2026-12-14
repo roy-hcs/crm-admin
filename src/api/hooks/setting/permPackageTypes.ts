@@ -1,11 +1,10 @@
 /**
- * 权限包管理 · 类型定义（P3a）
+ * 权限包管理 · 类型定义
  *
  * 事实来源 = 旧 RuoYi 模板
  * `CRM/crm-admin/src/main/resources/templates/system/spreadPermPackage/{add,edit,spreadPermPackage}.html`
- * 与 `SpreadPermPackageController.java`。19 个表单字段一个不少，命名与旧页 `name=` 对齐，
+ * 与 `SpreadPermPackageController.java`。命名与旧页 `name=` 对齐，
  * 便于后端 `CrmSpreadPermPackage` / `CrmApplicableUserSettings` 直接绑定。
- * 详见 `crm-admin/docs/P3a-PAGE-PLAN.md` §5。
  */
 
 /**

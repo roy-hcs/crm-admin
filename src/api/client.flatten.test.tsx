@@ -4,7 +4,7 @@ import { apiFormPost, apiFormPostCustom } from '@/api/client';
 import { server } from '@/test/msw/server';
 
 /**
- * #1 flattenParams 间接断言（P1 执行单 §3 #1；拍板 B：不导出 flattenParams、不 mock fetch）。
+ * #1 flattenParams 间接断言（拍板 B：不导出 flattenParams、不 mock fetch）。
  *
  * 为何是 .tsx：需 jsdom 提供 base URL 才能解析相对 /api 路径——node project 下
  * fetch('/api/...') 报 ERR_INVALID_URL（MSW 拦截前就要解析 URL），人审 11-12 探针实证

@@ -8,7 +8,7 @@ import { InfoItem } from '@/components/common/InfoItem';
 import { LabelItem } from '@/components/common/LabelItem';
 
 /**
- * 出金审核详情「出金记录 + 收款账户」区块（drift-12 / CAP-31872）。
+ * 出金审核详情「出金记录 + 收款账户」区块。
  * 出金记录取已有的 sumWithdrawalAmount 接口（近 7 天），
  * 收款账户由 detail 字段映射；后端补独立 JSON 后只需改接口层映射。
  */
