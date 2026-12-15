@@ -14,6 +14,7 @@ import { WithdrawFeePage } from '@/pages/setting/payment/withdraw-fee/WithdrawFe
 import { PermPackagePage } from '@/pages/setting/promotion/perm-package/PermPackagePage';
 import { SpreadLinksPage } from '@/pages/setting/promotion/spread-links/SpreadLinksPage';
 import { CountryPage } from '@/pages/setting/crm/country/CountryPage';
+import { WalletSettingPage } from '@/pages/setting/wallet/WalletSettingPage';
 
 const MtServerGroupWrapperPage = () => {
   const [searchParams] = useSearchParams();
@@ -136,6 +137,12 @@ export const settingsRoutes: RouteObject[] = [
   {
     path: '/settings/crm/country',
     element: <CountryPage />,
+  },
+  // 【fe-a-05】钱包设置：旧 RuoYi 侧 /system/config/walletSetting，
+  // SPA 路由 /settings/wallet，菜单挂在「CRM设置」下，与 Sidebar.tsx 成对维护。
+  {
+    path: '/settings/wallet',
+    element: <WalletSettingPage />,
   },
 
   // TODO: Add more routes as pages are developed
