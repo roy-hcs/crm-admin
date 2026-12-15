@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   Accordion,
@@ -33,7 +34,10 @@ import { RrhLogo } from '../icons/RrhLogo';
 import { RrhPureLogo } from '../icons/RrhPureLogo';
 
 interface MenuItem {
-  title: string;
+  /** i18n key（sidebar.menu.*），渲染时取当前语言文案 */
+  titleKey: string;
+  /** 旧 sys_menu.menu_name：仅顶层用于匹配菜单管理里配置的图标 */
+  menuName?: string;
   path?: string;
   icon?: React.ReactNode;
   children?: MenuItem[];
@@ -63,17 +67,19 @@ function checkHasActiveChild(item: MenuItem, currentPath: string): boolean {
  *
  * - 只处理顶层：`sys_menu` 的图标只挂在目录（M）上，顶层分组与目录一一对应；
  *   子分组和叶子不参与，避免同名项（如 CopyTrading 下的「设置」）被顶层图标串味。
- * - 匹配键是分组标题（= `sys_menu.menu_name`，如「系统管理」）。
+ * - 匹配键是 `menuName`（= `sys_menu.menu_name`，如「系统管理」）；菜单展示文案
+ *   走 i18n key，不能用翻译后的标题匹配图标，否则切换英文后图标全部失效。
  * - 配置值不在 lucide 字典内（旧版 `fa fa-xxx`、`#`）时保留默认图标。
  */
 function applyGroupIcons(items: MenuItem[], iconByName: Record<string, string>): MenuItem[] {
   return items.map(item => {
-    const ConfiguredIcon = getMenuIconComponent(iconByName[item.title]);
+    const ConfiguredIcon = getMenuIconComponent(iconByName[item.menuName ?? item.titleKey]);
     return ConfiguredIcon ? { ...item, icon: <ConfiguredIcon className="size-4" /> } : item;
   });
 }
 
 function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const isActive = item.path === location.pathname;
   const hasActiveChild = checkHasActiveChild(item, location.pathname);
@@ -81,11 +87,12 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
   const navigate = useNavigate();
   const { addTab } = useTabStore();
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const itemTitle = t(item.titleKey);
 
   const handleClick = (item: MenuItem) => {
     if (item.disabled) return;
     if (item.path) {
-      addTab({ key: item.path, title: item.title, path: item.path, closable: true });
+      addTab({ key: item.path, title: t(item.titleKey), path: item.path, closable: true });
       navigate(item.path);
     }
   };
@@ -96,7 +103,9 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
         <button
           onClick={() => handleClick(item)}
           disabled={item.disabled}
-          title={item.disabled ? `${item.title}（开发中）` : undefined}
+          title={
+            item.disabled ? t('sidebar.underDevelopmentTitle', { title: itemTitle }) : undefined
+          }
           className={cn(
             'flex w-full items-center rounded-md py-1.5 pr-2 pl-10 text-sm',
             item.disabled
@@ -107,15 +116,17 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
           )}
         >
           {item.icon && <span className="mr-2">{item.icon}</span>}
-          <span>{item.title}</span>
-          {item.disabled && <span className="ml-2 text-[10px]">开发中</span>}
+          <span>{itemTitle}</span>
+          {item.disabled && (
+            <span className="ml-2 text-[10px]">{t('sidebar.underDevelopment')}</span>
+          )}
         </button>
       </div>
     );
   }
 
   return (
-    <AccordionItem value={`item-${level}-${item.title}`} className="border-none">
+    <AccordionItem value={`item-${level}-${item.titleKey}`} className="border-none">
       {level < 1 ? (
         <>
           <AccordionTrigger
@@ -126,7 +137,7 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
           >
             <div className="flex items-center">
               {item.icon && <span className="mr-2">{item.icon}</span>}
-              <span>{item.title}</span>
+              <span>{itemTitle}</span>
             </div>
           </AccordionTrigger>
           <AccordionContent className="pb-0">
@@ -145,7 +156,7 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
                   hasActiveChild ? 'text-sidebar-accent-foreground bg-accent' : '',
                 )}
               >
-                <span>{item.title}</span>
+                <span>{itemTitle}</span>
                 <ChevronRight className="text-muted-foreground size-4" />
               </div>
             </PopoverTrigger>
@@ -153,10 +164,15 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
               <ul className="">
                 {item.children?.map((child, index) => {
                   const isChildActive = child.path === location.pathname;
+                  const childTitle = t(child.titleKey);
                   return (
                     <li
                       key={index}
-                      title={child.disabled ? `${child.title}（开发中）` : undefined}
+                      title={
+                        child.disabled
+                          ? t('sidebar.underDevelopmentTitle', { title: childTitle })
+                          : undefined
+                      }
                       className={cn(
                         'mb-1 rounded-md py-1.5 pr-2 pl-4 last:mb-0',
                         child.disabled
@@ -172,8 +188,10 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
                       }}
                     >
                       {child.icon && <span className="mr-2">{child.icon}</span>}
-                      <span>{child.title}</span>
-                      {child.disabled && <span className="ml-2 text-[10px]">开发中</span>}
+                      <span>{childTitle}</span>
+                      {child.disabled && (
+                        <span className="ml-2 text-[10px]">{t('sidebar.underDevelopment')}</span>
+                      )}
                     </li>
                   );
                 })}
@@ -187,12 +205,14 @@ function AccordionMenuItem({ item, level }: AccordionMenuItemProps) {
 }
 
 function CollapsedMenuItem({ item }: { item: MenuItem }) {
+  const { t } = useTranslation();
   const location = useLocation();
   const isActive = item.path === location.pathname;
+  const itemTitle = t(item.titleKey);
 
   return (
     <div
-      title={item.disabled ? `${item.title}（开发中）` : item.title}
+      title={item.disabled ? t('sidebar.underDevelopmentTitle', { title: itemTitle }) : itemTitle}
       className={cn(
         'flex justify-center rounded-md py-1.5 pr-2 pl-4',
         item.disabled
@@ -203,73 +223,76 @@ function CollapsedMenuItem({ item }: { item: MenuItem }) {
       )}
     >
       {item.path && !item.disabled ? (
-        <Link to={item.path}>{<span>{item.title.charAt(0)}</span>}</Link>
+        <Link to={item.path}>{<span>{itemTitle.charAt(0)}</span>}</Link>
       ) : (
-        <div>{item.icon || <span>{item.title.charAt(0)}</span>}</div>
+        <div>{item.icon || <span>{itemTitle.charAt(0)}</span>}</div>
       )}
     </div>
   );
 }
 
 export function Sidebar({ open = true, cls }: SidebarProps) {
+  const { t } = useTranslation();
   // TODO：按角色/权限过滤菜单清单
   const { data: configuredIcons } = useMenuGroupIcons();
   const staticMenuItems: MenuItem[] = [
     {
-      title: '工作台',
+      titleKey: 'sidebar.menu.workbench',
+      menuName: '工作台',
       icon: <Layout className="size-4" />,
       children: [
         {
-          title: '平台概览',
+          titleKey: 'sidebar.menu.platformOverview',
           path: '/',
         },
         {
-          title: '交易统计',
+          titleKey: 'sidebar.menu.tradingStatistics',
           path: '/workbench/trading-stats',
         },
       ],
     },
     {
-      title: '系统管理',
+      titleKey: 'sidebar.menu.systemManagement',
+      menuName: '系统管理',
       icon: <Shield className="size-4" />,
       children: [
         {
-          title: '管理员账户',
+          titleKey: 'sidebar.menu.adminAccounts',
           path: '/system/admin-accounts',
         },
         {
-          title: '角色管理',
+          titleKey: 'sidebar.menu.roleManagement',
           path: '/system/roles',
         },
         {
-          title: '菜单管理',
+          titleKey: 'sidebar.menu.menuManagement',
           path: '/system/menus',
         },
         {
-          title: '日志管理',
+          titleKey: 'sidebar.menu.logManagement',
           children: [
             {
-              title: '管理员操作日志',
+              titleKey: 'sidebar.menu.adminOperationLogs',
               path: '/system/logs/admin-operations',
             },
             {
-              title: '管理员登录日志',
+              titleKey: 'sidebar.menu.adminLoginLogs',
               path: '/system/logs/admin-login',
             },
             {
-              title: 'CRM用户登录日志',
+              titleKey: 'sidebar.menu.crmUserLoginLogs',
               path: '/system/logs/crm-user-login',
             },
             {
-              title: 'CRM用户操作日志',
+              titleKey: 'sidebar.menu.crmUserOperationLogs',
               path: '/system/logs/crm-user-operations',
             },
             {
-              title: '邮件记录',
+              titleKey: 'sidebar.menu.emailRecords',
               path: '/system/logs/email',
             },
             {
-              title: '支付日志',
+              titleKey: 'sidebar.menu.paymentLogs',
               path: '/system/logs/payment',
             },
           ],
@@ -277,173 +300,174 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
       ],
     },
     {
-      title: '设置',
+      titleKey: 'sidebar.menu.settings',
+      menuName: '设置',
       icon: <Settings className="size-4" />,
       children: [
         {
-          title: '交易平台设置',
+          titleKey: 'sidebar.menu.tradingPlatformSettings',
           children: [
             {
-              title: '账号设置',
+              titleKey: 'sidebar.menu.accountSettings',
               path: '/settings/trading-platform/account',
               disabled: true,
             },
             {
-              title: '账号类型',
+              titleKey: 'sidebar.menu.accountTypes',
               path: '/settings/trading-platform/account-types',
             },
             {
-              title: '服务器设置',
+              titleKey: 'sidebar.menu.serverSettings',
               path: '/settings/trading-platform/servers',
             },
             {
-              title: '下载管理',
+              titleKey: 'sidebar.menu.downloadManagement',
               path: '/settings/trading-platform/downloads',
             },
           ],
         },
         {
-          title: 'CRM设置',
+          titleKey: 'sidebar.menu.crmSettings',
           children: [
             {
-              title: '平台设置',
+              titleKey: 'sidebar.menu.platformSettings',
               path: '/settings/crm/platform',
               disabled: true,
             },
             {
-              title: 'NPS配置',
+              titleKey: 'sidebar.menu.npsConfiguration',
               path: '/settings/crm/nps',
               disabled: true,
             },
             {
-              title: '登录注册设置',
+              titleKey: 'sidebar.menu.loginRegistrationSettings',
               path: '/settings/crm/login-register',
               disabled: true,
             },
             {
-              title: '代理设置',
+              titleKey: 'sidebar.menu.agentSettings',
               path: '/settings/crm/agent',
               disabled: true,
             },
             {
-              title: 'KYC设置',
+              titleKey: 'sidebar.menu.kycSettings',
               path: '/settings/crm/kyc',
               disabled: true,
             },
             {
               // 国家管理：旧 RuoYi 侧 /system/country（Controller 前缀），
               // SPA 路由 /settings/crm/country，与 settingsRoutes.tsx 成对维护。
-              title: '国家管理',
+              titleKey: 'sidebar.menu.countryManagement',
               path: '/settings/crm/country',
             },
             {
               // 钱包设置：旧 RuoYi 侧 /system/config/walletSetting，
               // SPA 路由 /settings/wallet，与 settingsRoutes.tsx 成对维护。
-              title: '钱包设置',
+              titleKey: 'sidebar.menu.walletSettings',
               path: '/settings/wallet',
             },
           ],
         },
         {
-          title: '出入金设置',
+          titleKey: 'sidebar.menu.depositWithdrawalSettings',
           children: [
             {
-              title: '基础设置',
+              titleKey: 'sidebar.menu.basicSettings',
               path: '/settings/payment/basic',
               disabled: true,
             },
             {
-              title: '货币设置',
+              titleKey: 'sidebar.menu.currencySettings',
               path: '/settings/payment/currency',
             },
             {
-              title: '汇率设置',
+              titleKey: 'sidebar.menu.exchangeRateSettings',
               path: '/settings/payment/exchange-rate',
             },
             {
-              title: '收款账户',
+              titleKey: 'sidebar.menu.receivingAccounts',
               path: '/settings/payment/receive-accounts',
             },
             {
-              title: '出金渠道',
+              titleKey: 'sidebar.menu.withdrawalChannels',
               path: '/settings/payment/withdraw-channel',
             },
             {
-              title: '出金手续费',
+              titleKey: 'sidebar.menu.withdrawalFees',
               path: '/settings/payment/withdraw-fee',
             },
             {
-              title: '第三方支付设置',
+              titleKey: 'sidebar.menu.thirdPartyPaymentSettings',
               path: '/settings/payment/third-party',
               disabled: true,
             },
           ],
         },
         {
-          title: '消息设置',
+          titleKey: 'sidebar.menu.messageSettings',
           children: [
             {
-              title: '发件箱设置',
+              titleKey: 'sidebar.menu.outboxSettings',
               path: '/settings/message/outbox',
               disabled: true,
             },
             {
-              title: '邮件提醒',
+              titleKey: 'sidebar.menu.emailAlerts',
               path: '/settings/message/email-alerts',
               disabled: true,
             },
             {
-              title: '邮件样式设置',
+              titleKey: 'sidebar.menu.emailStyleSettings',
               path: '/settings/message/email-styles',
               disabled: true,
             },
             {
-              title: '邮件模板',
+              titleKey: 'sidebar.menu.emailTemplates',
               path: '/settings/message/email-templates',
               disabled: true,
             },
             {
-              title: '站内信模板',
+              titleKey: 'sidebar.menu.internalMessageTemplates',
               path: '/message/msgTemplate',
             },
             {
-              title: '短信设置',
+              titleKey: 'sidebar.menu.smsSettings',
               path: '/settings/message/sms',
               disabled: true,
             },
             {
-              title: 'Telegram机器人设置',
+              titleKey: 'sidebar.menu.telegramBotSettings',
               path: '/settings/message/telegram-bot',
               disabled: true,
             },
             {
-              title: 'Telegram模板',
+              titleKey: 'sidebar.menu.telegramTemplates',
               path: '/settings/message/telegram-templates',
               disabled: true,
             },
           ],
         },
         {
-          title: '推广设置',
+          titleKey: 'sidebar.menu.promotionSettings',
           children: [
             // /settings/promotion/links（SpreadLinksPage，复刻旧 /system/spreadLink），
             // 与 settingsRoutes.tsx 成对启用。
             {
-              title: '推广链接',
+              titleKey: 'sidebar.menu.promotionLinks',
               path: '/settings/promotion/links',
             },
             // 与 settingsRoutes.tsx 的 /settings/promotion/perm-package 成对启用。
             {
-              title: '权限包管理',
+              titleKey: 'sidebar.menu.permissionPackageManagement',
               path: '/settings/promotion/perm-package',
             },
           ],
         },
         {
-          title: '三方集成配置',
+          titleKey: 'sidebar.menu.thirdPartyIntegration',
           children: [
             {
-              title: '三方集成配置',
+              titleKey: 'sidebar.menu.thirdPartyIntegration',
               path: '/settings/integration/third-party',
               disabled: true,
             },
@@ -452,190 +476,193 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
       ],
     },
     {
-      title: '账户管理',
+      titleKey: 'sidebar.menu.accountManagement',
+      menuName: '账户管理',
       icon: <Users className="size-4" />,
       children: [
         {
-          title: '个人中心',
+          titleKey: 'sidebar.menu.profile',
           path: '/account/profile',
         },
         {
-          title: 'CRM账户',
+          titleKey: 'sidebar.menu.crmAccounts',
           path: '/account/crm-accounts',
         },
         {
-          title: '交易账户',
+          titleKey: 'sidebar.menu.tradingAccounts',
           path: '/account/trading-accounts',
         },
         {
-          title: '客户关系',
+          titleKey: 'sidebar.menu.customerRelationships',
           path: '/account/relationships',
         },
         {
-          title: '账户组设置',
+          titleKey: 'sidebar.menu.accountGroupSettings',
           path: '/account/account-groups',
         },
         {
-          title: '钱包账户',
+          titleKey: 'sidebar.menu.walletAccounts',
           path: '/account/wallet-accounts',
         },
         {
-          title: '客户忠诚计划',
+          titleKey: 'sidebar.menu.customerLoyaltyProgram',
           path: '/account/customer-loyalty-plan',
         },
         {
-          title: '财务安全问题',
+          titleKey: 'sidebar.menu.financialSecurityQuestions',
           path: '/account/finance-questions',
         },
       ],
     },
     {
-      title: '报表',
+      titleKey: 'sidebar.menu.reports',
+      menuName: '报表',
       icon: <FileBarChart className="size-4" />,
       children: [
         {
-          title: '资金报表',
+          titleKey: 'sidebar.menu.financialReports',
           children: [
             {
-              title: '钱包流水',
+              titleKey: 'sidebar.menu.walletTransactions',
               path: '/reports/financial/wallet-transactions',
             },
             {
-              title: '支付订单',
+              titleKey: 'sidebar.menu.paymentOrders',
               path: '/reports/financial/payment-orders',
             },
             {
-              title: '交易账号快照',
+              titleKey: 'sidebar.menu.tradingAccountSnapshot',
               path: '/reports/financial/transaction-account-snapshot',
             },
             {
-              title: '交易账号资金流水',
+              titleKey: 'sidebar.menu.tradingAccountTransactions',
               path: '/reports/financial/trading-account-transactions',
             },
             {
-              title: '资金回退失败日志',
+              titleKey: 'sidebar.menu.refundFailureLogs',
               path: '/reports/financial/refund-failure-logs',
             },
             {
-              title: '交易账号资金统计',
+              titleKey: 'sidebar.menu.tradingAccountFundStatistics',
               path: '/reports/financial/trading-account-funds-stats',
             },
             {
-              title: '交易账号数据统计',
+              titleKey: 'sidebar.menu.tradingAccountDataStatistics',
               path: '/reports/financial/trading-account-data-stats',
             },
             {
-              title: '钱包余额总览',
+              titleKey: 'sidebar.menu.walletBalanceOverview',
               path: '/reports/financial/wallet-balance-overview',
             },
             {
-              title: '系统资金操作记录',
+              titleKey: 'sidebar.menu.systemFundOperations',
               path: '/reports/financial/system-fund-operations',
             },
           ],
         },
         {
-          title: '交易报表',
+          titleKey: 'sidebar.menu.tradingReports',
           children: [
             {
-              title: '交易历史',
+              titleKey: 'sidebar.menu.tradingHistory',
               path: '/reports/trading/history',
             },
             {
-              title: '持仓订单',
+              titleKey: 'sidebar.menu.openPositions',
               path: '/reports/trading/open-positions',
             },
             {
-              title: '限价订单',
+              titleKey: 'sidebar.menu.limitOrders',
               path: '/reports/trading/limit-orders',
             },
             {
-              title: '交易账号交易历史统计',
+              titleKey: 'sidebar.menu.tradingAccountHistoryStatistics',
               path: '/reports/trading/account-history-stats',
             },
           ],
         },
         {
-          title: '佣金报表',
+          titleKey: 'sidebar.menu.commissionReports',
           children: [
             {
-              title: '交易佣金报表',
+              titleKey: 'sidebar.menu.tradingCommissionReports',
               path: '/reports/commission/trading',
             },
             {
-              title: '手续费用金报表',
+              titleKey: 'sidebar.menu.feeCommissionReports',
               path: '/reports/commission/fees',
             },
             {
-              title: '入金佣金报表',
+              titleKey: 'sidebar.menu.depositCommissionReports',
               path: '/reports/commission/deposits',
             },
             {
-              title: '日结返佣报表',
+              titleKey: 'sidebar.menu.dailyRebateReports',
               path: '/reports/commission/daily-rebate',
             },
             {
-              title: '周结返佣报表',
+              titleKey: 'sidebar.menu.weeklyRebateReports',
               path: '/reports/commission/weekly-rebate',
             },
           ],
         },
         {
-          title: 'IB报表',
+          titleKey: 'sidebar.menu.ibReports',
           children: [
             {
-              title: 'IB客户追踪',
+              titleKey: 'sidebar.menu.ibClientTracking',
               path: '/reports/ib/client-tracking',
             },
             {
-              title: 'IB数据总览',
+              titleKey: 'sidebar.menu.ibDataOverview',
               path: '/reports/ib/overview',
             },
             {
-              title: 'IB业绩概览',
+              titleKey: 'sidebar.menu.ibPerformanceOverview',
               path: '/reports/ib/performance-overview',
             },
           ],
         },
         {
-          title: '下载管理',
+          titleKey: 'sidebar.menu.downloadManagement',
           path: '/reports/downloads',
         },
       ],
     },
     {
-      title: '营销管理',
+      titleKey: 'sidebar.menu.marketingManagement',
+      menuName: '营销管理',
       icon: <GiftIcon className="size-4" />,
       children: [
         {
-          title: '奖励配置',
+          titleKey: 'sidebar.menu.rewardConfiguration',
           path: '/marketing/reward-config',
         },
         {
-          title: '奖励记录',
+          titleKey: 'sidebar.menu.rewardRecords',
           path: '/marketing/reward-records',
         },
         {
-          title: '广告管理',
+          titleKey: 'sidebar.menu.adsManagement',
           path: '/marketing/ads',
         },
         {
-          title: '净入金奖励',
+          titleKey: 'sidebar.menu.netDepositBonus',
           children: [
             {
-              title: '净入金奖励配置',
+              titleKey: 'sidebar.menu.netDepositBonusConfiguration',
               path: '/marketing/net-bonus/reward-config',
             },
             {
-              title: '净入金奖励记录',
+              titleKey: 'sidebar.menu.netDepositBonusRecords',
               path: '/marketing/net-bonus/reward-records',
             },
             {
-              title: '净入金奖励报表',
+              titleKey: 'sidebar.menu.netDepositBonusReports',
               path: '/marketing/net-bonus/reward-reports',
             },
             {
-              title: '净入金统计报表',
+              titleKey: 'sidebar.menu.netDepositStatisticsReports',
               path: '/marketing/net-bonus/statistics',
             },
           ],
@@ -643,216 +670,223 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
       ],
     },
     {
-      title: '积分商城',
+      titleKey: 'sidebar.menu.pointsMall',
+      menuName: '积分商城',
       icon: <ShoppingBag className="size-4" />,
       children: [
         {
-          title: '积分商城设置',
+          titleKey: 'sidebar.menu.pointsMallSettings',
           path: '/points-mall/settings',
         },
         {
-          title: '商品列表',
+          titleKey: 'sidebar.menu.productList',
           path: '/points-mall/products',
         },
         {
-          title: '商品兑换记录',
+          titleKey: 'sidebar.menu.redemptionRecords',
           path: '/points-mall/redemption-records',
         },
         {
-          title: '积分变动记录',
+          titleKey: 'sidebar.menu.pointsHistory',
           path: '/points-mall/points-history',
         },
         {
-          title: '积分余额总览',
+          titleKey: 'sidebar.menu.pointsBalanceOverview',
           path: '/points-mall/points-balance',
         },
         {
-          title: '商品分类列表',
+          titleKey: 'sidebar.menu.productCategories',
           path: '/points-mall/product-categories',
         },
       ],
     },
     {
-      title: '消息管理',
+      titleKey: 'sidebar.menu.messageManagement',
+      menuName: '消息管理',
       icon: <MessageCircle className="size-4" />,
       children: [
         {
-          title: '消息管理',
+          titleKey: 'sidebar.menu.messageManagement',
           path: '/message/management',
         },
       ],
     },
     {
-      title: '审核',
+      titleKey: 'sidebar.menu.review',
+      menuName: '审核',
       icon: <ClipboardCheck className="size-4" />,
       children: [
         {
-          title: '审核设置',
+          titleKey: 'sidebar.menu.reviewSettings',
           path: '/review/settings',
         },
         {
-          title: '信息审核',
+          titleKey: 'sidebar.menu.informationReview',
           path: '/review/information',
         },
         {
-          title: '开户审核',
+          titleKey: 'sidebar.menu.accountOpeningReview',
           path: '/review/account-opening',
         },
         {
-          title: '绑定审核',
+          titleKey: 'sidebar.menu.bindingReview',
           path: '/review/binding',
         },
         {
-          title: '杠杆审核',
+          titleKey: 'sidebar.menu.leverageReview',
           path: '/review/leverage',
         },
         {
-          title: '入金审核',
+          titleKey: 'sidebar.menu.depositReview',
           path: '/review/deposit',
         },
         {
-          title: '出金审核',
+          titleKey: 'sidebar.menu.withdrawalReview',
           path: '/review/withdrawal',
         },
         {
-          title: '内部转账审核',
+          titleKey: 'sidebar.menu.internalTransferReview',
           path: '/review/internal-transfer',
         },
         {
-          title: '交易返佣审核',
+          titleKey: 'sidebar.menu.tradingRebateReview',
           path: '/review/trading-rebate',
         },
         {
-          title: '手续费返佣审核',
+          titleKey: 'sidebar.menu.feeRebateReview',
           path: '/review/fee-rebate',
         },
         {
-          title: '入金返佣审核',
+          titleKey: 'sidebar.menu.depositRebateReview',
           path: '/review/deposit-rebate',
         },
         {
-          title: '代理审核',
+          titleKey: 'sidebar.menu.agentReview',
           path: '/review/agent',
         },
       ],
     },
     {
-      title: '资金管理',
+      titleKey: 'sidebar.menu.fundManagement',
+      menuName: '资金管理',
       icon: <Wallet className="size-4" />,
       children: [
         {
-          title: '钱包余额调整',
+          titleKey: 'sidebar.menu.walletBalanceAdjustment',
           path: '/fund/wallet-adjustment',
         },
         {
-          title: '账号余额调整',
+          titleKey: 'sidebar.menu.accountBalanceAdjustment',
           path: '/fund/account-adjustment',
         },
       ],
     },
     {
-      title: '返佣管理',
+      titleKey: 'sidebar.menu.rebateManagement',
+      menuName: '返佣管理',
       icon: <Percent className="size-4" />,
       children: [
         {
-          title: '基础设置',
+          titleKey: 'sidebar.menu.basicSettings',
           path: '/rebate/basic-settings',
         },
         {
-          title: '品种组设置',
+          titleKey: 'sidebar.menu.productGroupSettings',
           path: '/rebate/product-groups',
         },
         {
-          title: '点值设置',
+          titleKey: 'sidebar.menu.pipValueSettings',
           path: '/rebate/pip-value',
         },
         {
-          title: '返佣层级设置',
+          titleKey: 'sidebar.menu.rebateLevelSettings',
           path: '/rebate/level-settings',
         },
         {
-          title: '交易返佣设置',
+          titleKey: 'sidebar.menu.tradingRebateSettings',
           path: '/rebate/trading-settings',
         },
         {
-          title: '手续费返佣设置',
+          titleKey: 'sidebar.menu.feeRebateSettings',
           path: '/rebate/fee-settings',
         },
         {
-          title: '入金返佣设置',
+          titleKey: 'sidebar.menu.depositRebateSettings',
           path: '/rebate/deposit-settings',
         },
       ],
     },
     {
-      title: '工单管理',
+      titleKey: 'sidebar.menu.ticketManagement',
+      menuName: '工单管理',
       icon: <TicketIcon className="size-4" />,
       children: [
         {
-          title: '工单列表',
+          titleKey: 'sidebar.menu.ticketList',
           path: '/ticket/list',
         },
         {
-          title: '我的工单',
+          titleKey: 'sidebar.menu.myTickets',
           path: '/ticket/my-tickets',
         },
       ],
     },
     {
-      title: 'PAMM管理',
+      titleKey: 'sidebar.menu.pammManagement',
+      menuName: 'PAMM管理',
       icon: <BarChart3 className="size-4" />,
       children: [
         {
-          title: 'PAMM设置',
+          titleKey: 'sidebar.menu.pammSettings',
           path: '/pamm/settings',
           disabled: true,
         },
         {
-          title: 'PAMM产品',
+          titleKey: 'sidebar.menu.pammProducts',
           path: '/pamm/products',
         },
         {
-          title: '协议管理',
+          titleKey: 'sidebar.menu.agreementManagement',
           path: '/pamm/agreements',
         },
         {
-          title: '审核',
+          titleKey: 'sidebar.menu.review',
           children: [
             {
-              title: '提成审核',
+              titleKey: 'sidebar.menu.commissionReview',
               path: '/pamm/review/commission',
             },
             {
-              title: '分润审核',
+              titleKey: 'sidebar.menu.profitSharingReview',
               path: '/pamm/review/profit-sharing',
             },
             {
-              title: '投资审核',
+              titleKey: 'sidebar.menu.investmentReview',
               path: '/pamm/review/investment',
             },
             {
-              title: '产品审核',
+              titleKey: 'sidebar.menu.productReview',
               path: '/pamm/review/products',
             },
           ],
         },
         {
-          title: '报表',
+          titleKey: 'sidebar.menu.reports',
           children: [
             {
-              title: '投资报表',
+              titleKey: 'sidebar.menu.investmentReports',
               path: '/pamm/reports/investment',
             },
             {
-              title: '提成报表',
+              titleKey: 'sidebar.menu.pammCommissionReports',
               path: '/pamm/reports/commission',
             },
             {
-              title: '分润报表',
+              titleKey: 'sidebar.menu.profitSharingReports',
               path: '/pamm/reports/profit-sharing',
             },
             {
-              title: '计提报表',
+              titleKey: 'sidebar.menu.accrualReports',
               path: '/pamm/reports/accrual',
             },
           ],
@@ -860,48 +894,49 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
       ],
     },
     {
-      title: 'CopyTrading',
+      titleKey: 'sidebar.menu.copyTrading',
+      menuName: 'CopyTrading',
       icon: <Copy className="size-4" />,
       children: [
         {
-          title: 'Dashboard',
+          titleKey: 'sidebar.menu.dashboard',
           path: '/copy-trading/dashboard',
         },
         {
-          title: '设置',
+          titleKey: 'sidebar.menu.settings',
           path: '/copy-trading/settings',
         },
         {
-          title: '信号源',
+          titleKey: 'sidebar.menu.signalSources',
           path: '/copy-trading/signals',
         },
         {
-          title: '协议设置',
+          titleKey: 'sidebar.menu.agreementSettings',
           path: '/copy-trading/agreement-settings',
         },
         {
-          title: '信号源审核',
+          titleKey: 'sidebar.menu.signalSourceReview',
           path: '/copy-trading/signal-review',
         },
         {
-          title: '订单管理',
+          titleKey: 'sidebar.menu.orderManagement',
           path: '/copy-trading/order-management',
         },
         {
-          title: 'Copy Trade',
+          titleKey: 'sidebar.menu.copyTrade',
           path: '/copy-trading/copy-trade',
           disabled: true,
         },
         {
-          title: '品种管理',
+          titleKey: 'sidebar.menu.symbolManagement',
           path: '/copy-trading/variety-management',
         },
         {
-          title: '表现费记录',
+          titleKey: 'sidebar.menu.performanceFeeRecords',
           path: '/copy-trading/performance-fee-record',
         },
         {
-          title: '表现费返佣',
+          titleKey: 'sidebar.menu.performanceFeeRebate',
           path: '/copy-trading/performance-fee-rebate',
         },
       ],
@@ -933,15 +968,21 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
             collapsible
             className="scrollbar-none h-[calc(100vh-84px)] space-y-1 overflow-auto"
           >
-            <div className="text-sidebar-foreground px-2 pb-2 text-xs">Main</div>
+            <div className="text-sidebar-foreground px-2 pb-2 text-xs">
+              {t('sidebar.sections.main')}
+            </div>
             {menuItems.slice(0, 4).map((item, index) => (
               <AccordionMenuItem key={index} item={item} level={0} />
             ))}
-            <div className="text-sidebar-foreground px-2 pt-3 pb-2 text-xs">Marketing</div>
+            <div className="text-sidebar-foreground px-2 pt-3 pb-2 text-xs">
+              {t('sidebar.sections.marketing')}
+            </div>
             {menuItems.slice(4, 8).map((item, index) => (
               <AccordionMenuItem key={index} item={item} level={0} />
             ))}
-            <div className="text-sidebar-foreground px-2 pt-3 pb-2 text-xs">Others</div>
+            <div className="text-sidebar-foreground px-2 pt-3 pb-2 text-xs">
+              {t('sidebar.sections.others')}
+            </div>
             {menuItems.slice(8).map((item, index) => (
               <AccordionMenuItem key={index} item={item} level={0} />
             ))}
