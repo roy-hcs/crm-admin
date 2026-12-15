@@ -49,6 +49,15 @@
   `docs/VERIFY-BATCH-TEMPLATE.json`
   起步（本机产物口径见 AGENTS.md 唯一真源声明，裁定与回归卡见
   `docs/DECISION-VERIFY-OPTIONAL-FIELDS.md`）。
+- **运行分层（什么时候跑哪些，2026-12-14 定）**：日常开发 = `pnpm test:watch`
+  定向文件，或
+  `pnpm test:related <改动的源文件>`（vitest 按导入关系反查受影响用例，不用记哪个测试覆盖哪个文件）；提交前 =
+  husky pre-commit（lint-staged + tsc）+ 提交人自跑
+  `pnpm test:related`；**批次收口 = 全量门禁**（`--config scripts/verify-style.json`，含 3 组变异，唯一重场景；断言级新增可走快档
+  `--skip-mutations`）；上游变更后 = kb-sync 周更 → `pnpm gen:api-contract` →
+  `pnpm test:contract`。另有单层命令 `pnpm test:unit` /
+  `pnpm test:dom`。**不要求始终全量跑**；分层只影响「跑多少」，不影响「判多严」——批次收口全量门禁的exit
+  code 仍是唯一验收口径。
 - **刻意例外（伪漂移订正，别照旧盘点动手）**：① MSW handler 就地 `server.use`
   是 P3b 任务卡 §0 的裁定，`react-test-plan.md §6` 的现行目录约定也不设
   `msw/handlers/`，**不做归位**；② `useHasPerm.test.tsx` 用原生 `render`
@@ -107,6 +116,15 @@
    `docs/testids.md`）；动态列表用 `getAllByTestId` / `within(row)`。
 7. 存量用例来自 P0/P1/P2/P3b/P3c 多批及 CAP-32154 缺陷补齐、风格未统一；治理口径 =
    **新增从严、存量按模块增量收敛**（规范只对新增生效，重构到哪个模块收哪个模块）。
+8. **Flaky 规约**：不稳定用例必须修到**确定性**（显式等待 / fake timers
+   / 消除时序依赖），**禁止加重试（retry）掩盖**；同一用例连续两次非确定性失败的，进
+   `docs/NO-CARD-CASE-LEDGER.md` 挂账修复并在行内标注。
+9. **测试与 commit 绑定**：裁定「测」的改动，用例**同 commit 交付**，不允许实现先行、测试欠账；裁定「不测」的，依据一行写进 commit
+   body（散修无回执场景）或工单回执。谁改实现谁同步改测试——行为变更时测试是被测物的一部分。
+10. **共享 fixture / handler 准入**：MSW handler 就地 `server.use`
+    仍是默认；同一 handler / fixture 被第 2 个文件复用时才准入 `src/test/`
+    共享区，属「边界只增不减」审批面，不预先抽公共层。
+11. **门禁红的责任归属**：谁的 commit 使批次收口门禁变红，谁负责修复或回滚（含对既有红因的归因确认），**不许先合后修、不许把红当基线**（停机口径对齐第 5 条）。
 
 ## 3. 跨仓边界（KB / crm-e2e，已裁定口径 + 仍停机项，别自行对齐）
 
