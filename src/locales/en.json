@@ -4263,6 +4263,15 @@
     "batchSettingTip": "Checked countries will be enabled after saving; unchecked countries will be disabled",
     "fuzzyPlaceholder": "Search country or region"
   },
+  "walletSettingPage": {
+    "title": "Wallet Settings",
+    "desc": "Configure wallet account visibility and whether users can create wallets",
+    "walletAccount": "Wallet account",
+    "walletAccountTip": "When enabled, the wallet account is displayed; when disabled, it is hidden",
+    "allowCreateWallet": "Allow users to create wallets",
+    "loadFailed": "Failed to load wallet settings. Please try again",
+    "retry": "Retry"
+  },
   "financeQuestions": {
     "title": "Financial Survey Questions",
     "desc": "Maintain customer financial survey question records",

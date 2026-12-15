@@ -336,6 +336,12 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
               title: '国家管理',
               path: '/settings/crm/country',
             },
+            {
+              // 钱包设置：旧 RuoYi 侧 /system/config/walletSetting，
+              // SPA 路由 /settings/wallet，与 settingsRoutes.tsx 成对维护。
+              title: '钱包设置',
+              path: '/settings/wallet',
+            },
           ],
         },
         {
