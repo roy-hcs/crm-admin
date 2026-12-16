@@ -11,6 +11,7 @@ import { ExchangeRateSettingsPage } from '@/pages/setting/payment/exchange-rate/
 import { ReceiveAccountsPage } from '@/pages/setting/payment/receive-accounts/ReceiveAccountsPage';
 import { WithdrawChannelPage } from '@/pages/setting/payment/withdraw-channel/WithdrawChannelPage';
 import { WithdrawFeePage } from '@/pages/setting/payment/withdraw-fee/WithdrawFeePage';
+import { ThirdPartyPaymentPage } from '@/pages/setting/payment/third-party/ThirdPartyPaymentPage';
 import { PermPackagePage } from '@/pages/setting/promotion/perm-package/PermPackagePage';
 import { SpreadLinksPage } from '@/pages/setting/promotion/spread-links/SpreadLinksPage';
 import { CountryPage } from '@/pages/setting/crm/country/CountryPage';
@@ -116,6 +117,12 @@ export const settingsRoutes: RouteObject[] = [
   {
     path: '/settings/payment/withdraw-fee',
     element: <WithdrawFeePage />,
+  },
+  // 第三方支付设置：旧 RuoYi 侧 /system/thirdPaymentSetting，SPA 路由 /settings/payment/third-party，
+  // 菜单挂在「出入金设置」下，与 Sidebar.tsx 成对维护。当前只交付快捷支付 tab，入金/出金通道占位。
+  {
+    path: '/settings/payment/third-party',
+    element: <ThirdPartyPaymentPage />,
   },
   // 【P-3 命名决策，11-14 17:4x 使用者裁定「使用你的方案」】
   // 路径 /settings/promotion/perm-package，菜单中文「权限包管理」、英文 Permission Package。
