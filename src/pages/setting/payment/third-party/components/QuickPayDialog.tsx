@@ -15,7 +15,6 @@ import { FormSwitch } from '@/components/form/FormSwitch';
 import { FormRadio } from '@/components/form/FormRadio';
 import {
   applyInputNormalizer,
-  normalizePositiveDecimalInput,
   normalizePositiveDecimalTwoPlacesInput,
   normalizePositiveIntegerInput,
   toOptionalNumber,
@@ -156,6 +155,8 @@ export const QuickPayDialog = ({
     [t],
   );
 
+  // 手续费校验放宽到 4 位小数：仅用于兼容编辑回显的库表 decimal(16,4) 标度值（如 1.5000），
+  // 不改动即可直接保存；输入侧仍按旧系统 check2DecimalPlaces 限 2 位。
   const decimal4Field = useMemo(
     () =>
       z.string().refine(value => value === '' || DECIMAL_4_PATTERN.test(value), {
@@ -369,11 +370,6 @@ export const QuickPayDialog = ({
   const decimalInputProps = {
     onInput: (event: FormEvent<HTMLInputElement>) =>
       applyInputNormalizer(event.currentTarget, normalizePositiveDecimalTwoPlacesInput),
-  };
-
-  const decimal4InputProps = {
-    onInput: (event: FormEvent<HTMLInputElement>) =>
-      applyInputNormalizer(event.currentTarget, value => normalizePositiveDecimalInput(value, 4)),
   };
 
   const integerInputProps = {
@@ -592,7 +588,7 @@ export const QuickPayDialog = ({
                 label={t('thirdPartyPaymentPage.commissionRate')}
                 unit="%"
                 placeholder={t('thirdPartyPaymentPage.commissionRatePlaceholder')}
-                {...decimal4InputProps}
+                {...decimalInputProps}
               />
               <div className="space-y-2">
                 <div className="text-sm">{t('thirdPartyPaymentPage.commissionRange')}</div>
@@ -601,13 +597,13 @@ export const QuickPayDialog = ({
                     name="minCommission"
                     label={t('thirdPartyPaymentPage.minCommission')}
                     placeholder={t('thirdPartyPaymentPage.minCommissionPlaceholder')}
-                    {...decimal4InputProps}
+                    {...decimalInputProps}
                   />
                   <FormInput
                     name="maxCommission"
                     label={t('thirdPartyPaymentPage.maxCommission')}
                     placeholder={t('thirdPartyPaymentPage.maxCommissionPlaceholder')}
-                    {...decimal4InputProps}
+                    {...decimalInputProps}
                   />
                 </div>
               </div>
@@ -617,7 +613,7 @@ export const QuickPayDialog = ({
               name="fixCommission"
               label={t('thirdPartyPaymentPage.fixCommission')}
               placeholder={t('thirdPartyPaymentPage.fixCommissionPlaceholder')}
-              {...decimal4InputProps}
+              {...decimalInputProps}
             />
           )}
           <FormInput

@@ -149,7 +149,11 @@ describe('ThirdPartyPaymentPage 快捷支付', () => {
     const maxInput = within(dialog).getAllByPlaceholderText('最大金额')[0];
     await user.clear(maxInput);
     await user.type(maxInput, '200');
-    await user.type(within(dialog).getByPlaceholderText('请输入手续费比例，4位小数以内'), '1.5');
+    const commissionRateInput =
+      within(dialog).getByPlaceholderText('请输入手续费比例，2位小数以内');
+    await user.type(commissionRateInput, '1.234');
+    // assert: 手续费输入侧按旧系统 check2DecimalPlaces 限 2 位小数
+    expect(commissionRateInput).toHaveValue('1.23');
     await user.type(
       within(dialog).getByPlaceholderText('请输入支付金额小数位精度，限0-8的正数'),
       '2',
@@ -167,7 +171,7 @@ describe('ThirdPartyPaymentPage 快捷支付', () => {
     expect(body.get('commissionMod')).toBe('1');
     expect(body.get('singleMinDeposit')).toBe('100');
     expect(body.get('singleMaxDeposit')).toBe('200');
-    expect(body.get('commissionRate')).toBe('1.5');
+    expect(body.get('commissionRate')).toBe('1.23');
     expect(body.get('amountDigits')).toBe('2');
     expect(body.has('fixCommission')).toBe(false);
     expect(body.has('singleMinWithdraw')).toBe(false);
@@ -203,11 +207,11 @@ describe('ThirdPartyPaymentPage 快捷支付', () => {
     // assert: 库表 decimal(16,2) 金额字段回显 2 位小数，decimal(16,4) 手续费字段回显 4 位小数
     expect(within(dialog).getAllByPlaceholderText('最小金额')[0]).toHaveValue('10.00');
     expect(within(dialog).getAllByPlaceholderText('最大金额')[0]).toHaveValue('100.00');
-    expect(within(dialog).getByPlaceholderText('请输入手续费比例，4位小数以内')).toHaveValue(
+    expect(within(dialog).getByPlaceholderText('请输入手续费比例，2位小数以内')).toHaveValue(
       '1.5000',
     );
-    expect(within(dialog).getByPlaceholderText('最低手续费，4位小数以内')).toHaveValue('1.0000');
-    expect(within(dialog).getByPlaceholderText('最高手续费，4位小数以内')).toHaveValue('10.0000');
+    expect(within(dialog).getByPlaceholderText('最低手续费，2位小数以内')).toHaveValue('1.0000');
+    expect(within(dialog).getByPlaceholderText('最高手续费，2位小数以内')).toHaveValue('10.0000');
 
     await user.click(within(dialog).getByRole('button', { name: '确认' }));
 
