@@ -399,7 +399,6 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
             {
               titleKey: 'sidebar.menu.thirdPartyPaymentSettings',
               path: '/settings/payment/third-party',
-              disabled: true,
             },
           ],
         },
