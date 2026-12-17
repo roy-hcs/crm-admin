@@ -21,7 +21,6 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       // 统一 UI 构造方式：条件 className 必须走 cn()；业务请求必须走 src/api/client.ts 封装。
-      // 详细速查见 .workbuddy-ai/docs/UI-KIT-CHEATSHEET.md
       'no-restricted-syntax': [
         'error',
         {
