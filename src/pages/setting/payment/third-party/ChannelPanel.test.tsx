@@ -7,6 +7,7 @@ import { server } from '@/test/msw/server';
 import { useUserStore } from '@/store/userStore';
 import { ChannelPanel } from './components/ChannelPanel';
 import { WithdrawPayChannelDialog } from './components/WithdrawPayChannelDialog';
+import { DepositChannelDialog } from './components/DepositChannelDialog';
 import { ChannelKeyDialog } from './components/ChannelKeyDialog';
 import type { ThirdPartyPaymentListItem } from '@/api/hooks/setting/thirdPartyPayment';
 
@@ -299,6 +300,8 @@ describe('第三方支付设置 · 入金/出金通道', () => {
     expect(body.timeEnabled).toBe(0);
     expect(body.needVerify).toBe(0);
     expect(body.digitsCompensate).toBe(0);
+    // assert: 强制KYC 默认关闭提交 0
+    expect(body.forceKyc).toBe(0);
     expect(body.cashierOpenScheme).toBe(1);
     expect(body.restrictCurrency).toBe('1');
     expect(body.availableTimeConfig).toBe('');
@@ -342,6 +345,34 @@ describe('第三方支付设置 · 入金/出金通道', () => {
     expect(within(dialog).getByPlaceholderText('请输入通道名称，32个字符以内')).toBeInTheDocument();
   });
 
+  it('入金新增：开启强制KYC并选择黑名单模式后随表单提交', async () => {
+    const { user, dialog } = await openDepositAddDialog();
+
+    await user.type(
+      within(dialog).getByPlaceholderText('请输入通道名称，32个字符以内'),
+      'Kyc Blacklist',
+    );
+    await selectOption(user, within(dialog).getAllByRole('combobox')[0], 'USD');
+    await user.type(
+      within(dialog).getByPlaceholderText('请输入API接口，128个字符以内'),
+      'https://example.com/api',
+    );
+    await user.click(within(dialog).getByRole('switch', { name: '强制KYC' }));
+    await user.click(within(dialog).getByRole('radio', { name: '黑名单' }));
+
+    await user.click(within(dialog).getByRole('button', { name: '确认' }));
+
+    // assert: 强制KYC 开关开启提交 1
+    await waitFor(() => expect(captured.add.length).toBe(1));
+    const body = captured.add[0];
+    expect(body.forceKyc).toBe(1);
+    // assert: 适用用户名单模式选择黑名单后提交 applicableMode=2
+    expect(JSON.parse(String(body.applicableUserSettings))).toMatchObject({
+      applicableMode: 2,
+      applicableTypes: ['1'],
+    });
+  });
+
   it('入金新增：单笔最低入金大于最高入金被校验拦截，不发起 add', async () => {
     const { user, dialog } = await openDepositAddDialog();
 
@@ -376,6 +407,8 @@ describe('第三方支付设置 · 入金/出金通道', () => {
     await waitFor(() =>
       expect(within(dialog).getAllByDisplayValue('示例出金通道').length).toBeGreaterThan(0),
     );
+    // assert: 旧 editWithdraw 启用用户角色，编辑态展示角色选择
+    expect(within(dialog).getByText('用户角色')).toBeInTheDocument();
     const channelParamInput = within(dialog)
       .getAllByDisplayValue('1')
       .find(el => (el as HTMLInputElement).disabled);
@@ -407,6 +440,64 @@ describe('第三方支付设置 · 入金/出金通道', () => {
     expect('limitSingle' in body).toBe(false);
     expect('limitDay' in body).toBe(false);
     expect('limitMonth' in body).toBe(false);
+  });
+
+  it('入金编辑：存量富文本提示按 HTML 渲染，不展示原始标签', async () => {
+    const richRemark = '<p><b>Rich Tip</b></p>';
+    server.use(
+      http.get('*/api/system/thirdPaymentSetting/detail/:id', () =>
+        HttpResponse.json({
+          code: 0,
+          msg: 'ok',
+          data: {
+            ...mockWithdrawDetail,
+            id: 11,
+            channelType: 1,
+            channelName: 'Deposit Channel A',
+            payJoinType: 2,
+            apiUrl: 'https://example.com/api',
+            currency: 'USD',
+            remark: richRemark,
+            languages: [
+              {
+                id: 1,
+                language: 'zh-CN',
+                languageName: '简体中文',
+                channelName: 'Deposit Channel A',
+                remark: richRemark,
+              },
+              {
+                id: 2,
+                language: 'en-US',
+                languageName: 'English',
+                channelName: 'Deposit Channel A EN',
+                remark: richRemark,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    renderWithProviders(<DepositChannelDialog open mode="edit" item={mockDepositRow} />);
+    const dialog = await screen.findByRole('dialog');
+
+    // assert: 存量 HTML 提示经富文本编辑器渲染为文本内容，而不是显示原始标签
+    await waitFor(() => expect(within(dialog).getByText('Rich Tip')).toBeInTheDocument());
+    expect(within(dialog).queryByText(richRemark)).not.toBeInTheDocument();
+  });
+
+  it('出金列表不展示支付通道列，新增弹窗不展示用户角色（对齐旧页）', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ChannelPanel channelType={2} />);
+    await waitFor(() => expect(screen.getByText('示例出金通道')).toBeInTheDocument());
+
+    // assert: 旧列表页 payChannel 列已注释弃用，不渲染支付通道列
+    expect(screen.queryByText('支付通道')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '新增' }));
+    const dialog = await screen.findByRole('dialog');
+    // assert: 旧 addWithdraw 角色块整段注释，新增态不展示用户角色
+    expect(within(dialog).queryByText('用户角色')).not.toBeInTheDocument();
   });
 
   it('Key 弹窗：权限点使用 system:thirdPartyPaymentSetting:viewKey/editKey 前缀', async () => {

@@ -34,7 +34,7 @@ const PAY_WAY_LABEL: Record<number, string> = {
  *
  * 列差异对齐旧页 JS 的 showColumn/hideColumn：
  *  - 入金：通道名称 / 支付对接 / 支付方式 / 状态 / 排序 / 操作；
- *  - 出金：通道名称 / 支付通道 / 状态 / 排序 / 操作。
+ *  - 出金：通道名称 / 状态 / 排序 / 操作（旧页 payChannel 列已注释弃用，不展示）。
  * Key 按钮显示条件对齐旧页：
  *  `((入金 && payJoinType ∈ {1,2}) || (出金 && payJoinType === 2)) && (有 viewKey 或 editKey 权限)`。
  */
@@ -112,12 +112,6 @@ export function ChannelPanel({ channelType }: { channelType: ChannelType }) {
           },
         },
       );
-    } else {
-      columns.push({
-        id: 'payChannel',
-        header: t('thirdPartyPaymentPage.payChannel'),
-        cell: ({ row }) => row.original.payChannel || '-',
-      });
     }
 
     columns.push(

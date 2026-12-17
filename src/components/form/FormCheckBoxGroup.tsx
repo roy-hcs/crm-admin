@@ -21,6 +21,11 @@ interface FormCheckBoxGroupProps<T extends FieldValues> {
   valueType?: 'string' | 'array';
   checkGroupClassName?: string;
   checkItemClassName?: string;
+  /**
+   * 可选：写入表单前对勾选结果做转换（如「全部」与其他项互斥）。
+   * 返回值作为最终表单值；不传则直接使用组件勾选结果。
+   */
+  onValueChange?: (next: string[], prev: string[]) => string[] | void;
 }
 
 export function FormCheckBoxGroup<T extends FieldValues>({
@@ -33,6 +38,7 @@ export function FormCheckBoxGroup<T extends FieldValues>({
   valueType = 'string',
   checkGroupClassName,
   checkItemClassName,
+  onValueChange,
 }: FormCheckBoxGroupProps<T>) {
   const { form } = useCrmFormContext<T>();
 
@@ -60,6 +66,7 @@ export function FormCheckBoxGroup<T extends FieldValues>({
       control={form.control}
       name={name}
       render={({ field }) => {
+        const prevValue = toArrayValue(toCommaString(field.value));
         return (
           <FormItem className={cn(className)}>
             {label && (
@@ -71,11 +78,13 @@ export function FormCheckBoxGroup<T extends FieldValues>({
             <FormControl>
               <RrhCheckBoxGroup
                 onValueChange={v => {
+                  const nextValue = toArrayValue(v);
+                  const finalValue = onValueChange?.(nextValue, prevValue) ?? nextValue;
                   if (valueType === 'array') {
-                    field.onChange(toArrayValue(v));
+                    field.onChange(finalValue);
                     return;
                   }
-                  field.onChange(v);
+                  field.onChange(finalValue.join(','));
                 }}
                 value={toCommaString(field.value)}
                 checkItems={options || []}

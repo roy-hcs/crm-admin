@@ -184,6 +184,8 @@ export type ThirdPartyPaymentDetail = ThirdPartyPaymentListItem & {
   amountDigits?: number | null;
   needVerify?: number | null;
   digitsCompensate?: number | boolean | null;
+  /** 强制KYC：0 关闭 / 1 开启 */
+  forceKyc?: number | null;
   inRemark?: string | null;
   forClientId?: string | null;
   // 出金
@@ -238,6 +240,8 @@ export type ThirdPartyPaymentSaveParams = {
   applicableUserSettings?: string;
   needVerify?: 0 | 1;
   digitsCompensate?: 0 | 1;
+  /** 强制KYC：0 关闭 / 1 开启 */
+  forceKyc?: 0 | 1;
   inRemark?: string;
   forClientId?: string;
   // 出金专属
@@ -316,6 +320,7 @@ export type DepositChannelFormValues = ChannelFormBase & {
   backSecret: string;
   payType: string;
   cashierOpenScheme: '1' | '2';
+  applicableMode: '1' | '2';
   applicableTypes: string[];
   applicableRoles: string[];
   applicableTags: string[];
@@ -325,6 +330,7 @@ export type DepositChannelFormValues = ChannelFormBase & {
   applicableAgentSubIds: string[];
   needVerify: '0' | '1';
   digitsCompensate: '0' | '1';
+  forceKyc: '0' | '1';
   inRemark: string;
   forClientId: string;
 };

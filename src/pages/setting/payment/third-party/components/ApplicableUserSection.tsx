@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { FormCheckBoxGroup } from '@/components/form/FormCheckBoxGroup';
+import { FormRadio } from '@/components/form/FormRadio';
 import { FormCrmRoleMultiSelect } from '@/components/form/FormCrmRoleMultiSelect';
 import { FormCrmUserMultiSelect } from '@/components/form/FormCrmUserMultiSelect';
 import { FormCrmTagMultiSelect } from '@/components/form/FormCrmTagMultiSelect';
@@ -31,36 +32,25 @@ const TYPE_VALUE_FIELDS: Record<string, keyof DepositChannelFormValues> = {
  * 入金通道 · 适用用户配置区（旧页 `openApplicableUserSettingModal('third_deposit', ...)`）。
  *
  * 旧页是独立弹窗（`crmApplicableUserSettings/edit.html` 片段），现代页面收进表单内联展示；
- * 口径保持一致：默认勾选「全部」，勾「全部」清掉其它类型、勾其它类型取消「全部」，
- * 勾中的类型必须选择对应对象（由弹窗 schema 的 superRefine 校验）。
+ * 口径保持一致：名单模式（1 白名单 / 2 黑名单）可切换；默认勾选「全部」，勾「全部」清掉其它类型、
+ * 勾其它类型取消「全部」，勾中的类型必须选择对应对象（由弹窗 schema 的 superRefine 校验）。
  * 提交为 `applicableUserSettings` JSON 字符串，由后端 `saveForBusiness('third_deposit', ...)` 落库。
  */
 export function ApplicableUserSection() {
   const { t } = useTranslation();
   const { form } = useCrmFormContext<DepositChannelFormValues>();
+  const applicableMode = form.watch('applicableMode') ?? '1';
   const selectedTypes = form.watch('applicableTypes') ?? [];
 
-  const toggleType = (value: string, onChange: (next: string[]) => void) => {
-    const checked = selectedTypes.includes(value);
-    let next: string[];
-    if (!checked) {
-      next = value === '1' ? ['1'] : [...selectedTypes.filter(item => item !== '1'), value];
+  const clearTypeField = (type: string) => {
+    const field = TYPE_VALUE_FIELDS[type];
+    if (!field) return;
+    if (field === 'applicableCountryId') {
+      form.setValue('applicableCountryId', '', { shouldDirty: true });
     } else {
-      next = selectedTypes.filter(item => item !== value);
+      form.setValue(field, [], { shouldDirty: true });
     }
-    onChange(next);
-
-    if (checked) {
-      const field = TYPE_VALUE_FIELDS[value];
-      if (!field) return;
-      if (field === 'applicableCountryId') {
-        form.setValue('applicableCountryId', '', { shouldDirty: true });
-      } else {
-        form.setValue(field, [], { shouldDirty: true });
-      }
-      form.clearErrors(field);
-    }
-    form.clearErrors('applicableTypes');
+    form.clearErrors(field);
   };
 
   return (
@@ -73,34 +63,38 @@ export function ApplicableUserSection() {
         </div>
       </div>
 
-      <FormField
-        control={form.control}
+      <FormRadio
+        name="applicableMode"
+        label={t('thirdPartyPaymentPage.applicableMode')}
+        options={[
+          { value: '1', label: t('thirdPartyPaymentPage.applicableModeWhite') },
+          { value: '2', label: t('thirdPartyPaymentPage.applicableModeBlack') },
+        ]}
+        description={
+          applicableMode === '2'
+            ? t('thirdPartyPaymentPage.applicableModeBlackTip')
+            : t('thirdPartyPaymentPage.applicableModeWhiteTip')
+        }
+      />
+
+      <FormCheckBoxGroup<DepositChannelFormValues>
         name="applicableTypes"
-        render={({ field }) => (
-          <FormItem>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              {APPLICABLE_TYPE_OPTIONS.map(option => (
-                <label
-                  key={option.value}
-                  className="flex cursor-pointer items-center gap-1.5 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    className="size-4 cursor-pointer"
-                    value={option.value}
-                    data-testid={`deposit-applicable-type-${option.value}`}
-                    checked={selectedTypes.includes(option.value)}
-                    onChange={() =>
-                      toggleType(option.value, field.onChange as (next: string[]) => void)
-                    }
-                  />
-                  {t(`thirdPartyPaymentPage.${option.labelKey}`)}
-                </label>
-              ))}
-            </div>
-            <FormMessage />
-          </FormItem>
-        )}
+        valueType="array"
+        options={APPLICABLE_TYPE_OPTIONS.map(option => ({
+          value: option.value,
+          label: t(`thirdPartyPaymentPage.${option.labelKey}`),
+        }))}
+        onValueChange={(next, prev) => {
+          let finalValue = next;
+          if (next.includes('1') && !prev.includes('1')) {
+            finalValue = ['1'];
+          } else if (next.includes('1') && next.length > 1) {
+            finalValue = next.filter(item => item !== '1');
+          }
+          prev.filter(type => !finalValue.includes(type)).forEach(clearTypeField);
+          form.clearErrors('applicableTypes');
+          return finalValue;
+        }}
       />
 
       <div className="flex flex-col gap-4">

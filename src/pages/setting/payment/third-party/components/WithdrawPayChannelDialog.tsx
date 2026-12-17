@@ -48,8 +48,13 @@ import { CurrencyLimitSection } from './CurrencyLimitSection';
 import { CommissionSection } from './CommissionSection';
 import { AvailableTimeSection } from './AvailableTimeSection';
 import {
-  FORM_PATTERNS,
-  createEmptyLanguageRow,
+  addAvailableTimeIssues,
+  addCommissionRangeIssues,
+  buildAvailableTimeConfig,
+  buildLanguageRows,
+  buildLanguagesPayload,
+  buildSpecificCommissionsPayload,
+  createChannelFormSchemaParts,
   normalizeAmountDigitsInput,
   normalizeSignedDecimal4Input,
   normalizeUnsignedIntegerInput,
@@ -100,35 +105,6 @@ const EMPTY_FORM_VALUES: WithdrawChannelFormValues = {
 };
 
 type LanguageOption = { value: string; label: string };
-
-function buildLanguageRows(
-  options: LanguageOption[],
-  saved: ChannelLanguage[],
-  fallbackName = '',
-): WithdrawChannelFormValues['languages'] {
-  if (options.length > 0) {
-    return options.map(option => {
-      const found = saved.find(item => item.language === option.value);
-      return {
-        id: found?.id ?? null,
-        language: option.value,
-        languageName: option.label,
-        channelName: found?.channelName ?? '',
-        remark: found?.remark ?? '',
-      };
-    });
-  }
-  if (saved.length > 0) {
-    return saved.map(item => ({
-      id: item.id ?? null,
-      language: item.language,
-      languageName: item.languageName ?? item.language,
-      channelName: item.channelName ?? '',
-      remark: item.remark ?? '',
-    }));
-  }
-  return [createEmptyLanguageRow('zh-CN', '简体中文', fallbackName)];
-}
 
 function toWithdrawFormValues(
   item: ThirdPartyPaymentListItem | undefined,
@@ -314,239 +290,102 @@ export const WithdrawPayChannelDialog = ({
     channelsLoading ||
     detailError;
 
-  const decimal2Field = useMemo(
-    () =>
-      z.string().refine(value => value === '' || FORM_PATTERNS.decimal2.test(value), {
-        message: t('thirdPartyPaymentPage.decimalInvalid'),
-      }),
-    [t],
-  );
-
-  const decimal4Field = useMemo(
-    () =>
-      z.string().refine(value => value === '' || FORM_PATTERNS.decimal4.test(value), {
-        message: t('thirdPartyPaymentPage.decimal4Invalid'),
-      }),
-    [t],
-  );
-
-  const schema = useMemo(
-    () =>
-      z
-        .object({
-          languages: z
-            .array(
-              z.object({
-                id: z.number().nullable().optional(),
-                language: z.string(),
-                languageName: z.string(),
-                channelName: z.string(),
-                remark: z.string(),
-              }),
-            )
-            .min(
-              1,
-              t('rules.required', {
-                field: t('thirdPartyPaymentPage.channelName'),
-              }),
-            )
-            .superRefine((rows, ctx) => {
-              rows.forEach((row, index) => {
-                if (index === 0 && !row.channelName.trim()) {
-                  ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: [index, 'channelName'],
-                    message: t('rules.required', {
-                      field: t('thirdPartyPaymentPage.channelName'),
-                    }),
-                  });
-                }
-                if (row.channelName.length > 32) {
-                  ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: [index, 'channelName'],
-                    message: t('thirdPartyPaymentPage.channelNameMax'),
-                  });
-                }
-                if (row.remark.length > WITHDRAW_REMARK_MAX) {
-                  ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: [index, 'remark'],
-                    message: t('thirdPartyPaymentPage.remarkTooLong', {
-                      max: WITHDRAW_REMARK_MAX,
-                      current: row.remark.length,
-                    }),
-                  });
-                }
-              });
-            }),
-          payJoinType: z.enum(['0', '2']),
-          apiUrl: z.string(),
-          payChannel: z.string(),
-          currency: z
-            .array(z.string())
-            .min(1, t('rules.required', { field: t('thirdPartyPaymentPage.currency') })),
-          channelCategory: z.array(z.string()),
-          sort: z
-            .string()
-            .refine(
-              value =>
-                value === '' ||
-                (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 999999999),
-              { message: t('thirdPartyPaymentPage.sortInvalid') },
-            ),
-          status: z.enum(['0', '1']),
-          logo: z.custom<File | string | null>(() => true),
-          restrictCurrency: z.enum(['1', '2']),
-          minDeposit: z.string(),
-          maxDeposit: z.string(),
-          minWithdraw: decimal2Field,
-          maxWithdraw: decimal2Field,
-          specificCurrencyLimits: z.array(
-            z.object({
-              currency: z.string(),
-              minDeposit: z.string(),
-              maxDeposit: z.string(),
-              minWithdraw: decimal2Field,
-              maxWithdraw: decimal2Field,
-            }),
-          ),
-          exchangeRateFloat: z
-            .string()
-            .refine(value => value === '' || FORM_PATTERNS.signedDecimal4.test(value), {
-              message: t('thirdPartyPaymentPage.exchangeRateFloatInvalid'),
-            }),
-          commissionMod: z.enum(['1', '2']),
-          commissionRate: decimal4Field,
-          minCommission: decimal4Field,
-          maxCommission: decimal4Field,
-          fixCommission: decimal4Field,
-          specificCurrencyCommissions: z.array(
-            z.object({
-              currency: z.string(),
-              commissionRate: decimal4Field,
-              minCommission: decimal4Field,
-              maxCommission: decimal4Field,
-              fixCommission: decimal4Field,
-            }),
-          ),
-          timeEnabled: z.enum(['0', '1']),
-          availMode: z.enum(['daily', 'weekly']),
-          availStartTime: z.string(),
-          availEndTime: z.string(),
-          availWeekdays: z.array(z.string()),
-          needVerify: z.enum(['0', '1']),
-          limitSingle: decimal2Field,
-          limitDay: decimal2Field,
-          limitMonth: decimal2Field,
-          roleIds: z.array(z.string()),
-          amountDigits: z.string().refine(value => value === '' || /^[0-8]$/.test(value), {
-            message: t('thirdPartyPaymentPage.amountDigitsInvalid'),
+  const schema = useMemo(() => {
+    const { decimal2Field, fields } = createChannelFormSchemaParts(t, WITHDRAW_REMARK_MAX);
+    return z
+      .object({
+        ...fields,
+        payJoinType: z.enum(['0', '2']),
+        apiUrl: z.string(),
+        payChannel: z.string(),
+        currency: z
+          .array(z.string())
+          .min(1, t('rules.required', { field: t('thirdPartyPaymentPage.currency') })),
+        channelCategory: z.array(z.string()),
+        minDeposit: z.string(),
+        maxDeposit: z.string(),
+        specificCurrencyLimits: z.array(
+          z.object({
+            currency: z.string(),
+            minDeposit: z.string(),
+            maxDeposit: z.string(),
+            minWithdraw: decimal2Field,
+            maxWithdraw: decimal2Field,
           }),
-        })
-        .superRefine((data, ctx) => {
-          if (data.payJoinType === '2' && !data.apiUrl.trim()) {
+        ),
+        needVerify: z.enum(['0', '1']),
+        limitSingle: decimal2Field,
+        limitDay: decimal2Field,
+        limitMonth: decimal2Field,
+        roleIds: z.array(z.string()),
+      })
+      .superRefine((data, ctx) => {
+        if (data.payJoinType === '2' && !data.apiUrl.trim()) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['apiUrl'],
+            message: t('rules.required', {
+              field: t('thirdPartyPaymentPage.withdrawPushUrl'),
+            }),
+          });
+        }
+        if (data.payJoinType === '0' && !data.payChannel) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['payChannel'],
+            message: t('rules.required', { field: t('thirdPartyPaymentPage.payChannel') }),
+          });
+        }
+        if (
+          data.minWithdraw !== '' &&
+          data.maxWithdraw !== '' &&
+          Number(data.minWithdraw) > Number(data.maxWithdraw)
+        ) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['maxWithdraw'],
+            message: t('thirdPartyPaymentPage.withdrawRangeError'),
+          });
+        }
+        const limitCurrencySet = new Set<string>();
+        data.specificCurrencyLimits.forEach((row, index) => {
+          if (!row.currency) return;
+          if (limitCurrencySet.has(row.currency)) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              path: ['apiUrl'],
-              message: t('rules.required', {
-                field: t('thirdPartyPaymentPage.withdrawPushUrl'),
-              }),
+              path: ['specificCurrencyLimits', index, 'currency'],
+              message: t('thirdPartyPaymentPage.specificDuplicate'),
             });
           }
-          if (data.payJoinType === '0' && !data.payChannel) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              path: ['payChannel'],
-              message: t('rules.required', { field: t('thirdPartyPaymentPage.payChannel') }),
-            });
-          }
+          limitCurrencySet.add(row.currency);
           if (
-            data.minWithdraw !== '' &&
-            data.maxWithdraw !== '' &&
-            Number(data.minWithdraw) > Number(data.maxWithdraw)
+            row.minWithdraw !== '' &&
+            row.maxWithdraw !== '' &&
+            Number(row.minWithdraw) > Number(row.maxWithdraw)
           ) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              path: ['maxWithdraw'],
+              path: ['specificCurrencyLimits', index, 'maxWithdraw'],
               message: t('thirdPartyPaymentPage.withdrawRangeError'),
             });
           }
-          const limitCurrencySet = new Set<string>();
-          data.specificCurrencyLimits.forEach((row, index) => {
-            if (!row.currency) return;
-            if (limitCurrencySet.has(row.currency)) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['specificCurrencyLimits', index, 'currency'],
-                message: t('thirdPartyPaymentPage.specificDuplicate'),
-              });
-            }
-            limitCurrencySet.add(row.currency);
-            if (
-              row.minWithdraw !== '' &&
-              row.maxWithdraw !== '' &&
-              Number(row.minWithdraw) > Number(row.maxWithdraw)
-            ) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['specificCurrencyLimits', index, 'maxWithdraw'],
-                message: t('thirdPartyPaymentPage.withdrawRangeError'),
-              });
-            }
-          });
-          if (
-            data.commissionMod === '1' &&
-            data.minCommission !== '' &&
-            data.maxCommission !== '' &&
-            Number(data.minCommission) > Number(data.maxCommission)
-          ) {
+        });
+        const commissionCurrencySet = new Set<string>();
+        data.specificCurrencyCommissions.forEach((row, index) => {
+          if (!row.currency) return;
+          if (commissionCurrencySet.has(row.currency)) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              path: ['maxCommission'],
-              message: t('thirdPartyPaymentPage.commissionRangeError'),
+              path: ['specificCurrencyCommissions', index, 'currency'],
+              message: t('thirdPartyPaymentPage.specificDuplicate'),
             });
           }
-          const commissionCurrencySet = new Set<string>();
-          data.specificCurrencyCommissions.forEach((row, index) => {
-            if (!row.currency) return;
-            if (commissionCurrencySet.has(row.currency)) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['specificCurrencyCommissions', index, 'currency'],
-                message: t('thirdPartyPaymentPage.specificDuplicate'),
-              });
-            }
-            commissionCurrencySet.add(row.currency);
-            if (
-              data.commissionMod === '1' &&
-              row.minCommission !== '' &&
-              row.maxCommission !== '' &&
-              Number(row.minCommission) > Number(row.maxCommission)
-            ) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['specificCurrencyCommissions', index, 'maxCommission'],
-                message: t('thirdPartyPaymentPage.commissionRangeError'),
-              });
-            }
-          });
-          if (data.timeEnabled === '1') {
-            if (
-              !data.availStartTime ||
-              !data.availEndTime ||
-              data.availEndTime <= data.availStartTime
-            ) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['availEndTime'],
-                message: t('thirdPartyPaymentPage.availableTimeEndError'),
-              });
-            }
-          }
-        }),
-    [decimal2Field, decimal4Field, t],
-  );
+          commissionCurrencySet.add(row.currency);
+        });
+        addCommissionRangeIssues(data, ctx, t);
+        addAvailableTimeIssues(data, ctx, t);
+      });
+  }, [t]);
 
   const form = useForm<WithdrawChannelFormValues>({
     resolver: zodResolver(schema),
@@ -706,12 +545,7 @@ export const WithdrawPayChannelDialog = ({
         logoUrl = uploadRes.url;
       }
 
-      const languagesPayload = data.languages.map(row => ({
-        ...(row.id !== null && row.id !== undefined ? { id: row.id } : {}),
-        language: row.language,
-        channelName: row.channelName.trim(),
-        remark: row.remark,
-      }));
+      const languagesPayload = buildLanguagesPayload(data.languages);
 
       const specificLimits = data.specificCurrencyLimits
         .filter(row => row.currency)
@@ -722,40 +556,7 @@ export const WithdrawPayChannelDialog = ({
         }));
 
       const isRateMode = data.commissionMod === '1';
-      const specificCommissions = data.specificCurrencyCommissions
-        .filter(row => row.currency)
-        .map(row =>
-          isRateMode
-            ? {
-                currency: row.currency,
-                commissionMod: 1,
-                commissionRate: row.commissionRate.trim(),
-                minCommission: row.minCommission.trim(),
-                maxCommission: row.maxCommission.trim(),
-              }
-            : {
-                currency: row.currency,
-                commissionMod: 2,
-                fixCommission: row.fixCommission.trim(),
-              },
-        );
-
-      const availableTimeConfig =
-        data.timeEnabled === '1'
-          ? JSON.stringify({
-              mode: data.availMode,
-              startTime: data.availStartTime,
-              endTime: data.availEndTime,
-              ...(data.availMode === 'weekly'
-                ? {
-                    weekdays: data.availWeekdays
-                      .map(Number)
-                      .filter(n => Number.isFinite(n))
-                      .sort((a, b) => a - b),
-                  }
-                : {}),
-            })
-          : '';
+      const availableTimeConfig = buildAvailableTimeConfig(data);
 
       const payJoinTypeValue = Number(data.payJoinType) as 0 | 1 | 2;
       const channelConfig: Record<string, string> = {};
@@ -792,8 +593,10 @@ export const WithdrawPayChannelDialog = ({
         specificCurrencyLimits: specificLimits.length > 0 ? JSON.stringify(specificLimits) : '',
         exchangeRateFloat: toOptionalNumberValue(data.exchangeRateFloat),
         commissionMod: Number(data.commissionMod) as 1 | 2,
-        specificCurrencyCommissions:
-          specificCommissions.length > 0 ? JSON.stringify(specificCommissions) : '',
+        specificCurrencyCommissions: buildSpecificCommissionsPayload(
+          data.specificCurrencyCommissions,
+          isRateMode,
+        ),
         timeEnabled: data.timeEnabled === '1' ? 1 : 0,
         availableTimeConfig,
         amountDigits: toOptionalNumberValue(data.amountDigits),
@@ -802,7 +605,8 @@ export const WithdrawPayChannelDialog = ({
         ...(data.channelCategory.length > 0
           ? { channelCategory: data.channelCategory.join(',') }
           : {}),
-        ...(roleIds.length > 0 ? { roleIds } : {}),
+        // 对齐旧页：新增页角色块整段注释，仅编辑态提交 roleIds
+        ...(mode === 'edit' && roleIds.length > 0 ? { roleIds } : {}),
         ...(isRateMode
           ? {
               commissionRate: toOptionalNumberValue(data.commissionRate),
@@ -997,6 +801,9 @@ export const WithdrawPayChannelDialog = ({
                   field={field as unknown as ControllerRenderProps<FieldValues, string>}
                   label={t('thirdPartyPaymentPage.logo')}
                   description={t('thirdPartyPaymentPage.logoDesc')}
+                  accept=".jpg,.jpeg,.png"
+                  allowedExtensions={['jpg', 'jpeg', 'png']}
+                  maxSizeMB={10}
                 />
               )}
             />
@@ -1078,20 +885,23 @@ export const WithdrawPayChannelDialog = ({
         <section className="space-y-4 rounded-md border p-4">
           <div className="text-sm font-medium">{t('thirdPartyPaymentPage.otherSettings')}</div>
           <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <FormCrmRoleMultiSelect<WithdrawChannelFormValues>
-                verticalLabel
-                name="roleIds"
-                label={t('thirdPartyPaymentPage.roles')}
-                placeholder={t('thirdPartyPaymentPage.rolesPlaceholder')}
-                searchPlaceholder={t('common.pleaseInput', {
-                  field: t('thirdPartyPaymentPage.roles'),
-                })}
-              />
-              <span className="text-muted-foreground text-xs">
-                {t('thirdPartyPaymentPage.rolesTip')}
-              </span>
-            </div>
+            {/* 对齐旧页：addWithdraw 角色块整段注释，editWithdraw 启用 */}
+            {mode === 'edit' && (
+              <div className="flex flex-col gap-1.5">
+                <FormCrmRoleMultiSelect<WithdrawChannelFormValues>
+                  verticalLabel
+                  name="roleIds"
+                  label={t('thirdPartyPaymentPage.roles')}
+                  placeholder={t('thirdPartyPaymentPage.rolesPlaceholder')}
+                  searchPlaceholder={t('common.pleaseInput', {
+                    field: t('thirdPartyPaymentPage.roles'),
+                  })}
+                />
+                <span className="text-muted-foreground text-xs">
+                  {t('thirdPartyPaymentPage.rolesTip')}
+                </span>
+              </div>
+            )}
             <FormInput
               name="amountDigits"
               label={t('thirdPartyPaymentPage.amountDigits')}

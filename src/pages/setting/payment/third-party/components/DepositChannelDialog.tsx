@@ -42,8 +42,13 @@ import { CommissionSection } from './CommissionSection';
 import { AvailableTimeSection } from './AvailableTimeSection';
 import { ApplicableUserSection } from './ApplicableUserSection';
 import {
-  FORM_PATTERNS,
-  createEmptyLanguageRow,
+  addAvailableTimeIssues,
+  addCommissionRangeIssues,
+  buildAvailableTimeConfig,
+  buildLanguageRows,
+  buildLanguagesPayload,
+  buildSpecificCommissionsPayload,
+  createChannelFormSchemaParts,
   normalizeAmountDigitsInput,
   normalizeSignedDecimal4Input,
   normalizeUnsignedIntegerInput,
@@ -90,6 +95,7 @@ const EMPTY_FORM_VALUES: DepositChannelFormValues = {
   availStartTime: '08:00',
   availEndTime: '22:00',
   availWeekdays: [],
+  applicableMode: '1',
   applicableTypes: ['1'],
   applicableRoles: [],
   applicableTags: [],
@@ -100,41 +106,12 @@ const EMPTY_FORM_VALUES: DepositChannelFormValues = {
   amountDigits: '',
   needVerify: '0',
   digitsCompensate: '0',
+  forceKyc: '0',
   inRemark: '',
   forClientId: '',
 };
 
 type LanguageOption = { value: string; label: string };
-
-/** 按字典语言顺序拼装语言行（与旧页一致：保存值按 language 对齐，缺省补空行） */
-function buildLanguageRows(
-  options: LanguageOption[],
-  saved: ChannelLanguage[],
-  fallbackName = '',
-): DepositChannelFormValues['languages'] {
-  if (options.length > 0) {
-    return options.map(option => {
-      const found = saved.find(item => item.language === option.value);
-      return {
-        id: found?.id ?? null,
-        language: option.value,
-        languageName: option.label,
-        channelName: found?.channelName ?? '',
-        remark: found?.remark ?? '',
-      };
-    });
-  }
-  if (saved.length > 0) {
-    return saved.map(item => ({
-      id: item.id ?? null,
-      language: item.language,
-      languageName: item.languageName ?? item.language,
-      channelName: item.channelName ?? '',
-      remark: item.remark ?? '',
-    }));
-  }
-  return [createEmptyLanguageRow('zh-CN', '简体中文', fallbackName)];
-}
 
 function toDepositFormValues(
   item: ThirdPartyPaymentListItem | undefined,
@@ -215,6 +192,7 @@ function toDepositFormValues(
     availStartTime: availableTime?.startTime || '08:00',
     availEndTime: availableTime?.endTime || '22:00',
     availWeekdays: (availableTime?.weekdays ?? []).map(String),
+    applicableMode: Number(applicable?.applicableMode) === 2 ? '2' : '1',
     applicableTypes,
     applicableRoles: toIdList(applicable?.roles),
     applicableTags: toIdList(applicable?.tags),
@@ -226,6 +204,7 @@ function toDepositFormValues(
     needVerify: Number(detail.needVerify) === 1 ? '1' : '0',
     digitsCompensate:
       detail.digitsCompensate === true || Number(detail.digitsCompensate) === 1 ? '1' : '0',
+    forceKyc: Number(detail.forceKyc) === 1 ? '1' : '0',
     inRemark: detail.inRemark && detail.inRemark !== '-1' ? detail.inRemark : '',
     forClientId: detail.forClientId ?? '',
   };
@@ -294,338 +273,175 @@ export const DepositChannelDialog = ({
     detailLoading ||
     detailError;
 
-  const decimal2Field = useMemo(
-    () =>
-      z.string().refine(value => value === '' || FORM_PATTERNS.decimal2.test(value), {
-        message: t('thirdPartyPaymentPage.decimalInvalid'),
-      }),
-    [t],
-  );
-
-  // 手续费字段放宽到 4 位小数：兼容编辑回显的库表 decimal(16,4) 标度值（如 1.5000），
-  // 输入侧仍按旧页限制 2 位小数。
-  const decimal4Field = useMemo(
-    () =>
-      z.string().refine(value => value === '' || FORM_PATTERNS.decimal4.test(value), {
-        message: t('thirdPartyPaymentPage.decimal4Invalid'),
-      }),
-    [t],
-  );
-
-  const schema = useMemo(
-    () =>
-      z
-        .object({
-          languages: z
-            .array(
-              z.object({
-                id: z.number().nullable().optional(),
-                language: z.string(),
-                languageName: z.string(),
-                channelName: z.string(),
-                remark: z.string(),
-              }),
-            )
-            .min(
-              1,
-              t('rules.required', {
-                field: t('thirdPartyPaymentPage.channelName'),
-              }),
-            )
-            .superRefine((rows, ctx) => {
-              rows.forEach((row, index) => {
-                if (index === 0 && !row.channelName.trim()) {
-                  ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: [index, 'channelName'],
-                    message: t('rules.required', {
-                      field: t('thirdPartyPaymentPage.channelName'),
-                    }),
-                  });
-                }
-                if (row.channelName.length > 32) {
-                  ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: [index, 'channelName'],
-                    message: t('thirdPartyPaymentPage.channelNameMax'),
-                  });
-                }
-                if (row.remark.length > DEPOSIT_REMARK_MAX) {
-                  ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: [index, 'remark'],
-                    message: t('thirdPartyPaymentPage.remarkTooLong', {
-                      max: DEPOSIT_REMARK_MAX,
-                      current: row.remark.length,
-                    }),
-                  });
-                }
-              });
-            }),
-          payJoinType: z.enum(['0', '1', '2']),
-          currency: z
-            .string()
-            .min(1, t('rules.required', { field: t('thirdPartyPaymentPage.currency') })),
-          payUrl: z.string(),
-          apiUrl: z.string(),
-          payWay: z.enum(['1', '2']),
-          mchId: z.string(),
-          enterSecret: z.string(),
-          backSecret: z.string(),
-          payType: z.string(),
-          sort: z
-            .string()
-            .refine(
-              value =>
-                value === '' ||
-                (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 999999999),
-              { message: t('thirdPartyPaymentPage.sortInvalid') },
-            ),
-          status: z.enum(['0', '1']),
-          logo: z.custom<File | string | null>(() => true),
-          cashierOpenScheme: z.enum(['1', '2']),
-          restrictCurrency: z.enum(['1', '2']),
-          minDeposit: decimal2Field,
-          maxDeposit: decimal2Field,
-          minWithdraw: z.string(),
-          maxWithdraw: z.string(),
-          specificCurrencyLimits: z.array(
-            z.object({
-              currency: z.string(),
-              minDeposit: decimal2Field,
-              maxDeposit: decimal2Field,
-              minWithdraw: z.string(),
-              maxWithdraw: z.string(),
-            }),
-          ),
-          exchangeRateFloat: z
-            .string()
-            .refine(value => value === '' || FORM_PATTERNS.signedDecimal4.test(value), {
-              message: t('thirdPartyPaymentPage.exchangeRateFloatInvalid'),
-            }),
-          commissionMod: z.enum(['1', '2']),
-          commissionRate: decimal4Field,
-          minCommission: decimal4Field,
-          maxCommission: decimal4Field,
-          fixCommission: decimal4Field,
-          specificCurrencyCommissions: z.array(
-            z.object({
-              currency: z.string(),
-              commissionRate: decimal4Field,
-              minCommission: decimal4Field,
-              maxCommission: decimal4Field,
-              fixCommission: decimal4Field,
-            }),
-          ),
-          timeEnabled: z.enum(['0', '1']),
-          availMode: z.enum(['daily', 'weekly']),
-          availStartTime: z.string(),
-          availEndTime: z.string(),
-          availWeekdays: z.array(z.string()),
-          applicableTypes: z.array(z.string()),
-          applicableRoles: z.array(z.string()),
-          applicableTags: z.array(z.string()),
-          applicableCountryId: z.string(),
-          applicableUserIds: z.array(z.string()),
-          applicableUserSubIds: z.array(z.string()),
-          applicableAgentSubIds: z.array(z.string()),
-          amountDigits: z.string().refine(value => value === '' || /^[0-8]$/.test(value), {
-            message: t('thirdPartyPaymentPage.amountDigitsInvalid'),
+  const schema = useMemo(() => {
+    const { decimal2Field, fields } = createChannelFormSchemaParts(t, DEPOSIT_REMARK_MAX);
+    return z
+      .object({
+        ...fields,
+        payJoinType: z.enum(['0', '1', '2']),
+        currency: z
+          .string()
+          .min(1, t('rules.required', { field: t('thirdPartyPaymentPage.currency') })),
+        payUrl: z.string(),
+        apiUrl: z.string(),
+        payWay: z.enum(['1', '2']),
+        mchId: z.string(),
+        enterSecret: z.string(),
+        backSecret: z.string(),
+        payType: z.string(),
+        cashierOpenScheme: z.enum(['1', '2']),
+        minDeposit: decimal2Field,
+        maxDeposit: decimal2Field,
+        specificCurrencyLimits: z.array(
+          z.object({
+            currency: z.string(),
+            minDeposit: decimal2Field,
+            maxDeposit: decimal2Field,
+            minWithdraw: z.string(),
+            maxWithdraw: z.string(),
           }),
-          needVerify: z.enum(['0', '1']),
-          digitsCompensate: z.enum(['0', '1']),
-          inRemark: z.string().max(10, t('thirdPartyPaymentPage.inRemarkMax')),
-          forClientId: z
-            .string()
-            .max(
-              128,
-              t('thirdPartyPaymentPage.fieldMaxLength', { field: 'forClientId', max: 128 }),
-            ),
-        })
-        .superRefine((data, ctx) => {
-          if (data.payJoinType === '1') {
-            if (!data.payUrl.trim()) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['payUrl'],
-                message: t('rules.required', { field: t('thirdPartyPaymentPage.payUrl') }),
-              });
-            } else if (data.payUrl.length > 128) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['payUrl'],
-                message: t('thirdPartyPaymentPage.fieldMaxLength', {
-                  field: t('thirdPartyPaymentPage.payUrl'),
-                  max: 128,
-                }),
-              });
-            }
-          }
-          if (data.payJoinType === '1') {
-            if (!data.payUrl.trim()) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['payUrl'],
-                message: t('rules.required', { field: t('thirdPartyPaymentPage.payUrl') }),
-              });
-            } else if (data.payUrl.length > 128) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['payUrl'],
-                message: t('thirdPartyPaymentPage.fieldMaxLength', {
-                  field: t('thirdPartyPaymentPage.payUrl'),
-                  max: 128,
-                }),
-              });
-            }
-          }
-          if (data.payJoinType === '2') {
-            if (!data.apiUrl.trim()) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['apiUrl'],
-                message: t('rules.required', { field: t('thirdPartyPaymentPage.apiUrl') }),
-              });
-            } else if (data.apiUrl.length > 128) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['apiUrl'],
-                message: t('thirdPartyPaymentPage.fieldMaxLength', {
-                  field: t('thirdPartyPaymentPage.apiUrl'),
-                  max: 128,
-                }),
-              });
-            }
-          }
-          if (data.payJoinType === '0') {
-            const requiredFields: Array<[keyof DepositChannelFormValues, string, number]> = [
-              ['mchId', t('thirdPartyPaymentPage.mchId'), 32],
-              ['apiUrl', t('thirdPartyPaymentPage.apiUrl'), 64],
-              ['enterSecret', t('thirdPartyPaymentPage.enterSecret'), 64],
-              ['backSecret', t('thirdPartyPaymentPage.backSecret'), 64],
-            ];
-            requiredFields.forEach(([field, label, max]) => {
-              const value = String(data[field] ?? '').trim();
-              if (!value) {
-                ctx.addIssue({
-                  code: z.ZodIssueCode.custom,
-                  path: [field],
-                  message: t('rules.required', { field: label }),
-                });
-              } else if (value.length > max) {
-                ctx.addIssue({
-                  code: z.ZodIssueCode.custom,
-                  path: [field],
-                  message: t('thirdPartyPaymentPage.fieldMaxLength', { field: label, max }),
-                });
-              }
+        ),
+        applicableMode: z.enum(['1', '2']),
+        applicableTypes: z.array(z.string()),
+        applicableRoles: z.array(z.string()),
+        applicableTags: z.array(z.string()),
+        applicableCountryId: z.string(),
+        applicableUserIds: z.array(z.string()),
+        applicableUserSubIds: z.array(z.string()),
+        applicableAgentSubIds: z.array(z.string()),
+        needVerify: z.enum(['0', '1']),
+        digitsCompensate: z.enum(['0', '1']),
+        forceKyc: z.enum(['0', '1']),
+        inRemark: z.string().max(10, t('thirdPartyPaymentPage.inRemarkMax')),
+        forClientId: z
+          .string()
+          .max(128, t('thirdPartyPaymentPage.fieldMaxLength', { field: 'forClientId', max: 128 })),
+      })
+      .superRefine((data, ctx) => {
+        if (data.payJoinType === '1') {
+          if (!data.payUrl.trim()) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['payUrl'],
+              message: t('rules.required', { field: t('thirdPartyPaymentPage.payUrl') }),
             });
-            if (!data.payType) {
+          } else if (data.payUrl.length > 128) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['payUrl'],
+              message: t('thirdPartyPaymentPage.fieldMaxLength', {
+                field: t('thirdPartyPaymentPage.payUrl'),
+                max: 128,
+              }),
+            });
+          }
+        }
+        if (data.payJoinType === '2') {
+          if (!data.apiUrl.trim()) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['apiUrl'],
+              message: t('rules.required', { field: t('thirdPartyPaymentPage.apiUrl') }),
+            });
+          } else if (data.apiUrl.length > 128) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['apiUrl'],
+              message: t('thirdPartyPaymentPage.fieldMaxLength', {
+                field: t('thirdPartyPaymentPage.apiUrl'),
+                max: 128,
+              }),
+            });
+          }
+        }
+        if (data.payJoinType === '0') {
+          const requiredFields: Array<[keyof DepositChannelFormValues, string, number]> = [
+            ['mchId', t('thirdPartyPaymentPage.mchId'), 32],
+            ['apiUrl', t('thirdPartyPaymentPage.apiUrl'), 64],
+            ['enterSecret', t('thirdPartyPaymentPage.enterSecret'), 64],
+            ['backSecret', t('thirdPartyPaymentPage.backSecret'), 64],
+          ];
+          requiredFields.forEach(([field, label, max]) => {
+            const value = String(data[field] ?? '').trim();
+            if (!value) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                path: ['payType'],
-                message: t('rules.required', { field: t('thirdPartyPaymentPage.payType') }),
+                path: [field],
+                message: t('rules.required', { field: label }),
+              });
+            } else if (value.length > max) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: [field],
+                message: t('thirdPartyPaymentPage.fieldMaxLength', { field: label, max }),
               });
             }
+          });
+          if (!data.payType) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['payType'],
+              message: t('rules.required', { field: t('thirdPartyPaymentPage.payType') }),
+            });
           }
+        }
+        if (
+          data.minDeposit !== '' &&
+          data.maxDeposit !== '' &&
+          Number(data.minDeposit) > Number(data.maxDeposit)
+        ) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['maxDeposit'],
+            message: t('thirdPartyPaymentPage.depositRangeError'),
+          });
+        }
+        data.specificCurrencyLimits.forEach((row, index) => {
+          if (!row.currency) return;
           if (
-            data.minDeposit !== '' &&
-            data.maxDeposit !== '' &&
-            Number(data.minDeposit) > Number(data.maxDeposit)
+            row.minDeposit !== '' &&
+            row.maxDeposit !== '' &&
+            Number(row.minDeposit) > Number(row.maxDeposit)
           ) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              path: ['maxDeposit'],
+              path: ['specificCurrencyLimits', index, 'maxDeposit'],
               message: t('thirdPartyPaymentPage.depositRangeError'),
             });
           }
-          data.specificCurrencyLimits.forEach((row, index) => {
-            if (!row.currency) return;
-            if (
-              row.minDeposit !== '' &&
-              row.maxDeposit !== '' &&
-              Number(row.minDeposit) > Number(row.maxDeposit)
-            ) {
+        });
+        addCommissionRangeIssues(data, ctx, t);
+        addAvailableTimeIssues(data, ctx, t);
+        if (data.applicableTypes.length === 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['applicableTypes'],
+            message: t('thirdPartyPaymentPage.applicableTypeRequired'),
+          });
+        } else {
+          const requiredValueFields: Array<[string, keyof DepositChannelFormValues]> = [
+            ['2', 'applicableRoles'],
+            ['3', 'applicableUserIds'],
+            ['4', 'applicableUserSubIds'],
+            ['5', 'applicableAgentSubIds'],
+            ['6', 'applicableCountryId'],
+            ['7', 'applicableTags'],
+          ];
+          requiredValueFields.forEach(([type, field]) => {
+            if (!data.applicableTypes.includes(type)) return;
+            const value = data[field];
+            const isEmpty = Array.isArray(value) ? value.length === 0 : !String(value ?? '').trim();
+            if (isEmpty) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                path: ['specificCurrencyLimits', index, 'maxDeposit'],
-                message: t('thirdPartyPaymentPage.depositRangeError'),
+                path: [field],
+                message: t('thirdPartyPaymentPage.applicableTypeValueRequired'),
               });
             }
           });
-          if (
-            data.commissionMod === '1' &&
-            data.minCommission !== '' &&
-            data.maxCommission !== '' &&
-            Number(data.minCommission) > Number(data.maxCommission)
-          ) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              path: ['maxCommission'],
-              message: t('thirdPartyPaymentPage.commissionRangeError'),
-            });
-          }
-          data.specificCurrencyCommissions.forEach((row, index) => {
-            if (!row.currency) return;
-            if (
-              data.commissionMod === '1' &&
-              row.minCommission !== '' &&
-              row.maxCommission !== '' &&
-              Number(row.minCommission) > Number(row.maxCommission)
-            ) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['specificCurrencyCommissions', index, 'maxCommission'],
-                message: t('thirdPartyPaymentPage.commissionRangeError'),
-              });
-            }
-          });
-          if (data.timeEnabled === '1') {
-            if (
-              !data.availStartTime ||
-              !data.availEndTime ||
-              data.availEndTime <= data.availStartTime
-            ) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ['availEndTime'],
-                message: t('thirdPartyPaymentPage.availableTimeEndError'),
-              });
-            }
-          }
-          if (data.applicableTypes.length === 0) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              path: ['applicableTypes'],
-              message: t('thirdPartyPaymentPage.applicableTypeRequired'),
-            });
-          } else {
-            const requiredValueFields: Array<[string, keyof DepositChannelFormValues]> = [
-              ['2', 'applicableRoles'],
-              ['3', 'applicableUserIds'],
-              ['4', 'applicableUserSubIds'],
-              ['5', 'applicableAgentSubIds'],
-              ['6', 'applicableCountryId'],
-              ['7', 'applicableTags'],
-            ];
-            requiredValueFields.forEach(([type, field]) => {
-              if (!data.applicableTypes.includes(type)) return;
-              const value = data[field];
-              const isEmpty = Array.isArray(value)
-                ? value.length === 0
-                : !String(value ?? '').trim();
-              if (isEmpty) {
-                ctx.addIssue({
-                  code: z.ZodIssueCode.custom,
-                  path: [field],
-                  message: t('thirdPartyPaymentPage.applicableTypeValueRequired'),
-                });
-              }
-            });
-          }
-        }),
-    [decimal2Field, decimal4Field, t],
-  );
+        }
+      });
+  }, [t]);
 
   const form = useForm<DepositChannelFormValues>({
     resolver: zodResolver(schema),
@@ -727,12 +543,7 @@ export const DepositChannelDialog = ({
         logoUrl = uploadRes.url;
       }
 
-      const languagesPayload = data.languages.map(row => ({
-        ...(row.id !== null && row.id !== undefined ? { id: row.id } : {}),
-        language: row.language,
-        channelName: row.channelName.trim(),
-        remark: row.remark,
-      }));
+      const languagesPayload = buildLanguagesPayload(data.languages);
 
       const specificLimits = data.specificCurrencyLimits
         .filter(row => row.currency)
@@ -743,44 +554,11 @@ export const DepositChannelDialog = ({
         }));
 
       const isRateMode = data.commissionMod === '1';
-      const specificCommissions = data.specificCurrencyCommissions
-        .filter(row => row.currency)
-        .map(row =>
-          isRateMode
-            ? {
-                currency: row.currency,
-                commissionMod: 1,
-                commissionRate: row.commissionRate.trim(),
-                minCommission: row.minCommission.trim(),
-                maxCommission: row.maxCommission.trim(),
-              }
-            : {
-                currency: row.currency,
-                commissionMod: 2,
-                fixCommission: row.fixCommission.trim(),
-              },
-        );
-
-      const availableTimeConfig =
-        data.timeEnabled === '1'
-          ? JSON.stringify({
-              mode: data.availMode,
-              startTime: data.availStartTime,
-              endTime: data.availEndTime,
-              ...(data.availMode === 'weekly'
-                ? {
-                    weekdays: data.availWeekdays
-                      .map(Number)
-                      .filter(n => Number.isFinite(n))
-                      .sort((a, b) => a - b),
-                  }
-                : {}),
-            })
-          : '';
+      const availableTimeConfig = buildAvailableTimeConfig(data);
 
       const hasType = (type: string) => data.applicableTypes.includes(type);
       const applicableUserSettings = {
-        applicableMode: 1,
+        applicableMode: data.applicableMode === '2' ? 2 : 1,
         applicableTypes: data.applicableTypes,
         roles: hasType('2') ? data.applicableRoles : [],
         userIds: hasType('3') ? data.applicableUserIds : [],
@@ -809,14 +587,17 @@ export const DepositChannelDialog = ({
         specificCurrencyLimits: specificLimits.length > 0 ? JSON.stringify(specificLimits) : '',
         exchangeRateFloat: toOptionalNumberValue(data.exchangeRateFloat),
         commissionMod: Number(data.commissionMod) as 1 | 2,
-        specificCurrencyCommissions:
-          specificCommissions.length > 0 ? JSON.stringify(specificCommissions) : '',
+        specificCurrencyCommissions: buildSpecificCommissionsPayload(
+          data.specificCurrencyCommissions,
+          isRateMode,
+        ),
         timeEnabled: data.timeEnabled === '1' ? 1 : 0,
         availableTimeConfig,
         applicableUserSettings: JSON.stringify(applicableUserSettings),
         amountDigits: toOptionalNumberValue(data.amountDigits),
         needVerify: data.needVerify === '1' ? 1 : 0,
         digitsCompensate: data.digitsCompensate === '1' ? 1 : 0,
+        forceKyc: data.forceKyc === '1' ? 1 : 0,
         inRemark: data.needVerify === '1' ? '-1' : data.inRemark.trim(),
         forClientId: data.forClientId.trim(),
         ...(isRateMode
@@ -1007,6 +788,9 @@ export const DepositChannelDialog = ({
                   field={field as unknown as ControllerRenderProps<FieldValues, string>}
                   label={t('thirdPartyPaymentPage.logo')}
                   description={t('thirdPartyPaymentPage.logoDesc')}
+                  accept=".jpg,.jpeg,.png"
+                  allowedExtensions={['jpg', 'jpeg', 'png']}
+                  maxSizeMB={10}
                 />
               )}
             />
@@ -1086,6 +870,11 @@ export const DepositChannelDialog = ({
               name="digitsCompensate"
               label={t('thirdPartyPaymentPage.digitsCompensate')}
               description={t('thirdPartyPaymentPage.digitsCompensateTip')}
+            />
+            <FormSwitch
+              name="forceKyc"
+              label={t('thirdPartyPaymentPage.forceKyc')}
+              description={t('thirdPartyPaymentPage.forceKycTip')}
             />
             <FormInput
               name="inRemark"

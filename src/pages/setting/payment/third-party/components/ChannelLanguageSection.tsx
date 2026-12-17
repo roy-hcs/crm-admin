@@ -2,15 +2,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCrmFormContext } from '@/contexts/form';
 import { FormInput } from '@/components/form/FormInput';
-import { FormTextarea } from '@/components/form/FormTextarea';
+import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
+import { RrhEditor } from '@/components/editor/RrhEditor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import type { ChannelFormBase } from '@/api/hooks/setting/thirdPartyPayment';
 import type { FieldPath } from 'react-hook-form';
+import { getRichTextPlainTextLength, normalizeRichTextHtml } from '../utils';
 
 /**
  * 通道名称多语言区块（旧页 `#form-setting-lang{n}` 的 tab 结构）。
  *
- * 每个语言一个 tab，含通道名称（必填、≤32）与提示文案（入金 ≤2000、出金 ≤500）。
+ * 每个语言一个 tab，含通道名称（必填、≤32）与提示文案（旧页 summernote 富文本，
+ * 按纯文本计字数：入金 ≤2000、出金 ≤500）。
  * 后端 `sys_language` 字典已把系统默认语言（配置 `sys.platform.default.language`）排在第一位，
  * 未手动切换时始终选中第一项，字典异步返回后也能自动落到默认语言，不会停留在无效值。
  * 第一个语言 tab 的 channelName / remark 同步作为主表字段提交（见弹窗提交逻辑）。
@@ -55,11 +59,38 @@ export function ChannelLanguageSection({ remarkMaxLength }: { remarkMaxLength: n
             placeholder={t('thirdPartyPaymentPage.channelNamePlaceholder')}
             maxLength={32}
           />
-          <FormTextarea
+          <FormField
+            control={form.control}
             name={`languages.${index}.remark` as FieldPath<ChannelFormBase>}
-            label={t('thirdPartyPaymentPage.remark')}
-            placeholder={remarkPlaceholder}
-            maxLength={remarkMaxLength}
+            render={({ field }) => {
+              const html = typeof field.value === 'string' ? field.value : '';
+              const textLength = getRichTextPlainTextLength(html);
+              return (
+                <FormItem>
+                  <FormLabel>{t('thirdPartyPaymentPage.remark')}</FormLabel>
+                  <FormControl>
+                    <div>
+                      <RrhEditor
+                        value={html}
+                        placeholder={remarkPlaceholder}
+                        onChange={value => field.onChange(normalizeRichTextHtml(value))}
+                      />
+                      <div
+                        className={cn(
+                          'mt-1 text-right text-xs',
+                          textLength > remarkMaxLength
+                            ? 'text-destructive'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {textLength}/{remarkMaxLength}
+                      </div>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
         </TabsContent>
       ))}

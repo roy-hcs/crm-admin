@@ -144,8 +144,9 @@ export function CommissionSection({
                 />
                 {isRate ? (
                   <>
-                    <FormInput
+                    <FormInputWithUnit
                       name={`specificCurrencyCommissions.${index}.commissionRate`}
+                      unit="%"
                       label={t('thirdPartyPaymentPage.commissionRate')}
                       placeholder={t('thirdPartyPaymentPage.commissionRatePlaceholder')}
                       {...decimalInputProps}
