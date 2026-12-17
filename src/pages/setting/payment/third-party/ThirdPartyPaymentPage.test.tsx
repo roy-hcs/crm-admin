@@ -13,7 +13,7 @@ import type { QuickPaySettingItem } from '@/api/hooks/setting/quickPay';
  * 第三方支付设置（快捷支付 tab）集成用例。
  *
  * oracle = MSW 捕获的 /system/quickPaySet/* 请求参数与弹窗内联校验文案。
- * 重点锁三点：① 页面三个 tab 与默认快捷支付列表回显；
+ * 重点锁三点：① 页面三个 tab 与默认入金通道列表回显；
  * ② 新增提交的 form-urlencoded 字段口径（空值省略、status 1/0、手续费模式分流）；
  * ③ 单笔金额范围校验与平台名称唯一性预校验（复用 list 接口）。
  */
@@ -50,6 +50,7 @@ const captured = {
   add: [] as string[],
   edit: [] as string[],
   list: [] as string[],
+  thirdPartyList: [] as string[],
 };
 
 let filteredListReturnsDuplicate = false;
@@ -80,6 +81,47 @@ function registerHandlers() {
       captured.edit.push(await request.text());
       return HttpResponse.json({ code: 0, msg: 'ok', data: null });
     }),
+    http.post('*/api/system/thirdPaymentSetting/list', async ({ request }) => {
+      const body = await request.text();
+      captured.thirdPartyList.push(body);
+      const params = new URLSearchParams(body);
+      const channelType = params.get('channelType');
+      const rows =
+        channelType === '1'
+          ? [
+              {
+                id: 11,
+                channelName: 'Deposit Channel A',
+                channelType: 1,
+                payJoinType: 2,
+                payWay: null,
+                payType: null,
+                currency: 'USD',
+                status: true,
+                sort: 10,
+              },
+            ]
+          : [
+              {
+                id: 12,
+                channelName: 'Withdraw Channel B',
+                channelType: 2,
+                payJoinType: 0,
+                payWay: null,
+                payType: null,
+                currency: 'USD',
+                status: true,
+                sort: 5,
+                payChannel: '1',
+              },
+            ];
+      return HttpResponse.json({
+        code: 0,
+        msg: 'ok',
+        rows,
+        total: String(rows.length),
+      });
+    }),
   );
 }
 
@@ -87,6 +129,7 @@ beforeEach(() => {
   captured.add.length = 0;
   captured.edit.length = 0;
   captured.list.length = 0;
+  captured.thirdPartyList.length = 0;
   filteredListReturnsDuplicate = false;
   registerHandlers();
 });
@@ -99,6 +142,7 @@ afterEach(() => {
 async function openAddDialog() {
   const user = userEvent.setup();
   renderWithProviders(<ThirdPartyPaymentPage />);
+  await user.click(screen.getByRole('tab', { name: '快捷支付' }));
   await waitFor(() => expect(screen.getByText('QuickPay A')).toBeInTheDocument());
   await user.click(screen.getByRole('button', { name: '新增' }));
   const dialog = await screen.findByRole('dialog');
@@ -106,21 +150,32 @@ async function openAddDialog() {
 }
 
 describe('ThirdPartyPaymentPage 快捷支付', () => {
-  it('默认展示快捷支付列表，切到入金通道显示占位', async () => {
+  it('默认展示入金通道列表，切到出金/快捷支付分别拉取对应列表', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ThirdPartyPaymentPage />);
 
-    // assert: 默认落在快捷支付 tab，list 请求带 pageNum=1/pageSize=10 并渲染平台名称与平台ID
+    // assert: 默认落在第一个 tab（入金通道），列表请求 channelType=1
+    expect(await screen.findByText('Deposit Channel A')).toBeInTheDocument();
+    expect(screen.getByText('OpenAPI')).toBeInTheDocument();
+    const depositParams = new URLSearchParams(captured.thirdPartyList[0]);
+    expect(depositParams.get('channelType')).toBe('1');
+    expect(depositParams.get('pageNum')).toBe('1');
+
+    await user.click(screen.getByRole('tab', { name: '出金通道' }));
+
+    // assert: 出金通道列表请求 channelType=2，并渲染出金通道名称
+    expect(await screen.findByText('Withdraw Channel B')).toBeInTheDocument();
+    const withdrawParams = new URLSearchParams(captured.thirdPartyList[1]);
+    expect(withdrawParams.get('channelType')).toBe('2');
+
+    await user.click(screen.getByRole('tab', { name: '快捷支付' }));
+
+    // assert: 快捷支付列表带 pageNum=1/pageSize=10 并渲染平台名称与平台ID
     await waitFor(() => expect(screen.getByText('QuickPay A')).toBeInTheDocument());
     expect(screen.getByText('AbCd1234')).toBeInTheDocument();
     const listParams = new URLSearchParams(captured.list[0]);
     expect(listParams.get('pageNum')).toBe('1');
     expect(listParams.get('pageSize')).toBe('10');
-
-    await user.click(screen.getByRole('tab', { name: '入金通道' }));
-
-    // assert: 入金通道占位文案渲染（ChannelPlaceholder）
-    expect(await screen.findByText('该模块暂未开放，敬请期待')).toBeInTheDocument();
   });
 
   it('新增快捷支付：单笔金额范围校验拦截，修正后按表单参数提交', async () => {
