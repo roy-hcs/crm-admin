@@ -151,6 +151,7 @@ export const downloadFileWithBlob = async (
   const downloadUrl = `${API_URL}/common/download?fileName=${encodeURIComponent(fileName)}&delete=${deleteAfterDownload}`;
 
   try {
+    // eslint-disable-next-line no-restricted-globals -- 文件流下载需原始 Response.blob()，不能走 client.ts 的 JSON 解包
     const response = await fetch(downloadUrl, {
       method: 'GET',
       credentials: 'include', // Include cookies for authentication

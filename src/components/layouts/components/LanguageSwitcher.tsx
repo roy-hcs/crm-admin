@@ -36,7 +36,7 @@ export const LanguageSwitcher: React.FC<{ showLabel?: boolean; className?: strin
           <DropdownMenuItem
             key={lang.code}
             onClick={() => setLanguage(lang.code)}
-            className={`hover:bg-accent ${language === lang.code ? 'bg-accent/50' : ''}`}
+            className={cn('hover:bg-accent', language === lang.code && 'bg-accent/50')}
           >
             {lang.label}
           </DropdownMenuItem>

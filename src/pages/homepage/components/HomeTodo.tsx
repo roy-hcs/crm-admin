@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ListTodo, PenLine } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 type TodoItemType = {
   id: string;
   title: string;
@@ -99,18 +100,20 @@ export const HomeTodo = ({ preferences }: { preferences: PreferencesRes | [] }) 
           <button
             onClick={handlePrev}
             disabled={page <= 1}
-            className={`bg-card flex h-9 w-9 items-center justify-center rounded-md border ${
-              page <= 1 ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
-            }`}
+            className={cn(
+              'bg-card flex h-9 w-9 items-center justify-center rounded-md border',
+              page <= 1 ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
+            )}
           >
             <ChevronLeft className="text-card-foreground h-4 w-4" />
           </button>
           <button
             onClick={handleNext}
             disabled={page >= totalPages}
-            className={`bg-card flex h-9 w-9 items-center justify-center rounded-md border ${
-              page >= totalPages ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
-            }`}
+            className={cn(
+              'bg-card flex h-9 w-9 items-center justify-center rounded-md border',
+              page >= totalPages ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
+            )}
           >
             <ChevronRight className="text-card-foreground h-4 w-4" />
           </button>

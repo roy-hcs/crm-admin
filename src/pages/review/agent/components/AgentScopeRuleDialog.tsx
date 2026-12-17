@@ -6,6 +6,7 @@ import { RrhDialog } from '@/components/common/RrhDialog';
 import { Input } from '@/components/ui/input';
 import { useAgentScopeCandidateSearch } from '@/api/hooks/setting/platform';
 import { AgentScopeRef, AgentScopeRule } from '@/api/hooks/setting/types';
+import { cn } from '@/lib/utils';
 
 const RANGE_MONTHS: Record<number, number> = { 1: 1, 2: 3, 3: 6, 4: 12 };
 
@@ -132,9 +133,10 @@ export const AgentScopeRuleDialog = ({
             <button
               key={option.value}
               type="button"
-              className={`cursor-pointer rounded-md border px-3 py-2 text-left ${
-                String(rangeType) === option.value ? 'border-primary text-primary' : ''
-              }`}
+              className={cn(
+                'cursor-pointer rounded-md border px-3 py-2 text-left',
+                String(rangeType) === option.value && 'border-primary text-primary',
+              )}
               onClick={() => setRangeType(Number(option.value))}
             >
               {option.label}
@@ -163,9 +165,10 @@ export const AgentScopeRuleDialog = ({
         <div className="flex gap-2">
           <button
             type="button"
-            className={`flex-1 cursor-pointer rounded-md border px-3 py-2 text-left ${
-              applyMode === 'specified' ? 'border-primary text-primary' : ''
-            }`}
+            className={cn(
+              'flex-1 cursor-pointer rounded-md border px-3 py-2 text-left',
+              applyMode === 'specified' && 'border-primary text-primary',
+            )}
             onClick={() => setApplyMode('specified')}
           >
             <div className="font-semibold">{t('agentDataScope.rule.specified')}</div>
@@ -175,9 +178,10 @@ export const AgentScopeRuleDialog = ({
           </button>
           <button
             type="button"
-            className={`flex-1 cursor-pointer rounded-md border px-3 py-2 text-left ${
-              applyMode === 'sub' ? 'border-primary text-primary' : ''
-            }`}
+            className={cn(
+              'flex-1 cursor-pointer rounded-md border px-3 py-2 text-left',
+              applyMode === 'sub' && 'border-primary text-primary',
+            )}
             onClick={() => setApplyMode('sub')}
           >
             <div className="font-semibold">{t('agentDataScope.rule.andSub')}</div>

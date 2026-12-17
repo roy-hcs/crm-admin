@@ -66,6 +66,7 @@ export function DownloadsPage() {
   const handleDownload = useCallback(
     async (row: DownloadsListItem) => {
       try {
+        // eslint-disable-next-line no-restricted-globals -- 导出文件下载需原始 Response 流，不能走 client.ts 的 JSON 解包
         const response = await fetch(
           `${API_BASE_URL}/system/export/download/${encodeURIComponent(row.taskId)}`,
           {

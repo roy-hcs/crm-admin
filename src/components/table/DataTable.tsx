@@ -234,11 +234,7 @@ function createDataTable<TData extends RowData, TValue>() {
                       const rowDepth = row.depth;
 
                       return (
-                        <TableCell
-                          key={cell.id}
-                          className={`${tdCls || ''} ${className}`}
-                          style={style}
-                        >
+                        <TableCell key={cell.id} className={cn(tdCls, className)} style={style}>
                           {isTreeMode && isFirstColumn ? (
                             <div className="flex items-center">
                               <TreeExpandButton row={row} depth={rowDepth} />
