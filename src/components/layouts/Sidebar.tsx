@@ -645,6 +645,11 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
           titleKey: 'sidebar.menu.adsManagement',
           path: '/marketing/ads',
         },
+        // 【fe-a-11】推广素材管理：与 settingsRoutes.tsx 的 /settings/promotion/material 成对维护。
+        {
+          titleKey: 'sidebar.menu.promotionalMaterial',
+          path: '/settings/promotion/material',
+        },
         {
           titleKey: 'sidebar.menu.netDepositBonus',
           children: [

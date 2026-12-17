@@ -14,6 +14,7 @@ import { WithdrawFeePage } from '@/pages/setting/payment/withdraw-fee/WithdrawFe
 import { ThirdPartyPaymentPage } from '@/pages/setting/payment/third-party/ThirdPartyPaymentPage';
 import { PermPackagePage } from '@/pages/setting/promotion/perm-package/PermPackagePage';
 import { SpreadLinksPage } from '@/pages/setting/promotion/spread-links/SpreadLinksPage';
+import { PromotionalMaterialPage } from '@/pages/setting/promotion/material/PromotionalMaterialPage';
 import { CountryPage } from '@/pages/setting/crm/country/CountryPage';
 import { WalletSettingPage } from '@/pages/setting/wallet/WalletSettingPage';
 
@@ -138,6 +139,12 @@ export const settingsRoutes: RouteObject[] = [
   {
     path: '/settings/promotion/links',
     element: <SpreadLinksPage />,
+  },
+  // 【fe-a-11】推广素材管理：旧 RuoYi 侧 /system/marketing/material（CrmPromotionalMaterialsController），
+  // SPA 路由 /settings/promotion/material，菜单挂在「推广设置」下，与 Sidebar.tsx 成对维护。
+  {
+    path: '/settings/promotion/material',
+    element: <PromotionalMaterialPage />,
   },
   // 【fe-a-03】国家管理：旧 RuoYi 侧路径 /system/country（Controller 前缀），
   // SPA 路由 /settings/crm/country，菜单挂在「CRM设置」下，与 Sidebar.tsx 成对维护。
