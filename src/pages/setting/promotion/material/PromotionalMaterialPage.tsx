@@ -34,6 +34,7 @@ import { MaterialDialog } from './components/MaterialDialog';
 import { MaterialCardGrid } from './components/MaterialCardGrid';
 import { MaterialFilterDrawer } from './components/MaterialFilterDrawer';
 import { EMPTY_MATERIAL_FILTER, type MaterialFilterValues } from './materialUtils';
+import { cn } from '@/lib/utils';
 
 type ViewType = 'list' | 'card';
 
@@ -507,9 +508,10 @@ export const PromotionalMaterialPage = () => {
               <button
                 type="button"
                 data-testid="promotional-material-view-list"
-                className={`cursor-pointer px-3 py-1.5 text-sm ${
-                  viewType === 'list' ? 'bg-primary text-white' : 'bg-background'
-                }`}
+                className={cn(
+                  'cursor-pointer px-3 py-1.5 text-sm',
+                  viewType === 'list' ? 'bg-primary text-white' : 'bg-background',
+                )}
                 onClick={() => setViewType('list')}
               >
                 {t('promotionalMaterialPage.viewList')}
@@ -517,9 +519,10 @@ export const PromotionalMaterialPage = () => {
               <button
                 type="button"
                 data-testid="promotional-material-view-card"
-                className={`cursor-pointer px-3 py-1.5 text-sm ${
-                  viewType === 'card' ? 'bg-primary text-white' : 'bg-background'
-                }`}
+                className={cn(
+                  'cursor-pointer px-3 py-1.5 text-sm',
+                  viewType === 'card' ? 'bg-primary text-white' : 'bg-background',
+                )}
                 onClick={() => setViewType('card')}
               >
                 {t('promotionalMaterialPage.viewCard')}
@@ -598,7 +601,7 @@ export const PromotionalMaterialPage = () => {
             total={Number(data?.total ?? 0)}
             onPageChange={setPageNum}
             onPageSizeChange={setPageSize}
-            onCardClick={canEdit ? openEdit : undefined}
+            onCardClick={openEdit}
             renderActions={renderCardActions}
           />
         )}

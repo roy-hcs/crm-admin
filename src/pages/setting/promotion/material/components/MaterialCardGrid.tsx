@@ -6,6 +6,7 @@ import { RrhButton } from '@/components/common/RrhButton';
 import { RrhSelect } from '@/components/common/RrhSelect';
 import { RrhTag } from '@/components/common/RrhTag';
 import type { MaterialItem } from '@/api/hooks/setting/promotionalMaterial';
+import { cn } from '@/lib/utils';
 
 const PAGE_SIZE_OPTIONS = [
   { value: '10', label: '10' },
@@ -239,9 +240,10 @@ export const MaterialCardGrid = ({
                 key={`page-${item}`}
                 type="button"
                 data-testid={`promotional-material-card-page-${item}`}
-                className={`h-8 min-w-8 cursor-pointer rounded-md px-2 text-sm ${
-                  item === pageNum + 1 ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
-                }`}
+                className={cn(
+                  'h-8 min-w-8 cursor-pointer rounded-md px-2 text-sm',
+                  item === pageNum + 1 ? 'bg-primary text-primary-foreground' : 'hover:bg-accent',
+                )}
                 onClick={() => {
                   if (item !== pageNum + 1) onPageChange(item - 1);
                 }}

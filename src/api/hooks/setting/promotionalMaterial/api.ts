@@ -10,10 +10,9 @@
  *   - POST /system/marketing/material/batchUpdateStatus  批量上架/下架（表单参数 ids,status）
  *   - POST /system/marketing/material/toggleStatus       单条上架/下架（表单参数 id,status）
  *
- * 缺口说明（详见 `.workbuddy-ai/docs/推广素材-待后端确认接口清单.md`）：
- * - 编辑回显：后端无 JSON 详情接口（`GET /add?id=` 返回 Thymeleaf 视图），前端复用列表行
- *   `imgList` + `sizeList` 重建图片行，`type` 按预设宽高推断（自定义尺寸等预设时可能误判，
- *   需后端补详情接口或确认）。
+ * 编辑回显说明：后端无 JSON 详情接口（`GET /add?id=` 返回 Thymeleaf 视图），前端复用列表行
+ * `imgList` + `sizeList` 重建图片行，`type` 按预设宽高推断（自定义尺寸与预设重合时可能误判，
+ * 后续后端如补详情接口再替换数据源）。
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiFormPost, apiFormPostCustom, apiPost } from '@/api/client';

@@ -77,7 +77,7 @@ export function resolveImageRowSize(row: MaterialImageFormRow): {
  *
  * 后端列表只返回 `imgList`（URL 数组）与 `sizeList`（`"宽x高"` 数组），没有图片 `type`；
  * 旧页由服务端渲染 `imgList` 对象补出。这里按同序 zip 两个数组并反推 `type`，
- * 若后端后续补齐详情接口，只需替换本函数的数据源（已列入待后端确认清单）。
+ * 若后端后续补齐详情接口，只需替换本函数的数据源。
  */
 export function materialItemToImageRows(item: MaterialItem): MaterialImageFormRow[] {
   const urls = item.imgList ?? [];
