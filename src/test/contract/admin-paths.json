@@ -695,6 +695,7 @@
     "GET /system/onboarding/detail/{id}": true,
     "POST /system/onboarding/list": true,
     "POST /system/onboarding/remove": true,
+    "POST /system/onboarding/save": true,
     "GET /system/onboarding/step/columns": true,
     "POST /system/onboarding/update": true,
     "POST /system/onboardingVerify/list": true,

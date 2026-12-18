@@ -4534,6 +4534,248 @@
     "batchSettingTip": "勾选后保存则视为启用，未勾选的国家将被停用",
     "fuzzyPlaceholder": "搜索国家或地区"
   },
+  "onboardingFlowPage": {
+    "title": "Onboarding流程配置",
+    "desc": "按地区、客户类型和业务线维护Onboarding路径、入口策略、步骤内容与Knockout规则。",
+    "addFlow": "新增流程",
+    "columns": {
+      "index": "序号",
+      "flowName": "流程名称",
+      "country": "适用国家/地区",
+      "isDefault": "默认方案",
+      "scope": "业务范围",
+      "path": "准入路径",
+      "status": "状态"
+    },
+    "badgeDefault": "默认方案",
+    "badgeRegion": "地区方案",
+    "badgeOtherRegion": "其他地区",
+    "defaultSub": "默认方案·未命中特定地区时使用",
+    "allProducts": "全部业务线",
+    "removeConfirm": "确认删除该Onboarding流程吗？删除后相关步骤和声明配置将一并清除。",
+    "customerTypes": {
+      "individual": "个人客户",
+      "retail": "零售客户",
+      "corporate": "企业客户",
+      "institution": "全部客户",
+      "all": "全部客户"
+    },
+    "admissionPaths": {
+      "direct": "直接进入 Onboarding",
+      "basic_register": "基础注册后进入 Onboarding",
+      "light_register": "轻量注册，功能触发 KYC"
+    },
+    "admissionPathHints": {
+      "direct": "用户一开始就走完整准入/开户流程，适合强合规地区。",
+      "basic_register": "先完成基础注册（邮箱+密码），再引导进入 Onboarding 流程。",
+      "light_register": "轻量注册即可访问平台，KYC 在功能触发时再完成。"
+    },
+    "createTitle": "创建注册流程",
+    "editTitle": "编辑注册流程",
+    "back": "返回",
+    "pageIndicator": "第 {{current}} / {{total}} 页",
+    "prevStep": "上一步",
+    "nextStep": "下一步",
+    "save": "保存",
+    "regionCustomer": "地区与客户",
+    "regionCustomerDesc": "先定义这个注册流程服务哪个地区和客户类型。",
+    "flowName": "流程名称",
+    "flowNamePlaceholder": "例如：澳大利亚开户流程",
+    "flowNameRequired": "流程名称不能为空",
+    "flowNameMax": "流程名称不能超过 128 个字符",
+    "applicableCountry": "适用国家/地区",
+    "countryPlaceholder": "请选择适用国家/地区",
+    "countryRequired": "请选择适用国家/地区",
+    "customerType": "客户类型",
+    "productType": "产品类别",
+    "productOptions": {
+      "forex": "外汇",
+      "cfd": "差价合约"
+    },
+    "priority": "优先级",
+    "priorityHint": "客户同时命中多个流程时，数值越大越优先选用本流程。",
+    "status": "状态",
+    "entryConditionTitle": "入口条件",
+    "entryConditionDesc": "客户注册时，依据下方内容命中后执行本注册流程。",
+    "entryConditions": {
+      "defaultRule": "默认规则",
+      "ipCountry": "IP 国家/地区",
+      "residenceCountry": "居住国家/地区",
+      "phonePrefix": "手机号区号",
+      "nationality": "国籍/公民身份",
+      "certIssuedCountry": "证件签发国家",
+      "taxResidence": "税务居民地"
+    },
+    "admissionStrategyTitle": "准入路径与建客策略",
+    "admissionStrategyDesc": "先选择客户准入路径，再微调建客时机；仅建客前存在拒绝场景时配置未通过动作和重新申请策略。",
+    "admissionPathLabel": "客户准入路径",
+    "createTimingLabel": "客户创建时机",
+    "createTimings": {
+      "after_admission": "准入通过后创建客户",
+      "on_register": "注册时立即创建客户"
+    },
+    "createTimingHint": "准入范围包含 KYC、AML、问卷、材料和人工审核。",
+    "rejectActionLabel": "不通过后动作",
+    "rejectActions": {
+      "reject_keep": "拒绝申请，保留拒绝记录",
+      "reject_delete": "拒绝申请，删除申请记录",
+      "manual_review": "标记为待人工审核"
+    },
+    "rejectActionSummary": {
+      "reject_keep": "保留拒绝记录",
+      "reject_delete": "删除申请记录",
+      "manual_review": "标记为待人工审核"
+    },
+    "rejectActionHint": "保留申请快照、拒绝原因和命中规则，用于合规审计。",
+    "reapplyStrategyLabel": "重新申请策略",
+    "reapplyStrategies": {
+      "after_cooling": "冷却期后允许重新申请",
+      "anytime": "随时可重新申请",
+      "never": "不允许重新申请"
+    },
+    "reapplyHint": "拒绝后在指定时间内不可重新提交，到期后允许重新申请。",
+    "coolingPeriod": "冷却期",
+    "coolingPeriodHint": "用于“冷却期后允许重新申请”，也会写入客户最早申请时间。",
+    "coolingPeriodUnits": {
+      "month": "个月",
+      "day": "天"
+    },
+    "summary": {
+      "hitPathOnly": "命中后客户「{{path}}」。",
+      "withDetail": "命中后客户「{{path}}」，{{timing}}；未通过时{{reject}}；{{reapply}}",
+      "reapplyCooling": "冷却 {{period}} {{unit}}后可重新申请。",
+      "reapplyAnytime": "随时可重新申请。",
+      "reapplyNever": "不允许重新申请。"
+    },
+    "dataModule": "资料模块",
+    "dataModuleDesc": "选择注册流程要引用的配置内容模块",
+    "modules": {
+      "personal_info": {
+        "title": "个人信息",
+        "desc": "姓名、联系方式、居住地、国籍等基础资料"
+      },
+      "finance": {
+        "title": "财务信息",
+        "desc": "收入、资产、资金来源、交易目的与AML相关声明"
+      },
+      "trade_assess": {
+        "title": "交易评估",
+        "desc": "交易经验、风险承受能力、风险偏好与风险理解确认"
+      },
+      "identity": {
+        "title": "身份信息",
+        "desc": "证件类型、证件号码、签发地、住址证明"
+      },
+      "material": {
+        "title": "材料与校验",
+        "desc": "身份证件提交验证或 Sumsub 验证"
+      },
+      "kyc_aml": {
+        "title": "AML筛查",
+        "desc": "PEP、制裁名单、高风险地区、负面新闻与补件触发"
+      },
+      "knowledge_test": {
+        "title": "知识测试",
+        "desc": "产品知识题库、抽题比例、通过分和失效策略"
+      },
+      "agreement": {
+        "title": "协议设置",
+        "desc": "PDS、FSG、风险披露、隐私政策等签署确认"
+      },
+      "account_config": {
+        "title": "账户配置",
+        "desc": "平台、账户类型、币种、杠杆与产品权限"
+      }
+    },
+    "customerPath": "客户Onboarding路径",
+    "customerPathDesc": "按排列顺序展示给客户；点击“配置”可选择字段。",
+    "steps": {
+      "strategy": "入口条件",
+      "path": "客户Onboarding路径"
+    },
+    "stepNames": {
+      "account_register": "账号注册",
+      "personal_info": "个人资料",
+      "finance": "财务信息",
+      "trade_assess": "交易评估",
+      "identity": "身份信息",
+      "kyc_aml": "KYC/AML",
+      "material": "材料与校验",
+      "knowledge_test": "知识测试",
+      "account_config": "账户配置",
+      "agreement": "协议确认"
+    },
+    "noSteps": "暂无步骤",
+    "configuredFields": "已配置 {{count}} 个字段",
+    "clickToConfig": "点击“配置”选择字段",
+    "noDetail": "可选步骤・无需明细",
+    "configure": "配置",
+    "deleteStep": "删除步骤",
+    "moveStepUp": "上移步骤",
+    "moveStepDown": "下移步骤",
+    "fieldConfigTitle": "字段内容配置",
+    "selectAll": "全选",
+    "clearAll": "清空",
+    "applyConfig": "应用配置",
+    "cancel": "取消",
+    "loading": "加载中...",
+    "loadFailed": "加载失败",
+    "retry": "重试",
+    "noFields": "该步骤暂无可配字段",
+    "statementConfig": "声明配置",
+    "statementConfigDesc": "声明模块可选是否配置；启用后可添加多条自定义声明，并为每条维护多语言文案。",
+    "addStatement": "新增声明",
+    "deleteStatement": "删除声明",
+    "statementTitle": "声明 {{index}}",
+    "inputStatement": "请输入自定义声明",
+    "statementLanguages": {
+      "zhCN": "简体中文",
+      "zhTW": "繁體中文",
+      "enUS": "English",
+      "jaJP": "日本語",
+      "thTH": "ภาษาไทย",
+      "viVN": "Tiếng Việt",
+      "idID": "Bahasa Indonesia",
+      "koKR": "한국어"
+    },
+    "fieldTypes": {
+      "text": "文本框",
+      "dropdown": "下拉列表",
+      "multiple": "多选",
+      "date": "日期",
+      "image": "图片",
+      "country": "国家"
+    },
+    "fieldSources": {
+      "system": "系统字段",
+      "custom": "自定义字段"
+    },
+    "accountConfig": {
+      "title": "账户配置内容配置",
+      "desc": "先选择服务器，再分别配置每台服务器允许开户的账号类型与杠杆。",
+      "selectedCount": "已选 {{count}} 台",
+      "step1": "选择可开户服务器",
+      "step1Desc": "支持多选；选中后会在下方生成对应的服务器配置卡片。",
+      "serverPlaceholder": "请选择服务器",
+      "step2": "按服务器配置开户选项",
+      "step2Desc": "每台服务器可多选账号类型；每个已选账号类型再独立配置可用杠杆。",
+      "accountType": "账号类型（可多选）",
+      "accountTypePlaceholder": "请选择账号类型",
+      "selectedType": "选择的账号类型：{{name}}",
+      "leverageHint": "独立选择该账号类型允许使用的杠杆",
+      "leveragePlaceholder": "请选择杠杆",
+      "pleaseSelectServer": "请至少选择一台服务器",
+      "pleaseSelectType": "请为已选服务器至少选择一个账号类型",
+      "pleaseSelectLeverage": "请为已选账号类型至少选择一个杠杆",
+      "cardsGenerated": "已生成 {{count}} 张服务器配置卡",
+      "andOthers": " 等{{count}}台"
+    },
+    "confirmLeave": "确认离开？当前编辑内容将不会保存。",
+    "pleaseCheckForm": "请检查表单填写是否正确",
+    "saveSuccess": "保存成功",
+    "saveFail": "保存失败",
+    "networkError": "网络错误，请重试"
+  },
   "sidebar": {
     "sections": {
       "main": "主菜单",
@@ -4571,6 +4813,7 @@
       "agentSettings": "代理设置",
       "kycSettings": "KYC设置",
       "countryManagement": "国家管理",
+      "onboardingFlow": "Onboarding流程",
       "walletSettings": "钱包设置",
       "depositWithdrawalSettings": "出入金设置",
       "basicSettings": "基础设置",
