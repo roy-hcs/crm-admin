@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/test/utils/render';
 import { server } from '@/test/msw/server';
+import { useUserStore } from '@/store/userStore';
 import type { SubscriptionInfo } from '@/api/hooks/system/subscription';
 import { SubscriptionPage } from './SubscriptionPage';
 
@@ -57,6 +58,10 @@ const baseInfo: SubscriptionInfo = {
 
 beforeEach(() => {
   capturedUrls.length = 0;
+});
+
+afterEach(() => {
+  useUserStore.setState({ permissions: null });
 });
 
 describe('SubscriptionPage 基础渲染', () => {
@@ -131,6 +136,37 @@ describe('SubscriptionPage 基础渲染', () => {
     expect(await screen.findByText('订阅数据同步失败')).toBeInTheDocument();
     expect(screen.getByTestId('subscription-error')).toBeInTheDocument();
     expect(screen.queryByTestId('subscription-empty')).toBeNull();
+  });
+});
+
+describe('SubscriptionPage 权限门控', () => {
+  it('无 system:subscription:view 权限时展示无权限占位且不请求接口', async () => {
+    useUserStore.setState({ permissions: ['system:country:edit'] });
+    registerInfoHandler({ data: baseInfo });
+    renderWithProviders(<SubscriptionPage />);
+
+    // assert: canView=false → 渲染无权限占位（subscriptionPage.noPermission）
+    expect(await screen.findByTestId('subscription-no-permission')).toHaveTextContent(
+      '暂无查看订阅信息的权限',
+    );
+    // assert: 查询被 enabled:false 禁用，不发 /system/subscription/info 请求（避免 403 toast）
+    expect(capturedUrls).toHaveLength(0);
+    // assert: 不渲染套餐/配额/功能卡片
+    expect(screen.queryByTestId('subscription-plan-card')).toBeNull();
+    expect(screen.queryByTestId('subscription-quota-card')).toBeNull();
+    expect(screen.queryByTestId('subscription-capability-card')).toBeNull();
+  });
+
+  it('命中 system:subscription:view 权限时正常请求并渲染页面', async () => {
+    useUserStore.setState({ permissions: ['system:subscription:view'] });
+    registerInfoHandler({ data: baseInfo });
+    renderWithProviders(<SubscriptionPage />);
+
+    // assert: 权限命中 → 正常请求并展示套餐名称
+    expect(await screen.findByText('旗舰版套餐')).toBeInTheDocument();
+    expect(capturedUrls).toHaveLength(1);
+    // assert: 不渲染无权限占位
+    expect(screen.queryByTestId('subscription-no-permission')).toBeNull();
   });
 });
 

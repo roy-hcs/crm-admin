@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import { PageInfo } from '@/components/common/PageInfo';
 import { RrhCard } from '@/components/common/RrhCard';
 import { RrhTag } from '@/components/common/RrhTag';
+import { useHasPerm } from '@/hooks/useHasPerm';
 import { useSubscriptionInfo, type SubscriptionStatus } from '@/api/hooks/system/subscription';
 import { PlanStatusCard } from './components/PlanStatusCard';
 import { QuotaCard } from './components/QuotaCard';
@@ -33,11 +34,28 @@ function isSubscriptionStatus(value: string | null | undefined): value is Subscr
  */
 export function SubscriptionPage() {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useSubscriptionInfo();
+  // 旧 RuoYi 页面与接口均要求 system:subscription:view；permissions 未加载时 useHasPerm 放行
+  const canView = useHasPerm('system:subscription:view');
+  const { data, isLoading, isError } = useSubscriptionInfo({ enabled: canView });
 
   const loadFailed = isError || (data != null && data.code !== 0);
   const info = data?.code === 0 ? data.data : null;
   const statusKey = isSubscriptionStatus(info?.subStatus) ? info.subStatus : null;
+
+  if (!canView) {
+    return (
+      <div data-testid="subscription-page">
+        <PageInfo title={t('subscriptionPage.title')} />
+        <div data-testid="subscription-no-permission" className="mt-6">
+          <RrhCard className="border">
+            <div className="text-muted-foreground py-8 text-center text-sm">
+              {t('subscriptionPage.noPermission')}
+            </div>
+          </RrhCard>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div data-testid="subscription-page">

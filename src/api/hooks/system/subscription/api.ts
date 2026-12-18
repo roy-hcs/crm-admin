@@ -15,9 +15,10 @@ export const subscriptionQueryKeys = {
 };
 
 /** 获取订阅管理信息（data 为 null 表示暂无同步数据） */
-export function useSubscriptionInfo() {
+export function useSubscriptionInfo(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: subscriptionQueryKeys.info,
     queryFn: () => apiGet<SubscriptionInfo | null>('/system/subscription/info'),
+    enabled: options?.enabled ?? true,
   });
 }

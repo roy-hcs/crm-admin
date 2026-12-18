@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/accordion';
 import { useMenuGroupIcons } from '@/api/hooks/system';
 import { getMenuIconComponent } from '@/components/icons/menuIconMap';
+import { useHasPerm } from '@/hooks/useHasPerm';
 import { cn } from '@/lib/utils';
 import { useTabStore } from '@/store/tabStore';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -235,6 +236,8 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
   const { t } = useTranslation();
   // TODO：按角色/权限过滤菜单清单
   const { data: configuredIcons } = useMenuGroupIcons();
+  // 订阅管理：旧 RuoYi 菜单与接口均挂 system:subscription:view；permissions 未加载时 useHasPerm 放行
+  const canViewSubscription = useHasPerm('system:subscription:view');
   const staticMenuItems: MenuItem[] = [
     {
       titleKey: 'sidebar.menu.workbench',
@@ -476,11 +479,15 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
             },
           ],
         },
-        {
-          // 订阅管理：旧 RuoYi 侧菜单挂在「设置」下（/system/subscription）。
-          titleKey: 'sidebar.menu.subscriptionManagement',
-          path: '/system/subscription',
-        },
+        ...(canViewSubscription
+          ? [
+              {
+                // 订阅管理：旧 RuoYi 侧菜单挂在「设置」下（/system/subscription）。
+                titleKey: 'sidebar.menu.subscriptionManagement',
+                path: '/system/subscription',
+              },
+            ]
+          : []),
       ],
     },
     {

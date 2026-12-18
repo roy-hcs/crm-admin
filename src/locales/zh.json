@@ -5052,6 +5052,7 @@
   "subscriptionPage": {
     "title": "订阅信息",
     "unavailable": "订阅信息暂不可用",
+    "noPermission": "暂无查看订阅信息的权限",
     "loadFail": "订阅信息加载失败",
     "loading": "加载中...",
     "noData": "暂无数据",

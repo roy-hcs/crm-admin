@@ -5052,6 +5052,7 @@
   "subscriptionPage": {
     "title": "Subscription",
     "unavailable": "Subscription information is temporarily unavailable",
+    "noPermission": "You do not have permission to view subscription information",
     "loadFail": "Failed to load subscription information",
     "loading": "Loading...",
     "noData": "No data",
