@@ -179,7 +179,7 @@ export const AddAccountDialog = ({
     form.setValue('serverGroup', '');
     form.setValue('account', '');
     let mounted = true;
-    const fetch = async (serverId?: string) => {
+    const fetchGroups = async (serverId?: string) => {
       if (!serverId) {
         if (mounted) setGroupList([]);
         return;
@@ -205,7 +205,7 @@ export const AddAccountDialog = ({
       }
     };
 
-    fetch(serverId);
+    fetchGroups(serverId);
     return () => {
       // 防止关闭弹窗后 请求设置状态 以及重置状态
       setGroupLoading(false);
@@ -216,7 +216,7 @@ export const AddAccountDialog = ({
   useEffect(() => {
     form.setValue('account', '');
     let mounted = true;
-    const fetch = async (serverGroup?: string, serverId?: string) => {
+    const fetchAccountInfo = async (serverGroup?: string, serverId?: string) => {
       if (!serverGroup || !serverId) {
         if (mounted) setCurrency('USD');
         return;
@@ -257,7 +257,7 @@ export const AddAccountDialog = ({
       }
     };
 
-    fetch(serverGroup, serverId);
+    fetchAccountInfo(serverGroup, serverId);
     return () => {
       mounted = false;
     };

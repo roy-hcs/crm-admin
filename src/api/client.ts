@@ -22,6 +22,7 @@ export async function fetchWithAuth<T>(
     ...options.headers,
   };
 
+  // eslint-disable-next-line no-restricted-syntax -- 请求封装自身是唯一允许直接调用全局 fetch 的位置
   const response = await fetch(`${API_BASE_URL}${url}`, {
     ...options,
     headers,

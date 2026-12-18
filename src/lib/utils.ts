@@ -138,19 +138,13 @@ export const downloadFile = (
   window.location.href = downloadUrl;
 };
 
-export const downloadFileWithBlob = async (
-  fileName: string,
-  deleteAfterDownload: boolean = true,
-  baseUrl?: string,
+/** 下载二进制/文件流响应并触发浏览器保存（通用底层方法，供 downloadFileWithBlob 与导出下载复用） */
+export const downloadBlobFromUrl = async (
+  downloadUrl: string,
+  fallbackFileName: string,
 ): Promise<void> => {
-  if (!fileName) {
-    throw new Error('downloadFile: fileName is required');
-  }
-
-  const API_URL = baseUrl || API_BASE_URL;
-  const downloadUrl = `${API_URL}/common/download?fileName=${encodeURIComponent(fileName)}&delete=${deleteAfterDownload}`;
-
   try {
+    // eslint-disable-next-line no-restricted-syntax -- 文件流下载需原始 Response.blob()，不能走 client.ts 的 JSON 解包
     const response = await fetch(downloadUrl, {
       method: 'GET',
       credentials: 'include', // Include cookies for authentication
@@ -163,12 +157,15 @@ export const downloadFileWithBlob = async (
     // Get the blob from response
     const blob = await response.blob();
 
-    // Extract filename from Content-Disposition header if available
+    // Extract filename from Content-Disposition header if available（优先 RFC 5987 filename*）
     const contentDisposition = response.headers.get('Content-Disposition');
-    let downloadFileName = fileName;
+    let downloadFileName = fallbackFileName;
     if (contentDisposition) {
+      const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition);
       const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(contentDisposition);
-      if (matches != null && matches[1]) {
+      if (utf8Match?.[1]) {
+        downloadFileName = decodeURIComponent(utf8Match[1]);
+      } else if (matches?.[1]) {
         downloadFileName = matches[1].replace(/['"]/g, '');
       }
     }
@@ -188,6 +185,20 @@ export const downloadFileWithBlob = async (
     console.error('Download error:', error);
     throw error;
   }
+};
+
+export const downloadFileWithBlob = async (
+  fileName: string,
+  deleteAfterDownload: boolean = true,
+  baseUrl?: string,
+): Promise<void> => {
+  if (!fileName) {
+    throw new Error('downloadFile: fileName is required');
+  }
+
+  const API_URL = baseUrl || API_BASE_URL;
+  const downloadUrl = `${API_URL}/common/download?fileName=${encodeURIComponent(fileName)}&delete=${deleteAfterDownload}`;
+  await downloadBlobFromUrl(downloadUrl, fileName);
 };
 
 export type TimePrecision = 'minute' | 'second';

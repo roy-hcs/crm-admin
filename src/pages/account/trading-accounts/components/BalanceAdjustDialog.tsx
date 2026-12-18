@@ -135,7 +135,7 @@ export const BalanceAdjustDialog = ({
     }
     setHideFlag(true);
     let mounted = true;
-    const fetch = async (operationType?: string) => {
+    const fetchOperationTypes = async (operationType?: string) => {
       if (!operationType) {
         if (mounted) setTypeOptions([]);
         return;
@@ -168,7 +168,7 @@ export const BalanceAdjustDialog = ({
         if (mounted) setOperationTypeLoading(false);
       }
     };
-    fetch(operationType);
+    fetchOperationTypes(operationType);
     form.setValue('opType', '');
     return () => {
       mounted = false;
