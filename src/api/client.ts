@@ -7,6 +7,18 @@ import { toast } from 'sonner';
 export const API_BASE_URL = '/api';
 // export const API_BASE_URL =
 //   process.env.NODE_ENV === 'production' ? import.meta.env.VITE_API_URL : '/api';
+
+/** 带 HTTP 状态的请求错误：调用方据此区分 404（会话已回收）等语义，文案仍沿用后端 msg */
+export class ApiRequestError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.status = status;
+  }
+}
+
 export async function fetchWithAuth<T>(
   url: string,
   options: RequestInit = {},
@@ -42,14 +54,14 @@ export async function fetchWithAuth<T>(
 
   if (!response.ok) {
     // Parse error message if available
-    let errorMessage;
+    let errorMessage = response.statusText;
     try {
       const errorData = await response.json();
       // RuoYi AjaxResult 错误文案在 msg（如网关 502 的「无法连接 CRM 智能助手服务」）；
       // 部分网关直出错误体用 message。两者都没有才回退到 statusText。
       errorMessage = errorData.msg || errorData.message || response.statusText;
     } catch {
-      errorMessage = response.statusText;
+      // 非 JSON 错误体保留 HTTP statusText
     }
 
     // Show error toast notification using Sonner
@@ -59,7 +71,7 @@ export async function fetchWithAuth<T>(
       });
     }
 
-    throw new Error(errorMessage);
+    throw new ApiRequestError(errorMessage, response.status);
   }
 
   return (responseType === 'text' ? await response.text() : await response.json()) as Promise<T>;

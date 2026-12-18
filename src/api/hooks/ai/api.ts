@@ -12,7 +12,7 @@
  * 所有写端点必须带 `X-Requested-With: XMLHttpRequest`（控制器 checkRequest 防跨站表单）。
  * 消息端点返回原生 `text/event-stream`（非 AjaxResult），故走 fetchWithAuthStream 逐块解析：
  * 事件名 delta/message/status/error/done，`: heartbeat` 心跳注释忽略。
- * 会话失效（网关 404）以 AiChatSessionExpiredError 透出，页面据此清 sessionId 自动重建。
+ * 消息/关闭端点遇网关 404（会话已回收）以 AiChatSessionExpiredError 透出，页面据此清 sessionId。
  */
 import { useQuery } from '@tanstack/react-query';
 import i18n from '@/i18n/i18n';
@@ -20,6 +20,7 @@ import {
   apiDelete,
   apiGetCustom,
   apiPost,
+  ApiRequestError,
   AuthRedirectError,
   fetchWithAuthStream,
   type ApiResponse,
@@ -61,28 +62,6 @@ export async function stopAiChatSession(sessionId: string): Promise<ApiResponse>
   return apiPost(`/crm/ai/sessions/${sessionId}/stop`, {}, { headers: WRITE_HEADERS }, false);
 }
 
-/** DELETE /crm/ai/sessions/{id} */
-export async function closeAiChatSession(
-  sessionId: string,
-  options?: { keepalive?: boolean },
-): Promise<ApiResponse> {
-  return apiDelete(
-    `/crm/ai/sessions/${sessionId}`,
-    {
-      headers: WRITE_HEADERS,
-      keepalive: options?.keepalive,
-    },
-    false,
-  );
-}
-
-export interface AiChatStreamParams {
-  sessionId: string;
-  message: string;
-  onEvent: (event: AiChatStreamEvent) => void;
-  signal?: AbortSignal;
-}
-
 /**
  * 会话失效（网关 404）：网关空闲回收后旧 sessionId 一律 404，页面据此清 sessionId，
  * 下次提交自动重建会话（旧 ai-chat.js:35 同口径）。
@@ -92,6 +71,37 @@ export class AiChatSessionExpiredError extends Error {
     super(message);
     this.name = 'AiChatSessionExpiredError';
   }
+}
+
+/** DELETE /crm/ai/sessions/{id}；404 也已达到「会话不存在」的目的，按失效信号处理 */
+export async function closeAiChatSession(
+  sessionId: string,
+  options?: { keepalive?: boolean },
+): Promise<ApiResponse> {
+  try {
+    const result = await apiDelete(
+      `/crm/ai/sessions/${sessionId}`,
+      {
+        headers: WRITE_HEADERS,
+        keepalive: options?.keepalive,
+      },
+      false,
+    );
+    if (result.code === 404) throw new AiChatSessionExpiredError(result.msg);
+    return result;
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 404) {
+      throw new AiChatSessionExpiredError(error.message);
+    }
+    throw error;
+  }
+}
+
+export interface AiChatStreamParams {
+  sessionId: string;
+  message: string;
+  onEvent: (event: AiChatStreamEvent) => void;
+  signal?: AbortSignal;
 }
 
 /**

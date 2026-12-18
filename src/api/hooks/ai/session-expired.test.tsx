@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/test/msw/server';
-import { AiChatSessionExpiredError, streamAiChatMessages } from './api';
+import { AiChatSessionExpiredError, closeAiChatSession, streamAiChatMessages } from './api';
 
 /**
  * 会话失效 404 自愈信号（code review 回归）：
@@ -48,5 +48,45 @@ describe('智能助手会话失效信号', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(AiChatSessionExpiredError);
     expect(error.message).toBe('无法连接 CRM 智能助手服务，请检查网关是否启动');
+  });
+
+  it('关闭端点 DELETE 404 抛 AiChatSessionExpiredError', async () => {
+    server.use(
+      http.delete(`/api/crm/ai/sessions/${SESSION_ID}`, () =>
+        HttpResponse.json(
+          { code: 404, msg: '对话已失效，请新建对话', data: null, success: false },
+          { status: 404 },
+        ),
+      ),
+    );
+
+    // assert: 已回收会话的 DELETE 404 按失效信号处理，页面据此清 sessionId 防重复 DELETE
+    await expect(closeAiChatSession(SESSION_ID)).rejects.toBeInstanceOf(AiChatSessionExpiredError);
+  });
+
+  it('关闭端点 HTTP 200 但 code=404 也抛 AiChatSessionExpiredError', async () => {
+    server.use(
+      http.delete(`/api/crm/ai/sessions/${SESSION_ID}`, () =>
+        HttpResponse.json({ code: 404, msg: '会话不存在', data: null, success: false }),
+      ),
+    );
+
+    // assert: 代理以 AjaxResult 转述 404 时同样触发自愈，不走普通错误分支
+    await expect(closeAiChatSession(SESSION_ID)).rejects.toBeInstanceOf(AiChatSessionExpiredError);
+  });
+
+  it('关闭端点非 404 错误仍是普通 Error', async () => {
+    server.use(
+      http.delete(`/api/crm/ai/sessions/${SESSION_ID}`, () =>
+        HttpResponse.json(
+          { code: 502, msg: '无法连接 CRM 智能助手服务', success: false },
+          { status: 502 },
+        ),
+      ),
+    );
+
+    // assert: 502 不应清空 sessionId，仍由页面保留会话供后续操作
+    const error = await closeAiChatSession(SESSION_ID).catch(e => e);
+    expect(error).not.toBeInstanceOf(AiChatSessionExpiredError);
   });
 });

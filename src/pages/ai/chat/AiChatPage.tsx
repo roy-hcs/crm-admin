@@ -158,7 +158,9 @@ export function AiChatPage() {
         const result = await closeAiChatSession(id);
         if (result.code !== 0) throw new Error(result.msg || t('aiChat.turnFailed'));
       } catch (error) {
-        // 与旧页一致：关闭失败只提示，保留会话与消息（不清 ref），下次点击可重试 DELETE
+        // DELETE 404 = 会话已被网关回收：旧 ai-chat.js 同样先清 sessionId 再抛错。
+        // 本次提示一次并保留消息，下次点击跳过 DELETE 即可新建，避免反复失败同一会话。
+        if (error instanceof AiChatSessionExpiredError) sessionIdRef.current = null;
         appendMessage('error', (error as Error).message || t('aiChat.turnFailed'));
         return;
       }
