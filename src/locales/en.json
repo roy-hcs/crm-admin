@@ -4534,6 +4534,248 @@
     "batchSettingTip": "Checked countries will be enabled after saving; unchecked countries will be disabled",
     "fuzzyPlaceholder": "Search country or region"
   },
+  "onboardingFlowPage": {
+    "title": "Onboarding Flow Configuration",
+    "desc": "Manage onboarding paths, entry strategies, step content and knockout rules by region, customer type and business line.",
+    "addFlow": "New Flow",
+    "columns": {
+      "index": "No.",
+      "flowName": "Flow Name",
+      "country": "Country/Region",
+      "isDefault": "Default Plan",
+      "scope": "Business Scope",
+      "path": "Admission Path",
+      "status": "Status"
+    },
+    "badgeDefault": "Default Plan",
+    "badgeRegion": "Regional Plan",
+    "badgeOtherRegion": "Other Regions",
+    "defaultSub": "Default plan · used when no region matched",
+    "allProducts": "All Business Lines",
+    "removeConfirm": "Confirm deletion of this Onboarding flow? All related steps and statements will be removed.",
+    "customerTypes": {
+      "individual": "Individual",
+      "retail": "Retail",
+      "corporate": "Corporate",
+      "institution": "All Customers",
+      "all": "All Customers"
+    },
+    "admissionPaths": {
+      "direct": "Directly Enter Onboarding",
+      "basic_register": "Enter Onboarding After Basic Registration",
+      "light_register": "Light Registration, KYC Triggered by Features"
+    },
+    "admissionPathHints": {
+      "direct": "Users go through the complete admission/account opening process from the start, suitable for highly regulated regions.",
+      "basic_register": "Complete basic registration (email + password) first, then guide users into the Onboarding process.",
+      "light_register": "Light registration allows platform access, with KYC completed when features are triggered."
+    },
+    "createTitle": "Create Registration Process",
+    "editTitle": "Edit Registration Process",
+    "back": "Back",
+    "pageIndicator": "Page {{current}} / {{total}}",
+    "prevStep": "Previous Step",
+    "nextStep": "Next Step",
+    "save": "Save",
+    "regionCustomer": "Region & Customer",
+    "regionCustomerDesc": "First define which region and customer type this registration process serves.",
+    "flowName": "Process Name",
+    "flowNamePlaceholder": "Example: Australia Account Opening Process",
+    "flowNameRequired": "Process name cannot be empty",
+    "flowNameMax": "Process name cannot exceed 128 characters",
+    "applicableCountry": "Applicable Country/Region",
+    "countryPlaceholder": "Please select applicable country/region",
+    "countryRequired": "Please select applicable country/region",
+    "customerType": "Customer Type",
+    "productType": "Product Category",
+    "productOptions": {
+      "forex": "Forex",
+      "cfd": "CFD"
+    },
+    "priority": "Priority",
+    "priorityHint": "When a customer matches multiple processes simultaneously, the higher the value, the higher the priority.",
+    "status": "Status",
+    "entryConditionTitle": "Entry Conditions",
+    "entryConditionDesc": "When customers register, this registration process will be executed based on the conditions below.",
+    "entryConditions": {
+      "defaultRule": "Default Rule",
+      "ipCountry": "IP Country/Region",
+      "residenceCountry": "Residence Country/Region",
+      "phonePrefix": "Phone Number Prefix",
+      "nationality": "Nationality/Citizenship",
+      "certIssuedCountry": "Certificate Issuing Country",
+      "taxResidence": "Tax Residence"
+    },
+    "admissionStrategyTitle": "Admission Path & Customer Creation Strategy",
+    "admissionStrategyDesc": "First select the customer admission path, then fine-tune the customer creation timing; configure rejection actions and reapplication strategies only when there are rejection scenarios before customer creation.",
+    "admissionPathLabel": "Customer Admission Path",
+    "createTimingLabel": "Customer Creation Timing",
+    "createTimings": {
+      "after_admission": "Create Customer After Admission Approval",
+      "on_register": "Create Customer Immediately Upon Registration"
+    },
+    "createTimingHint": "Admission scope includes KYC, AML, questionnaires, materials, and manual review.",
+    "rejectActionLabel": "Action Upon Rejection",
+    "rejectActions": {
+      "reject_keep": "Reject Application, Keep Rejection Record",
+      "reject_delete": "Reject Application, Delete Application Record",
+      "manual_review": "Mark for Manual Review"
+    },
+    "rejectActionSummary": {
+      "reject_keep": "keep the rejection record",
+      "reject_delete": "delete the application record",
+      "manual_review": "mark for manual review"
+    },
+    "rejectActionHint": "Keep application snapshots, rejection reasons, and matched rules for compliance audit.",
+    "reapplyStrategyLabel": "Reapplication Strategy",
+    "reapplyStrategies": {
+      "after_cooling": "Allow Reapplication After Cooling Period",
+      "anytime": "Reapply Anytime",
+      "never": "No Reapplication Allowed"
+    },
+    "reapplyHint": "Cannot resubmit within the specified time after rejection; reapplication is allowed after expiration.",
+    "coolingPeriod": "Cooling Period",
+    "coolingPeriodHint": "Used for \"Allow Reapplication After Cooling Period\", also writes to customer's earliest application time.",
+    "coolingPeriodUnits": {
+      "month": "Month(s)",
+      "day": "Day(s)"
+    },
+    "summary": {
+      "hitPathOnly": "Customer matching \"{{path}}\".",
+      "withDetail": "Customer matching \"{{path}}\", {{timing}}; upon rejection, {{reject}}; {{reapply}}",
+      "reapplyCooling": "reapplication is allowed after a cooling period of {{period}} {{unit}}.",
+      "reapplyAnytime": "reapplication is allowed anytime.",
+      "reapplyNever": "reapplication is not allowed."
+    },
+    "dataModule": "Data Modules",
+    "dataModuleDesc": "Select configuration content modules to be referenced in the registration process",
+    "modules": {
+      "personal_info": {
+        "title": "Personal Information",
+        "desc": "Basic information such as name, contact details, residence, nationality, etc."
+      },
+      "finance": {
+        "title": "Financial Information",
+        "desc": "Income, assets, source of funds, trading purposes, and AML-related declarations"
+      },
+      "trade_assess": {
+        "title": "Trading Assessment",
+        "desc": "Trading experience, risk tolerance, risk preference, and risk understanding confirmation"
+      },
+      "identity": {
+        "title": "Identity Information",
+        "desc": "ID type, ID number, place of issuance, proof of address"
+      },
+      "material": {
+        "title": "Materials & Verification",
+        "desc": "ID document submission verification or Sumsub verification"
+      },
+      "kyc_aml": {
+        "title": "AML Screening",
+        "desc": "PEP, sanctions list, high-risk regions, negative news, and supplement triggers"
+      },
+      "knowledge_test": {
+        "title": "Knowledge Test",
+        "desc": "Product knowledge question bank, question ratio, passing score, and expiry strategy"
+      },
+      "agreement": {
+        "title": "Agreement Settings",
+        "desc": "PDS, FSG, risk disclosure, privacy policy signing confirmation"
+      },
+      "account_config": {
+        "title": "Account Configuration",
+        "desc": "Platform, account type, currency, leverage, and product permissions"
+      }
+    },
+    "customerPath": "Customer Onboarding Path",
+    "customerPathDesc": "Displayed to customers in order; click \"Configure\" to select fields.",
+    "steps": {
+      "strategy": "Entry Conditions",
+      "path": "Customer Onboarding Path"
+    },
+    "stepNames": {
+      "account_register": "Account Registration",
+      "personal_info": "Personal Information",
+      "finance": "Financial Information",
+      "trade_assess": "Trading Assessment",
+      "identity": "Identity Information",
+      "kyc_aml": "KYC/AML",
+      "material": "Materials & Verification",
+      "knowledge_test": "Knowledge Test",
+      "account_config": "Account Configuration",
+      "agreement": "Agreement Confirmation"
+    },
+    "noSteps": "No steps available",
+    "configuredFields": "{{count}} field(s) configured",
+    "clickToConfig": "Click \"Configure\" to select fields",
+    "noDetail": "Optional Step - No Details Required",
+    "configure": "Configure",
+    "deleteStep": "Delete Step",
+    "moveStepUp": "Move Step Up",
+    "moveStepDown": "Move Step Down",
+    "fieldConfigTitle": "Field Content Configuration",
+    "selectAll": "Select All",
+    "clearAll": "Clear All",
+    "applyConfig": "Apply Configuration",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "loadFailed": "Failed to load",
+    "retry": "Retry",
+    "noFields": "No configurable fields available for this step",
+    "statementConfig": "Statement Configuration",
+    "statementConfigDesc": "Statement module is optional; after enabling, you can add multiple custom statements and maintain multilingual copy for each.",
+    "addStatement": "Add Statement",
+    "deleteStatement": "Delete Statement",
+    "statementTitle": "Statement {{index}}",
+    "inputStatement": "Please enter custom statement",
+    "statementLanguages": {
+      "zhCN": "Simplified Chinese",
+      "zhTW": "Traditional Chinese",
+      "enUS": "English",
+      "jaJP": "Japanese",
+      "thTH": "Thai",
+      "viVN": "Vietnamese",
+      "idID": "Indonesian",
+      "koKR": "Korean"
+    },
+    "fieldTypes": {
+      "text": "Text Box",
+      "dropdown": "Dropdown List",
+      "multiple": "Multiple Choice",
+      "date": "Date Picker",
+      "image": "Image Upload",
+      "country": "Country Selection"
+    },
+    "fieldSources": {
+      "system": "System Field",
+      "custom": "Custom Field"
+    },
+    "accountConfig": {
+      "title": "Account Configuration Content",
+      "desc": "Select servers first, then configure the account types and leverages allowed to open on each server.",
+      "selectedCount": "Selected {{count}} server(s)",
+      "step1": "Select servers available for account opening",
+      "step1Desc": "Multiple selection supported; a configuration card is generated below for each selected server.",
+      "serverPlaceholder": "Please select server(s)",
+      "step2": "Configure account opening options per server",
+      "step2Desc": "Multiple account types can be selected per server; each selected account type has its own leverage configuration.",
+      "accountType": "Account Type (multiple choice)",
+      "accountTypePlaceholder": "Please select account type(s)",
+      "selectedType": "Selected account type: {{name}}",
+      "leverageHint": "Independently select the leverages allowed for this account type",
+      "leveragePlaceholder": "Please select leverage(s)",
+      "pleaseSelectServer": "Please select at least one server",
+      "pleaseSelectType": "Please select at least one account type for each selected server",
+      "pleaseSelectLeverage": "Please select at least one leverage for each selected account type",
+      "cardsGenerated": "Generated {{count}} server configuration card(s)",
+      "andOthers": " and {{count}} more"
+    },
+    "confirmLeave": "Confirm to leave? Current edits will not be saved.",
+    "pleaseCheckForm": "Please check the form for errors",
+    "saveSuccess": "Saved successfully",
+    "saveFail": "Save failed",
+    "networkError": "Network error, please try again"
+  },
   "sidebar": {
     "sections": {
       "main": "Main",
@@ -4571,6 +4813,7 @@
       "agentSettings": "Agent Settings",
       "kycSettings": "KYC Settings",
       "countryManagement": "Country Management",
+      "onboardingFlow": "Onboarding Flow",
       "walletSettings": "Wallet Settings",
       "depositWithdrawalSettings": "Deposit & Withdrawal Settings",
       "basicSettings": "Basic Settings",

@@ -365,6 +365,12 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
               path: '/settings/crm/country',
             },
             {
+              // Onboarding 流程配置：旧 RuoYi 侧 /system/onboarding（CrmOnboardingFlowController），
+              // SPA 路由 /settings/crm/onboarding-flow，与 settingsRoutes.tsx 成对维护。
+              titleKey: 'sidebar.menu.onboardingFlow',
+              path: '/settings/crm/onboarding-flow',
+            },
+            {
               // 钱包设置：旧 RuoYi 侧 /system/config/walletSetting，
               // SPA 路由 /settings/wallet，与 settingsRoutes.tsx 成对维护。
               titleKey: 'sidebar.menu.walletSettings',

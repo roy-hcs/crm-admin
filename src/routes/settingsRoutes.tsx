@@ -16,6 +16,8 @@ import { PermPackagePage } from '@/pages/setting/promotion/perm-package/PermPack
 import { SpreadLinksPage } from '@/pages/setting/promotion/spread-links/SpreadLinksPage';
 import { PromotionalMaterialPage } from '@/pages/setting/promotion/material/PromotionalMaterialPage';
 import { CountryPage } from '@/pages/setting/crm/country/CountryPage';
+import { OnboardingFlowPage } from '@/pages/setting/crm/onboarding-flow/OnboardingFlowPage';
+import { OnboardingFlowFormPage } from '@/pages/setting/crm/onboarding-flow/OnboardingFlowFormPage';
 import { WalletSettingPage } from '@/pages/setting/wallet/WalletSettingPage';
 
 const MtServerGroupWrapperPage = () => {
@@ -46,6 +48,7 @@ const MtServerAccountTypeWrapperPage = () => {
  * - /settings/crm/agent                      - 代理设置 (Agent Settings)
  * - /settings/crm/kyc                        - KYC设置 (KYC Settings)
  * - /settings/crm/country                    - 国家管理 (Country Management)
+ * - /settings/crm/onboarding-flow            - Onboarding流程 (Onboarding Flow)
  *
  * 3. Payment Settings (出入金设置)
  * - /settings/payment/basic                  - 基础设置 (Basic Settings)
@@ -157,6 +160,21 @@ export const settingsRoutes: RouteObject[] = [
   {
     path: '/settings/wallet',
     element: <WalletSettingPage />,
+  },
+  // 【fe-n-02】Onboarding 流程配置：旧 RuoYi 侧 /system/onboarding（CrmOnboardingFlowController），
+  // SPA 路由 /settings/crm/onboarding-flow（列表 + 新增/编辑合并页），
+  // 菜单挂在「CRM设置」下，与 Sidebar.tsx 成对维护。
+  {
+    path: '/settings/crm/onboarding-flow',
+    element: <OnboardingFlowPage />,
+  },
+  {
+    path: '/settings/crm/onboarding-flow/create',
+    element: <OnboardingFlowFormPage />,
+  },
+  {
+    path: '/settings/crm/onboarding-flow/edit/:id',
+    element: <OnboardingFlowFormPage />,
   },
 
   // TODO: Add more routes as pages are developed
