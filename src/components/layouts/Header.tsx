@@ -1,4 +1,6 @@
-import { FolderGit, Menu, Search, Settings, Store } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Bot, FolderGit, Menu, Search, Settings, Store } from 'lucide-react';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ProfileDropdown } from './components/ProfileDropdown';
 import { TabNavigation } from './TabNavigation';
@@ -9,6 +11,8 @@ import { RrhButton } from '../common/RrhButton';
 import { Input } from '../ui/input';
 import { RrhDialog } from '../common/RrhDialog';
 import { useGlobalSearch } from '@/api/hooks/common';
+import { useAiChatStatus } from '@/api/hooks/ai';
+import { useTabStore } from '@/store/tabStore';
 import { useState, useRef, useEffect } from 'react';
 import { debounce } from 'es-toolkit';
 import { RrhCircleLoading } from '../common/RrhCircleLoading';
@@ -16,6 +20,9 @@ import { useTranslation } from 'react-i18next';
 
 export function Header() {
   const { mutate: search, data: searchRes, isPending } = useGlobalSearch();
+  const { refetch: checkAiStatus } = useAiChatStatus();
+  const { addTab } = useTabStore();
+  const navigate = useNavigate();
   const [keyword, setKeyword] = useState('');
   const { t } = useTranslation();
   const debouncedSearchRef = useRef<ReturnType<typeof debounce> | null>(null);
@@ -35,6 +42,33 @@ export function Header() {
   const handleSearch = (value: string) => {
     setKeyword(value);
     debouncedSearchRef.current?.(value);
+  };
+
+  /**
+   * 顶栏 AI 入口：对齐旧 index.html 的 openAiChat()——点击时才请求 status，
+   * 灰度关闭/用户不在白名单时给出后端 reason，不静默隐藏入口。
+   */
+  const openAiChat = async () => {
+    // React Query v5 refetch() 失败是 resolve（带 isError/error），不进 catch：
+    // 必须按 error/data 区分「探测失败」与「灰度关闭」，否则失败会误报为无权限。
+    const { data, isError } = await checkAiStatus();
+    if (isError || !data) {
+      toast.error(t('aiChat.statusFailed'));
+      return;
+    }
+    if (data.code === 0 && data.data?.available) {
+      // 与 Sidebar/ProfileDropdown 入口一致注册页签，否则 TabNavigation 不会出现该页、
+      // CachedRoute 也拿不到 activeTab 缓存键
+      addTab({
+        key: '/ai/chat',
+        title: t('aiChat.title'),
+        path: '/ai/chat',
+        closable: true,
+      });
+      navigate('/ai/chat');
+    } else {
+      toast.error(data.data?.reason || data.msg || t('aiChat.unavailable'));
+    }
   };
 
   return (
@@ -106,6 +140,17 @@ export function Header() {
             </div>
           </RrhDialog>
           <div className="flex items-center gap-2">
+            <RrhButton
+              variant="ghost"
+              className="!px-0 md:!px-2"
+              onClick={() => void openAiChat()}
+              title={t('aiChat.title')}
+              aria-label={t('aiChat.title')}
+              data-testid="header-ai-chat-entry"
+            >
+              <Bot className="size-5" />
+              <span className="hidden md:block">{t('aiChat.title')}</span>
+            </RrhButton>
             <RrhButton variant="ghost" className="!px-0 md:!px-2">
               <FolderGit className="size-5" />
               <span className="hidden md:block">{t('common.newVersion')}</span>

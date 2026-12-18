@@ -7,6 +7,10 @@
   "paths": {
     "POST /common/upload": true,
     "GET /crm/ai/status": true,
+    "POST /crm/ai/sessions": true,
+    "POST /crm/ai/sessions/{id}/messages": true,
+    "POST /crm/ai/sessions/{id}/stop": true,
+    "DELETE /crm/ai/sessions/{id}": true,
     "POST /forget/email": true,
     "POST /forget/mobile": true,
     "POST /googleAuthenticator/bind": true,
