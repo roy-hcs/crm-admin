@@ -4103,6 +4103,12 @@
       "7": "Bank Card",
       "8": "Wallet Address"
     },
+    "idType": {
+      "0": "ID Card",
+      "1": "Passport",
+      "2": "Business License",
+      "3": "Other"
+    },
     "match": {
       "1": "Exact Match",
       "2": "Auto Match",

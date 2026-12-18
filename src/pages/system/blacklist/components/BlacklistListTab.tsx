@@ -94,6 +94,22 @@ export function BlacklistListTab() {
           if (item.btype === 2 && item.bvalueName) {
             return <span className="break-all">{item.bvalueName}</span>;
           }
+          if (item.btype === 5) {
+            // 证件号类型：第一行证件号，第二行「国家 · 证件类型」
+            const idTypeLabel =
+              item.idType != null && [0, 1, 2, 3].includes(Number(item.idType))
+                ? t(`blacklistPage.idType.${item.idType}`)
+                : '';
+            const meta = [item.countryName, idTypeLabel].filter(Boolean).join(' · ');
+            if (meta) {
+              return (
+                <div className="flex flex-col">
+                  <span className="break-all">{item.bvalue || '--'}</span>
+                  <span className="text-muted-foreground text-xs">{meta}</span>
+                </div>
+              );
+            }
+          }
           if (item.btype === 8) {
             const meta = [item.network, item.currency || t('blacklistPage.currencyAll')]
               .filter(Boolean)

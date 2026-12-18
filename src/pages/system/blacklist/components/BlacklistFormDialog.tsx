@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -82,6 +82,7 @@ export function BlacklistFormDialog({
   const { mutateAsync: addBlacklist, isPending: isAddPending } = useAddBlacklist();
   const { mutateAsync: editBlacklist, isPending: isEditPending } = useEditBlacklist();
   const { mutateAsync: getCountryList } = useCountryList();
+  const [countryNames, setCountryNames] = useState<Record<string, string>>({});
   const isPending = isAddPending || isEditPending;
 
   const schema = useMemo(
@@ -265,11 +266,41 @@ export function BlacklistFormDialog({
     }
   }, [open, isWallet, currency, networksRes, form]);
 
-  // 编辑时标准化值实时预览（后端为准）
+  // 编辑国家/地区类型：加载国家名称映射，供标准化值预览展示国家名称
+  useEffect(() => {
+    if (!open || mode !== 'edit' || btype !== '2') return;
+    let cancelled = false;
+    getCountryList({ pageNum: 1, pageSize: 1000 })
+      .then(res => {
+        if (cancelled) return;
+        const map: Record<string, string> = {};
+        (res.rows || []).forEach(country => {
+          map[String(country.id)] = country.countryName;
+        });
+        setCountryNames(map);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mode, btype, getCountryList]);
+
+  // 编辑时标准化值实时预览（后端为准）；国家/地区类型展示国家名称（提交值仍按后端规则）
   useEffect(() => {
     if (!open || mode !== 'edit') return;
+    if (btype === '2') {
+      const id = String(bvalue || '').trim();
+      const name =
+        id && id === item?.bvalue && item?.bvalueName
+          ? item.bvalueName
+          : id
+            ? countryNames[id]
+            : '';
+      form.setValue('standardValue', name || (id ? id.toUpperCase() : ''));
+      return;
+    }
     form.setValue('standardValue', standardizeBlacklistValue(btype, bvalue || ''));
-  }, [open, mode, btype, bvalue, form]);
+  }, [open, mode, btype, bvalue, item, countryNames, form]);
 
   const typeOptions = useMemo(
     () =>
