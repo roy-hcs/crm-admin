@@ -159,3 +159,29 @@ export interface BlacklistHitLogStats {
   /** 按业务场景编码统计的命中数 */
   byScene: Record<string, number>;
 }
+
+/** 业务拦截范围配置（对齐 SysBlacklistBizScope；英文环境后端已用 *_en 覆盖展示字段） */
+export interface BlacklistBizScopeItem {
+  id: number;
+  /** 拦截环节编码（业务判定唯一标识） */
+  sceneCode: string;
+  /** 拦截环节名称 */
+  sceneName: string;
+  sceneNameEn?: string | null;
+  /** 拦截环节描述 */
+  sceneDesc?: string | null;
+  sceneDescEn?: string | null;
+  /** 识别名单徽标文案 */
+  listBadge?: string | null;
+  listBadgeEn?: string | null;
+  /** 覆盖说明（展示用） */
+  coverage?: string | null;
+  coverageEn?: string | null;
+  /** 覆盖的名单类型编码，逗号分隔（拦截判定用） */
+  btypes?: string | null;
+  /** 开关：1-开启 0-关闭 */
+  status: number;
+  sortNo?: number | null;
+  updateBy?: string | null;
+  updateTime?: string | null;
+}

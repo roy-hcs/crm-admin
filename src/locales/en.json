@@ -4291,6 +4291,23 @@
       "btn": {
         "export": "Export Current Result"
       }
+    },
+    "bizScope": {
+      "panelTip": "Covers registration, verification, account opening, receiving-account maintenance and withdrawal; interception is applied per business scenario configuration.",
+      "cardTitle": "Interception Scope",
+      "cardDesc": "When adding or editing a receiving account or applying for withdrawal, bank card numbers and wallet addresses (including currency and network) are matched.",
+      "col": {
+        "scene": "Interception Scenario",
+        "list": "Matched List",
+        "switch": "Toggle"
+      },
+      "coverage": "Coverage: {{coverage}}",
+      "loading": "Loading...",
+      "empty": "No configuration",
+      "loadFail": "Failed to load",
+      "operateFail": "Operation failed",
+      "on": "Enabled",
+      "off": "Disabled"
     }
   },
   "blacklistHit": {

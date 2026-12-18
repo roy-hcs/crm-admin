@@ -4291,6 +4291,23 @@
       "btn": {
         "export": "导出当前结果"
       }
+    },
+    "bizScope": {
+      "panelTip": "覆盖注册、认证、开户、收款账号维护及出金申请，按业务场景配置命中后的拦截。",
+      "cardTitle": "业务拦截范围",
+      "cardDesc": "新增或编辑收款账号、申请出金时，识别银行卡号及包含币种、网络范围的钱包地址。",
+      "col": {
+        "scene": "拦截环节",
+        "list": "识别名单",
+        "switch": "开关"
+      },
+      "coverage": "覆盖：{{coverage}}",
+      "loading": "加载中...",
+      "empty": "暂无配置",
+      "loadFail": "加载失败",
+      "operateFail": "操作失败",
+      "on": "已开启",
+      "off": "已关闭"
     }
   },
   "blacklistHit": {

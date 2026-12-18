@@ -4,11 +4,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useHasPerm } from '@/hooks/useHasPerm';
 import { BlacklistListTab } from './components/BlacklistListTab';
 import { BlacklistHitLogTab } from './components/BlacklistHitLogTab';
+import { BlacklistBizScopeTab } from './components/BlacklistBizScopeTab';
 
 /**
  * 黑名单管理页面（旧 RuoYi 页 `/system/blacklist`）。
  * 三个页签：黑名单列表 / 命中日志 / 业务拦截。
- * 当前已落地「黑名单列表」「命中日志」页签，业务拦截页签待后续提交补齐。
  */
 export function BlacklistPage() {
   const { t } = useTranslation();
@@ -24,15 +24,7 @@ export function BlacklistPage() {
           {canView && <TabsTrigger value="list">{t('blacklistPage.tabs.list')}</TabsTrigger>}
           {canHitLog && <TabsTrigger value="hitLog">{t('blacklistPage.tabs.hitLog')}</TabsTrigger>}
           {canBizScope && (
-            <TabsTrigger
-              value="bizScope"
-              disabled
-              title={t('sidebar.underDevelopmentTitle', {
-                title: t('blacklistPage.tabs.bizScope'),
-              })}
-            >
-              {t('blacklistPage.tabs.bizScope')}
-            </TabsTrigger>
+            <TabsTrigger value="bizScope">{t('blacklistPage.tabs.bizScope')}</TabsTrigger>
           )}
         </TabsList>
         {canView && (
@@ -43,6 +35,11 @@ export function BlacklistPage() {
         {canHitLog && (
           <TabsContent value="hitLog">
             <BlacklistHitLogTab />
+          </TabsContent>
+        )}
+        {canBizScope && (
+          <TabsContent value="bizScope">
+            <BlacklistBizScopeTab />
           </TabsContent>
         )}
       </Tabs>

@@ -13,6 +13,8 @@
  *   - POST /system/blacklist/hitLog/list           命中日志列表（表单参数，分页）
  *   - POST /system/blacklist/hitLog/stats          命中日志统计（表单参数，同筛选条件）
  *   - POST /system/blacklist/hitLog/export         命中日志导出（文件流，隐藏表单 POST 下载）
+ *   - GET  /system/blacklist/bizScope/list         业务拦截范围配置列表
+ *   - POST /system/blacklist/bizScope/changeStatus 业务拦截开关（表单参数 id、status）
  *   - GET  /system/config/getConfig                读取通用黑名单开关配置（纯文本）
  *   - GET  /system/currency/getCurrencyNetworks    按币种查询网络候选
  *
@@ -26,6 +28,7 @@ import {
   API_BASE_URL,
   apiFormPost,
   apiFormPostCustom,
+  apiGet,
   apiGetCustom,
   apiGetText,
   apiPost,
@@ -34,6 +37,7 @@ import {
 } from '@/api/client';
 import type {
   BlacklistAddParams,
+  BlacklistBizScopeItem,
   BlacklistEditParams,
   BlacklistHitLogFilterParams,
   BlacklistHitLogListParams,
@@ -57,6 +61,7 @@ export const blacklistQueryKeys = {
     ['blacklist', 'hitLog', 'list', params] as const,
   hitLogStats: (params: BlacklistHitLogFilterParams) =>
     ['blacklist', 'hitLog', 'stats', params] as const,
+  bizScopeList: ['blacklist', 'bizScope', 'list'] as const,
 };
 
 /** 查询黑名单列表（POST 表单，分页） */
@@ -240,4 +245,23 @@ export function exportBlacklistHitLog(params: BlacklistHitLogFilterParams) {
   document.body.appendChild(form);
   form.submit();
   document.body.removeChild(form);
+}
+
+/** 查询业务拦截范围配置列表（英文环境后端已返回本地化展示字段） */
+export function useBlacklistBizScopeList() {
+  return useQuery({
+    queryKey: blacklistQueryKeys.bizScopeList,
+    queryFn: () => apiGet<BlacklistBizScopeItem[]>('/system/blacklist/bizScope/list'),
+  });
+}
+
+/** 切换业务拦截开关（status：1-开启 0-关闭） */
+export function useChangeBlacklistBizScopeStatus() {
+  return useMutation({
+    mutationFn: (params: { id: number; status: number }) =>
+      apiFormPost<number>('/system/blacklist/bizScope/changeStatus', {
+        id: params.id,
+        status: params.status,
+      }),
+  });
 }
