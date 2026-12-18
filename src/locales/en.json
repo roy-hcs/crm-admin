@@ -30,11 +30,7 @@
     "stopping": "Stopping…",
     "newChatReady": "New chat ready",
     "unavailable": "The AI assistant is unavailable for this user. Check the configuration or sign in again.",
-    "statusFailed": "Unable to check the AI assistant status. Sign in again or check the CRM service.",
-    "mock": {
-      "banner": "Local demo data",
-      "answer": "I received your question: {{question}}. This is a local demo showing a simulated answer. Once the gateway is connected, you can query real data on rebates, trades, wallets, and agent performance."
-    }
+    "statusFailed": "Unable to check the AI assistant status. Sign in again or check the CRM service."
   },
   "CRMAccountPage": {
     "AddClient": "Add a customer",

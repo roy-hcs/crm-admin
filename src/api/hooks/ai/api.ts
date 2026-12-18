@@ -12,9 +12,7 @@
  * 所有写端点必须带 `X-Requested-With: XMLHttpRequest`（控制器 checkRequest 防跨站表单）。
  * 消息端点返回原生 `text/event-stream`（非 AjaxResult），故走 fetchWithAuthStream 逐块解析：
  * 事件名 delta/message/status/error/done，`: heartbeat` 心跳注释忽略。
- *
- * Mock 闸门：仅 DEV + 显式 `VITE_AI_CHAT_MOCK=true` 时启用（默认关闭）。网关是外挂 Node
- * 服务，本地通常未部署；Mock 只用于本地走通 UI，不参与任何真实写请求。
+ * 会话失效（网关 404）以 AiChatSessionExpiredError 透出，页面据此清 sessionId 自动重建。
  */
 import { useQuery } from '@tanstack/react-query';
 import i18n from '@/i18n/i18n';
@@ -26,23 +24,11 @@ import {
   fetchWithAuthStream,
   type ApiResponse,
 } from '@/api/client';
-import {
-  AI_STREAM_EVENT,
-  type AiChatSessionData,
-  type AiChatStatusData,
-  type AiChatStreamEvent,
-} from './types';
+import type { AiChatSessionData, AiChatStatusData, AiChatStreamEvent } from './types';
 import { parseAiStreamBlock } from './sse';
 
 /** 控制器对写端点的防跨站表单要求：缺少该头直接 403 */
 const WRITE_HEADERS = { 'X-Requested-With': 'XMLHttpRequest' } as const;
-
-/** 显式闸门：默认关闭，避免 Mock 意外进入联调/生产 */
-export function isAiChatMockEnabled(): boolean {
-  return import.meta.env.DEV && import.meta.env.VITE_AI_CHAT_MOCK === 'true';
-}
-
-const MOCK_SESSION_ID = '00000000-0000-4000-8000-000000000001';
 
 /** 查询键，供页面/顶栏共用同一份状态缓存 */
 export const aiChatKeys = {
@@ -51,9 +37,6 @@ export const aiChatKeys = {
 
 /** GET /crm/ai/status */
 export async function getAiChatStatus(): Promise<ApiResponse<AiChatStatusData>> {
-  if (isAiChatMockEnabled()) {
-    return { code: 0, msg: 'ok', data: { available: true, reason: '' } };
-  }
   // 静默：顶栏入口自行按 reason/statusFailed 提示，避免全局 toast + 页面提示重复
   return apiGetCustom<ApiResponse<AiChatStatusData>>('/crm/ai/status', undefined, false);
 }
@@ -70,15 +53,11 @@ export function useAiChatStatus(options?: { enabled?: boolean }) {
 
 /** POST /crm/ai/sessions（后端 201 Created，fetchWithAuth 视 2xx 为成功） */
 export async function createAiChatSession(): Promise<ApiResponse<AiChatSessionData>> {
-  if (isAiChatMockEnabled()) {
-    return { code: 0, msg: 'ok', data: { sessionId: MOCK_SESSION_ID } };
-  }
   return apiPost<AiChatSessionData>('/crm/ai/sessions', {}, { headers: WRITE_HEADERS }, false);
 }
 
 /** POST /crm/ai/sessions/{id}/stop */
 export async function stopAiChatSession(sessionId: string): Promise<ApiResponse> {
-  if (isAiChatMockEnabled()) return { code: 0, msg: 'ok', data: null };
   return apiPost(`/crm/ai/sessions/${sessionId}/stop`, {}, { headers: WRITE_HEADERS }, false);
 }
 
@@ -87,7 +66,6 @@ export async function closeAiChatSession(
   sessionId: string,
   options?: { keepalive?: boolean },
 ): Promise<ApiResponse> {
-  if (isAiChatMockEnabled()) return { code: 0, msg: 'ok', data: null };
   return apiDelete(
     `/crm/ai/sessions/${sessionId}`,
     {
@@ -105,25 +83,15 @@ export interface AiChatStreamParams {
   signal?: AbortSignal;
 }
 
-/** Mock：模拟 status → 分段 delta → done，便于无网关时本地走通 UI */
-async function mockStream({ message, onEvent, signal }: AiChatStreamParams): Promise<void> {
-  const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-  const emit = (event: AiChatStreamEvent) => {
-    if (!signal?.aborted) onEvent(event);
-  };
-  emit({ event: AI_STREAM_EVENT.STATUS, data: { message: i18n.t('aiChat.connecting') } });
-  await wait(120);
-  const body = i18n.t('aiChat.mock.answer', { question: message });
-  const size = 12;
-  for (let i = 0; i < body.length; i += size) {
-    if (signal?.aborted) return;
-    emit({
-      event: AI_STREAM_EVENT.DELTA,
-      data: { itemId: 'answer', text: body.slice(i, i + size) },
-    });
-    await wait(40);
+/**
+ * 会话失效（网关 404）：网关空闲回收后旧 sessionId 一律 404，页面据此清 sessionId，
+ * 下次提交自动重建会话（旧 ai-chat.js:35 同口径）。
+ */
+export class AiChatSessionExpiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AiChatSessionExpiredError';
   }
-  emit({ event: AI_STREAM_EVENT.DONE, data: { status: 'completed' } });
 }
 
 /**
@@ -132,8 +100,6 @@ async function mockStream({ message, onEvent, signal }: AiChatStreamParams): Pro
  * 由页面转成错误气泡；AbortError 透传，页面不重复提示。
  */
 export async function streamAiChatMessages(params: AiChatStreamParams): Promise<void> {
-  if (isAiChatMockEnabled()) return mockStream(params);
-
   let response: Response;
   try {
     response = await fetchWithAuthStream(`/crm/ai/sessions/${params.sessionId}/messages`, {
@@ -154,7 +120,9 @@ export async function streamAiChatMessages(params: AiChatStreamParams): Promise<
   }
   if (!response.ok || !contentType.includes('text/event-stream')) {
     const result = (await response.json().catch(() => ({}))) as Partial<ApiResponse>;
-    throw new Error(result.msg || i18n.t('aiChat.requestFailed', { status: response.status }));
+    const message = result.msg || i18n.t('aiChat.requestFailed', { status: response.status });
+    if (response.status === 404) throw new AiChatSessionExpiredError(message);
+    throw new Error(message);
   }
   if (!response.body) throw new Error(i18n.t('aiChat.streamMissing'));
 

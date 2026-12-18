@@ -30,11 +30,7 @@
     "stopping": "正在停止…",
     "newChatReady": "新对话已就绪",
     "unavailable": "当前用户不可使用智能助手，请检查配置或重新登录",
-    "statusFailed": "无法检查智能助手状态，请重新登录或检查 CRM 服务",
-    "mock": {
-      "banner": "本地演示数据",
-      "answer": "收到你的问题：{{question}}。当前为本地演示模式，展示的是模拟回答；接入网关后即可查询返佣、交易、钱包和代理业绩等真实数据。"
-    }
+    "statusFailed": "无法检查智能助手状态，请重新登录或检查 CRM 服务"
   },
   "CRMAccountPage": {
     "title": "CRM账户",

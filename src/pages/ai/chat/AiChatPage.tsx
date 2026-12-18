@@ -6,9 +6,9 @@ import { RrhButton } from '@/components/common/RrhButton';
 import {
   AI_STREAM_EVENT,
   AI_TURN_STATUS,
+  AiChatSessionExpiredError,
   closeAiChatSession,
   createAiChatSession,
-  isAiChatMockEnabled,
   stopAiChatSession,
   streamAiChatMessages,
   type AiChatMessage,
@@ -116,6 +116,8 @@ export function AiChatPage() {
           throw new Error(t('aiChat.streamDisconnected'));
         }
       } catch (error) {
+        // 网关 404 = 会话已被空闲回收：清本地 sessionId，下次提交自动重建（旧页同口径）
+        if (error instanceof AiChatSessionExpiredError) sessionIdRef.current = null;
         if ((error as Error).name !== 'AbortError') {
           appendMessage('error', (error as Error).message || t('aiChat.turnIncomplete'));
         }
@@ -151,18 +153,21 @@ export function AiChatPage() {
   const newChat = useCallback(async () => {
     if (busy) return;
     const id = sessionIdRef.current;
-    sessionIdRef.current = null;
     if (id) {
       try {
-        await closeAiChatSession(id);
-      } catch {
-        // 关闭失败不阻断本地新对话；旧页同样只提示不清状态
+        const result = await closeAiChatSession(id);
+        if (result.code !== 0) throw new Error(result.msg || t('aiChat.turnFailed'));
+      } catch (error) {
+        // 与旧页一致：关闭失败只提示，保留会话与消息（不清 ref），下次点击可重试 DELETE
+        appendMessage('error', (error as Error).message || t('aiChat.turnFailed'));
+        return;
       }
     }
+    sessionIdRef.current = null;
     setMessages([]);
     setStatus(t('aiChat.newChatReady'));
     inputRef.current?.focus();
-  }, [busy, t]);
+  }, [busy, t, appendMessage]);
 
   /**
    * 离开页面/关闭页签时 abort 流并尽力关闭会话（后端会话有空闲回收，失败不影响用户）。
@@ -174,7 +179,8 @@ export function AiChatPage() {
       abortRef.current?.abort();
       const id = sessionIdRef.current;
       sessionIdRef.current = null;
-      if (id) void closeAiChatSession(id, { keepalive: true });
+      // 尽力而为：卸载期 401/断网失败不应产生未处理 rejection（旧 ai-chat.js:129 同口径）
+      if (id) void closeAiChatSession(id, { keepalive: true }).catch(() => {});
     };
     window.addEventListener('pagehide', cleanup);
     return () => {
@@ -194,9 +200,6 @@ export function AiChatPage() {
               <strong className="text-sm">{t('aiChat.title')}</strong>
               <span className="text-muted-foreground text-xs">{t('aiChat.subtitle')}</span>
             </div>
-            {isAiChatMockEnabled() && (
-              <span className="text-muted-foreground text-xs">({t('aiChat.mock.banner')})</span>
-            )}
           </div>
           <RrhButton
             variant="outline"

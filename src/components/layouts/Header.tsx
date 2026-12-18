@@ -49,23 +49,25 @@ export function Header() {
    * 灰度关闭/用户不在白名单时给出后端 reason，不静默隐藏入口。
    */
   const openAiChat = async () => {
-    try {
-      const { data } = await checkAiStatus();
-      if (data?.code === 0 && data.data?.available) {
-        // 与 Sidebar/ProfileDropdown 入口一致注册页签，否则 TabNavigation 不会出现该页、
-        // CachedRoute 也拿不到 activeTab 缓存键
-        addTab({
-          key: '/ai/chat',
-          title: t('aiChat.title'),
-          path: '/ai/chat',
-          closable: true,
-        });
-        navigate('/ai/chat');
-      } else {
-        toast.error(data?.data?.reason || t('aiChat.unavailable'));
-      }
-    } catch {
+    // React Query v5 refetch() 失败是 resolve（带 isError/error），不进 catch：
+    // 必须按 error/data 区分「探测失败」与「灰度关闭」，否则失败会误报为无权限。
+    const { data, isError } = await checkAiStatus();
+    if (isError || !data) {
       toast.error(t('aiChat.statusFailed'));
+      return;
+    }
+    if (data.code === 0 && data.data?.available) {
+      // 与 Sidebar/ProfileDropdown 入口一致注册页签，否则 TabNavigation 不会出现该页、
+      // CachedRoute 也拿不到 activeTab 缓存键
+      addTab({
+        key: '/ai/chat',
+        title: t('aiChat.title'),
+        path: '/ai/chat',
+        closable: true,
+      });
+      navigate('/ai/chat');
+    } else {
+      toast.error(data.data?.reason || data.msg || t('aiChat.unavailable'));
     }
   };
 
