@@ -20,6 +20,7 @@ import { rebateRoutes } from './rebateRoutes';
 import { ticketRoutes } from './ticketRoutes';
 import { pammRoutes } from './pammRoutes';
 import { copyTradingRoutes } from './copyTradingRoutes';
+import { aiRoutes } from './aiRoutes';
 
 // Create and export the router
 export const router = createBrowserRouter([
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       ...ticketRoutes,
       ...pammRoutes,
       ...copyTradingRoutes,
+      ...aiRoutes,
 
       {
         path: '*',

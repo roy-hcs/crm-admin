@@ -45,7 +45,9 @@ export async function fetchWithAuth<T>(
     let errorMessage;
     try {
       const errorData = await response.json();
-      errorMessage = errorData.message || response.statusText;
+      // RuoYi AjaxResult 错误文案在 msg（如网关 502 的「无法连接 CRM 智能助手服务」）；
+      // 部分网关直出错误体用 message。两者都没有才回退到 statusText。
+      errorMessage = errorData.msg || errorData.message || response.statusText;
     } catch {
       errorMessage = response.statusText;
     }
@@ -61,6 +63,44 @@ export async function fetchWithAuth<T>(
   }
 
   return (responseType === 'text' ? await response.text() : await response.json()) as Promise<T>;
+}
+
+/** 登录重定向信号（非用户文案）：调用方捕获后转各自 i18n 提示，避免封装层硬编码英文 */
+export class AuthRedirectError extends Error {
+  constructor() {
+    super('auth redirect');
+    this.name = 'AuthRedirectError';
+  }
+}
+
+/**
+ * SSE 流式请求：返回原始 Response，交由调用方用 getReader 逐块解析。
+ * 与 fetchWithAuth 同源（/api 前缀、cookie、重定向检测）；额外带 X-Requested-With，
+ * 满足后端 AiChatController#checkRequest 的防跨站表单校验。不消费 body 以便边到边渲染。
+ */
+export async function fetchWithAuthStream(
+  url: string,
+  options: RequestInit = {},
+): Promise<Response> {
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    ...options.headers,
+  };
+  // eslint-disable-next-line no-restricted-syntax -- 请求封装自身是唯一允许直接调用全局 fetch 的位置
+  const response = await fetch(`${API_BASE_URL}${url}`, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
+  if (response.redirected) {
+    const redirectUrl = new URL(response.url).pathname;
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
+      throw new AuthRedirectError();
+    }
+  }
+  return response;
 }
 
 export interface ApiResponse<T = null> {
@@ -94,16 +134,26 @@ export async function apiPost<T = null, D extends ApiPostData = Record<string, u
   url: string,
   data: D,
   options?: RequestInit,
+  /** 传 false 时静默失败：调用方自行在页面内展示错误（如 AI 对话气泡），避免重复提示 */
+  showErrorToast = true,
 ) {
-  return fetchWithAuth<ApiResponse<T>>(url, {
-    ...options,
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return fetchWithAuth<ApiResponse<T>>(
+    url,
+    {
+      ...options,
+      method: 'POST',
+      body: JSON.stringify(data),
+    },
+    showErrorToast,
+  );
 }
 
-export async function apiDelete<T = null>(url: string, options?: RequestInit) {
-  return fetchWithAuth<ApiResponse<T>>(url, { ...options, method: 'DELETE' });
+export async function apiDelete<T = null>(
+  url: string,
+  options?: RequestInit,
+  showErrorToast = true,
+) {
+  return fetchWithAuth<ApiResponse<T>>(url, { ...options, method: 'DELETE' }, showErrorToast);
 }
 
 // 部分旧接口（如收款账户 change-status）使用 PUT + 查询参数
