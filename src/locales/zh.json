@@ -4080,7 +4080,7 @@
   },
   "blacklistPage": {
     "title": "黑名单管理",
-    "desc": "维护黑名单名单值、命中日志与业务拦截范围",
+    "desc": "维护黑名单值、命中日志与业务拦截范围",
     "tabs": {
       "list": "黑名单列表",
       "hitLog": "命中日志",
@@ -4088,6 +4088,7 @@
     },
     "panelTip": "维护邮箱/域名、手机号/号段、IP/CIDR、证件号等黑名单。",
     "search": {
+      "keyword": "关键词",
       "keywordPlaceholder": "搜索名单值、标准化值、原因",
       "typeAll": "全部类型",
       "sourceAll": "全部来源"

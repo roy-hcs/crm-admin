@@ -18,6 +18,23 @@ export const BLACKLIST_MATCH_METHOD_CODES = [1, 2, 3, 4, 5, 6, 7] as const;
 /** 来源编码（1-手动 2-导入） */
 export const BLACKLIST_SOURCE_CODES = [1, 2] as const;
 
+/** 筛选下拉「全部」哨兵值（Radix Select 不允许空字符串选项） */
+export const BLACKLIST_FILTER_ALL = 'all';
+
+/** 黑名单列表筛选值 */
+export type BlacklistFilterValues = {
+  keyword: string;
+  btype: string;
+  source: string;
+};
+
+/** 黑名单列表默认筛选值 */
+export const EMPTY_BLACKLIST_FILTER: BlacklistFilterValues = {
+  keyword: '',
+  btype: BLACKLIST_FILTER_ALL,
+  source: BLACKLIST_FILTER_ALL,
+};
+
 /** 各名单类型允许的匹配方式（首项为默认），对齐 BlacklistTypeEnum */
 export const BLACKLIST_TYPE_METHODS: Record<number, number[]> = {
   1: [2, 1, 3],

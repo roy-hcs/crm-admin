@@ -221,6 +221,7 @@ export function BlacklistFormDialog({
   }, [open, mode, item, form]);
 
   // 名单类型变化时，匹配方式收敛为该类型允许项（默认首项）
+  // 新增态对齐旧页 onTypeChange：切到国家/地区清空文本内容，切走清空已选国家
   useEffect(() => {
     if (!open) return;
     const methods = BLACKLIST_TYPE_METHODS[Number(btype)] ?? [];
@@ -228,7 +229,14 @@ export function BlacklistFormDialog({
     if (!methods.includes(current)) {
       form.setValue('matchMethod', methods[0] ? String(methods[0]) : '');
     }
-  }, [btype, open, form]);
+    if (mode === 'add') {
+      if (btype === '2') {
+        form.setValue('content', '');
+      } else {
+        form.setValue('countryIds', []);
+      }
+    }
+  }, [btype, open, mode, form]);
 
   const isWallet = btype === '8';
   const { data: currencyDict, isPending: currencyDictLoading } = useDictType(
@@ -552,14 +560,16 @@ export function BlacklistFormDialog({
 
       <FormTextarea
         name="reason"
-        label={t('blacklistPage.form.reason')}
+        label={mode === 'add' ? t('blacklistPage.form.reason') : t('blacklistPage.col.reason')}
         placeholder={t('blacklistPage.form.reasonPlaceholder')}
         maxLength={512}
         rows={3}
       />
 
       <div className="bg-muted/50 text-muted-foreground rounded-md p-3 text-xs leading-5">
-        <div>{t('blacklistPage.form.recognized', { count: recognizedCount })}</div>
+        {mode === 'add' && (
+          <div>{t('blacklistPage.form.recognized', { count: recognizedCount })}</div>
+        )}
         <div>{t('blacklistPage.form.footerTip')}</div>
       </div>
     </>

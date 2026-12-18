@@ -4088,6 +4088,7 @@
     },
     "panelTip": "Maintain blacklists of emails/domains, phones/segments, IP/CIDR and ID numbers.",
     "search": {
+      "keyword": "Keyword",
       "keywordPlaceholder": "Search list value, standard value, reason",
       "typeAll": "All Types",
       "sourceAll": "All Sources"

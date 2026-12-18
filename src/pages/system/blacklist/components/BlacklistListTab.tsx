@@ -1,12 +1,12 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ellipsis, Plus, RefreshCcw, Search, Upload } from 'lucide-react';
+import { Ellipsis, Funnel, Plus, RefreshCcw, Search, Upload } from 'lucide-react';
 import { TableContentWrapper } from '@/components/common/TableContentWrapper';
 import { ColumnVisibilityButton } from '@/components/common/ColumnVisibilityButton';
 import { RrhButton } from '@/components/common/RrhButton';
 import { RrhDeleteAlert } from '@/components/common/RrhDeleteAlert';
+import { RrhDrawer } from '@/components/common/RrhDrawer';
 import { RrhDropdown } from '@/components/common/RrhDropdown';
-import { RrhSelect } from '@/components/common/RrhSelect';
 import { TextEllipsis } from '@/components/common/TextEllipsis';
 import { RrhInputWithIcon } from '@/components/RrhInputWithIcon';
 import { CRMColumnDef, DataTable } from '@/components/table';
@@ -15,22 +15,14 @@ import { useHasPerm } from '@/hooks/useHasPerm';
 import { useBlacklistList, useRemoveBlacklist } from '@/api/hooks/system/blacklist';
 import type { BlacklistItem } from '@/api/hooks/system/blacklist';
 import { BlacklistFormDialog } from './BlacklistFormDialog';
+import { BlacklistFilterDrawer } from './BlacklistFilterDrawer';
 import { BlacklistImportDialog } from './BlacklistImportDialog';
 import { UniversalBlacklistSwitch } from './UniversalBlacklistSwitch';
-
-const ALL_OPTION = 'all';
-
-type FilterValues = {
-  keyword: string;
-  btype: string;
-  source: string;
-};
-
-const EMPTY_FILTER: FilterValues = {
-  keyword: '',
-  btype: ALL_OPTION,
-  source: ALL_OPTION,
-};
+import {
+  BLACKLIST_FILTER_ALL,
+  EMPTY_BLACKLIST_FILTER,
+  type BlacklistFilterValues,
+} from '../blacklistUtils';
 
 /**
  * 黑名单列表页签：关键词/类型/来源筛选、新增（手动/Excel 批量导入）、编辑、删除、
@@ -38,14 +30,9 @@ const EMPTY_FILTER: FilterValues = {
  */
 export function BlacklistListTab() {
   const { t } = useTranslation();
-  const keywordInputRef = useRef<HTMLInputElement>(null);
   const [pageNum, setPageNum] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [draft, setDraft] = useState<Pick<FilterValues, 'btype' | 'source'>>({
-    btype: ALL_OPTION,
-    source: ALL_OPTION,
-  });
-  const [applied, setApplied] = useState<FilterValues>(EMPTY_FILTER);
+  const [applied, setApplied] = useState<BlacklistFilterValues>(EMPTY_BLACKLIST_FILTER);
   const [resetKey, setResetKey] = useState(0);
 
   const [addOpen, setAddOpen] = useState(false);
@@ -63,43 +50,22 @@ export function BlacklistListTab() {
     pageNum: pageNum + 1,
     pageSize,
     keyword: applied.keyword,
-    btype: applied.btype === ALL_OPTION ? '' : applied.btype,
-    source: applied.source === ALL_OPTION ? '' : applied.source,
+    btype: applied.btype === BLACKLIST_FILTER_ALL ? '' : applied.btype,
+    source: applied.source === BLACKLIST_FILTER_ALL ? '' : applied.source,
   });
   const { mutateAsync: removeBlacklist } = useRemoveBlacklist();
 
-  const typeOptions = useMemo(
-    () => [
-      { value: ALL_OPTION, label: t('blacklistPage.search.typeAll') },
-      ...[1, 2, 3, 4, 5, 6, 7, 8].map(code => ({
-        value: String(code),
-        label: t(`blacklistPage.type.${code}`),
-      })),
-    ],
-    [t],
-  );
-
-  const sourceOptions = useMemo(
-    () => [
-      { value: ALL_OPTION, label: t('blacklistPage.search.sourceAll') },
-      { value: '1', label: t('blacklistPage.source.1') },
-      { value: '2', label: t('blacklistPage.source.2') },
-    ],
-    [t],
-  );
-
-  const search = () => {
+  const handleFilterSubmit = (values: BlacklistFilterValues) => {
     setPageNum(0);
     setApplied({
-      keyword: keywordInputRef.current?.value.trim() ?? '',
-      btype: draft.btype,
-      source: draft.source,
+      keyword: values.keyword.trim(),
+      btype: values.btype,
+      source: values.source,
     });
   };
 
   const reset = () => {
-    setDraft({ btype: ALL_OPTION, source: ALL_OPTION });
-    setApplied(EMPTY_FILTER);
+    setApplied(EMPTY_BLACKLIST_FILTER);
     setPageNum(0);
     setPageSize(10);
     setResetKey(value => value + 1);
@@ -252,41 +218,21 @@ export function BlacklistListTab() {
         {t('blacklistPage.panelTip')}
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="w-64">
           <RrhInputWithIcon
             key={resetKey}
-            ref={keywordInputRef}
             className="h-9"
             placeholder={t('blacklistPage.search.keywordPlaceholder')}
             leftIcon={<Search className="size-4" />}
-            onLeftIconClick={() => search()}
+            onLeftIconClick={value => {
+              setPageNum(0);
+              setApplied(prev => ({ ...prev, keyword: value.trim() }));
+            }}
             data-testid="blacklist-keyword-input"
           />
         </div>
-        <RrhSelect
-          className="w-40"
-          options={typeOptions}
-          value={draft.btype}
-          showRowValue={false}
-          onValueChange={value => setDraft(prev => ({ ...prev, btype: value }))}
-        />
-        <RrhSelect
-          className="w-36"
-          options={sourceOptions}
-          value={draft.source}
-          showRowValue={false}
-          onValueChange={value => setDraft(prev => ({ ...prev, source: value }))}
-        />
-        <RrhButton type="button" data-testid="blacklist-search-button" onClick={search}>
-          <Search className="size-4" />
-          {t('blacklistPage.btn.search')}
-        </RrhButton>
-        <RrhButton type="button" variant="outline" onClick={reset}>
-          <RefreshCcw className="size-4" />
-          {t('blacklistPage.btn.reset')}
-        </RrhButton>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canAdd && (
             <RrhButton
               type="button"
@@ -317,6 +263,32 @@ export function BlacklistListTab() {
           >
             <RefreshCcw className="size-3.5" />
           </RrhButton>
+          <RrhDrawer
+            headerShow={false}
+            asChild
+            responsiveDirection={{
+              mobile: 'bottom',
+              desktop: 'right',
+            }}
+            footerShow={false}
+            Trigger={
+              <RrhButton
+                type="button"
+                variant="ghost"
+                className="size-8"
+                data-testid="blacklist-filter-button"
+              >
+                <Funnel />
+              </RrhButton>
+            }
+          >
+            <BlacklistFilterDrawer
+              values={applied}
+              onSubmit={handleFilterSubmit}
+              onReset={reset}
+              loading={isLoading}
+            />
+          </RrhDrawer>
           <ColumnVisibilityButton
             columnMeta={columnMeta}
             visibleColumns={visibleColumns}
