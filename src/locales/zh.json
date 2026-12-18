@@ -4078,6 +4078,244 @@
       "link": "{0} 条"
     }
   },
+  "blacklistPage": {
+    "title": "黑名单管理",
+    "desc": "维护黑名单值、命中日志与业务拦截范围",
+    "tabs": {
+      "list": "黑名单列表",
+      "hitLog": "命中日志",
+      "bizScope": "业务拦截"
+    },
+    "panelTip": "维护邮箱/域名、手机号/号段、IP/CIDR、证件号等黑名单。",
+    "search": {
+      "keyword": "关键词",
+      "keywordPlaceholder": "搜索名单值、标准化值、原因",
+      "typeAll": "全部类型",
+      "sourceAll": "全部来源"
+    },
+    "type": {
+      "1": "邮箱",
+      "2": "国家/地区",
+      "3": "手机号段",
+      "4": "IP/CIDR",
+      "5": "证件号",
+      "6": "姓名生日",
+      "7": "银行卡",
+      "8": "钱包地址"
+    },
+    "idType": {
+      "0": "身份证",
+      "1": "护照",
+      "2": "营业执照",
+      "3": "其他"
+    },
+    "match": {
+      "1": "精确匹配",
+      "2": "自动匹配",
+      "3": "域名/子域名匹配",
+      "4": "号段匹配",
+      "5": "CIDR匹配",
+      "6": "IP范围匹配",
+      "7": "通配符匹配"
+    },
+    "source": {
+      "1": "手动",
+      "2": "导入"
+    },
+    "col": {
+      "type": "类型",
+      "value": "值",
+      "match": "匹配方式",
+      "standard": "标准化值",
+      "source": "来源",
+      "reason": "原因",
+      "operate": "操作"
+    },
+    "btn": {
+      "search": "搜索",
+      "reset": "重置",
+      "add": "新增黑名单",
+      "import": "批量导入",
+      "edit": "编辑",
+      "remove": "删除"
+    },
+    "currencyAll": "全部币种",
+    "valuePlaceholder": "请填写值",
+    "universal": {
+      "enable": "启用通用黑名单",
+      "tip": "通用黑名单指平台内置维护的公共风险名单（系统自带），独立于下方您自主维护的黑名单列表；开启后，风控流程会同步校验该公共库，命中即拦截。",
+      "confirmEnable": "确认启用通用黑名单吗？",
+      "confirmDisable": "确认禁用通用黑名单吗？",
+      "enableSuccess": "已启用通用黑名单",
+      "disableSuccess": "已禁用通用黑名单"
+    },
+    "delete": {
+      "confirm": "确定删除该黑名单吗？"
+    },
+    "form": {
+      "addTitle": "新增黑名单",
+      "editTitle": "修改黑名单",
+      "introAdd": "支持一次粘贴多条；系统会按名单类型限制匹配方式并校验标准化值。",
+      "introEdit": "系统会按名单类型限制匹配方式并校验标准化值。",
+      "tabManual": "手动添加",
+      "tabExcel": "Excel 批量导入",
+      "btype": "名单类型",
+      "selectBtype": "请选择名单类型",
+      "matchMethod": "匹配方式",
+      "methodDisabled": "请先选择名单类型",
+      "currency": "币种",
+      "network": "网络",
+      "selectNetwork": "请选择网络",
+      "tipCurrency": "默认限制该网络的全部币种，也可仅限制指定币种。",
+      "tipNetwork": "必须与收款地址所在网络一致，请勿仅根据地址外观判断。",
+      "content": "名单内容",
+      "countryContent": "国家/地区",
+      "selectCountry": "请选择国家/地区",
+      "tipCountry": "通过国家/地区多选选择，所选每个国家生成一条黑名单。",
+      "value": "值",
+      "standard": "标准化值",
+      "standardPlaceholder": "按名单类型自动清洗生成",
+      "reason": "加入原因",
+      "reasonPlaceholder": "例如异常注册、拒付风险、营销滥用等（可选）",
+      "contentPlaceholderDefault": "可一次粘贴多条",
+      "contentPh": {
+        "1": "例如 risk@example.com 或 example.com；可一次粘贴多条，每行一条或逗号分隔",
+        "2": "例如 CN、US；可一次粘贴多条",
+        "3": "例如 1395、+861380000* 或 138；可一次粘贴多条",
+        "4": "例如 1.2.3.4、10.0.0.0/8、1.1.1.1-1.1.1.255、192.168.*.*",
+        "5": "例如 E12345678；可一次粘贴多条",
+        "6": "格式为 姓名 空格 生日(YYYYMMDD)，例如 ZHANG SAN 19900101",
+        "7": "例如 6222020200112233445；可一次粘贴多条",
+        "8": "例如 0xabc...；可一次粘贴多条"
+      },
+      "tipContent": "支持换行、逗号、分号批量拆分，提交前会自动校验重复与格式。",
+      "footerTip": "匹配方式已按名单类型限制；证件号需选择国家/地区和证件类型，钱包地址需选择网络，币种默认全部币种。",
+      "recognized": "已识别 {{count}} 条。",
+      "methodTip": "当前类型支持：{{methods}}",
+      "listSeparator": "、",
+      "typeTip": {
+        "1": "邮箱地址精确拦截，或按域名覆盖全部子域名",
+        "2": "按国家/地区编码精确拦截",
+        "3": "手机号或号段前缀拦截；号段匹配为 国际区号+数字，国际区号可省略，可用 * 结尾",
+        "4": "支持单IP、CIDR、IP范围、通配符",
+        "5": "需选择国家/地区和证件类型",
+        "6": "姓名 + 生日（YYYYMMDD）精确拦截",
+        "7": "银行卡号精确拦截",
+        "8": "钱包地址精确拦截，需选择网络"
+      },
+      "excelTip1": "模板按名单类型分多个工作表，请在对应工作表逐行填写后上传。",
+      "excelTip2": "导入时系统按名单类型校验匹配方式与必填项，失败数据可下载明细修正后重新导入。",
+      "excelImport": "选择 Excel 文件导入",
+      "walletBad": "以下地址与所选网络格式不符：{{values}}",
+      "walletBadMore": " 等 {{count}} 条",
+      "walletBadOne": "该地址与所选网络格式不符",
+      "phoneBad": "以下手机号格式不正确：{{values}}",
+      "err": {
+        "walletNeedNetwork": "钱包地址需选择网络",
+        "walletBadSubmit": "存在与所选网络格式不符的钱包地址，请修正后再提交",
+        "walletBadSubmitEdit": "钱包地址与所选网络格式不符，请修正后再提交",
+        "phoneBadSubmit": "存在格式不正确的手机号，请修正后再提交",
+        "phoneFormat": "手机号格式不正确，请填写国际区号+数字（如 +861380000）",
+        "phoneStarTail": "通配符 * 只允许写在末尾，不能出现在中间",
+        "phoneStarOnlySegment": "仅号段匹配允许使用通配符 *；精确匹配请填写完整号码",
+        "emptyContent": "请填写名单内容"
+      }
+    },
+    "import": {
+      "title": "批量导入黑名单",
+      "step1": "第一步：下载模板并填写，上传 Excel 文件",
+      "warn1a": "模板按名单类型分为多个工作表（邮箱/国家地区/手机号段/IP CIDR/证件号/姓名生日/银行卡/钱包地址），请在对应工作表内逐行填写名单内容；系统会按名单类型校验匹配方式与必填项。",
+      "warn1b": "为保障数据准确性，请严格按照模板格式填写，提交前请再次核对。",
+      "tplLabel": "导入模板：",
+      "tplDownload": "点击下载",
+      "tplLangNote": "（跟随系统语言，中/英文）",
+      "phFile": "请选择 .xls / .xlsx 文件",
+      "btnFile": "选择文件",
+      "step2": "第二步：数据导入中",
+      "warn2": "导入过程中可能需要一些时间，请勿关闭本弹窗，以免导入中断。",
+      "finishTitle": "导入完成，请确认数据",
+      "finishWarn": "失败的数据不会入库，您可下载失败明细，修正后重新导入。",
+      "successPrefix": "导入成功：",
+      "errorPrefix": "导入失败：",
+      "suffixCount": "条",
+      "downloadError": "下载失败明细",
+      "btnClose": "关闭",
+      "errFileType": "请选择 .xls 或 .xlsx 格式的文件",
+      "errFileSize": "文件大小不能超过 20MB",
+      "errNoFile": "请先选择要上传的文件",
+      "errReqFail": "导入请求失败，请检查网络连接",
+      "importing": "正在导入中，请稍候"
+    },
+    "hitLog": {
+      "panelTip": "查看注册、认证、开户、收款账号维护及出金申请的黑名单命中记录。",
+      "tableTitle": "黑名单命中日志",
+      "count": "共 {{total}} 条命中记录",
+      "hitType": "命中类型",
+      "scene": "业务场景",
+      "hitSource": "命中来源",
+      "allScenes": "全部业务场景",
+      "keywordPlaceholder": "搜索命中值、用户、规则、币种、网络或IP",
+      "source": {
+        "1": "黑名单列表",
+        "2": "通用黑名单"
+      },
+      "sceneName": {
+        "CRM_REGISTER": "CRM 注册拦截",
+        "CRM_LOGIN": "CRM 登录拦截",
+        "PROXY_APPLICATION": "代理申请拦截",
+        "KYC": "KYC 拦截",
+        "REAL_ACCOUNT_OPEN": "真实开户拦截",
+        "ADD_RECEIVING": "添加收款账号拦截",
+        "EDIT_RECEIVING": "编辑收款账号拦截",
+        "WITHDRAW": "出金申请拦截",
+        "BACKEND_LOGIN": "后台账户登录拦截"
+      },
+      "sceneSub": {
+        "CRM_REGISTER": "禁止注册",
+        "CRM_LOGIN": "禁止登录",
+        "PROXY_APPLICATION": "禁止代理申请",
+        "KYC": "拒绝继续认证",
+        "REAL_ACCOUNT_OPEN": "禁止开立账户",
+        "ADD_RECEIVING": "禁止添加账号",
+        "EDIT_RECEIVING": "禁止保存修改",
+        "WITHDRAW": "拒绝出金申请",
+        "BACKEND_LOGIN": "禁止后台登录"
+      },
+      "stats": {
+        "total": "命中总数",
+        "totalSub": "当前筛选结果"
+      },
+      "col": {
+        "time": "命中时间",
+        "scene": "业务场景",
+        "type": "命中类型",
+        "value": "命中值",
+        "user": "关联用户",
+        "ip": "操作IP",
+        "env": "操作环境"
+      },
+      "btn": {
+        "export": "导出当前结果"
+      }
+    },
+    "bizScope": {
+      "panelTip": "覆盖注册、认证、开户、收款账号维护及出金申请，按业务场景配置命中后的拦截。",
+      "cardTitle": "业务拦截范围",
+      "cardDesc": "新增或编辑收款账号、申请出金时，识别银行卡号及包含币种、网络范围的钱包地址。",
+      "col": {
+        "scene": "拦截环节",
+        "list": "识别名单",
+        "switch": "开关"
+      },
+      "coverage": "覆盖：{{coverage}}",
+      "loading": "加载中...",
+      "empty": "暂无配置",
+      "loadFail": "加载失败",
+      "operateFail": "操作失败",
+      "on": "已开启",
+      "off": "已关闭"
+    }
+  },
   "blacklistHit": {
     "title": "黑名单命中",
     "hitCount": "命中 {{count}} 项",
@@ -4279,6 +4517,7 @@
       "adminAccounts": "管理员账户",
       "roleManagement": "角色管理",
       "menuManagement": "菜单管理",
+      "blacklistManagement": "黑名单管理",
       "logManagement": "日志管理",
       "adminOperationLogs": "管理员操作日志",
       "adminLoginLogs": "管理员登录日志",

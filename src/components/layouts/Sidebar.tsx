@@ -269,6 +269,10 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
           path: '/system/menus',
         },
         {
+          titleKey: 'sidebar.menu.blacklistManagement',
+          path: '/system/blacklist',
+        },
+        {
           titleKey: 'sidebar.menu.logManagement',
           children: [
             {
