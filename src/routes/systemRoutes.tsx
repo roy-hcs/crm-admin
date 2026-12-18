@@ -10,6 +10,7 @@ import { CrmUserLoginPage } from '@/pages/system/logs-page/crm-user-login/CrmUse
 import { IpWhiteListPage } from '@/pages/system/ip-white-list/IpWhiteListPage';
 import { AdminAccountsPage } from '@/pages/system/admin-accounts/AdminAccountsPage';
 import { BlacklistPage } from '@/pages/system/blacklist/BlacklistPage';
+import { SubscriptionPage } from '@/pages/system/subscription/SubscriptionPage';
 
 // Import other system pages as they are developed
 
@@ -72,6 +73,10 @@ export const systemRoutes: RouteObject[] = [
   {
     path: '/system/blacklist',
     element: <BlacklistPage />,
+  },
+  {
+    path: '/system/subscription',
+    element: <SubscriptionPage />,
   },
   // Routes to be developed - commented out until pages are created
   /*
