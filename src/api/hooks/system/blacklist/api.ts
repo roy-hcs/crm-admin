@@ -10,6 +10,9 @@
  *   - POST /system/blacklist/enableUniversal       通用黑名单开关（表单参数 enableUniversal）
  *   - POST /system/blacklist/importExcel           Excel 批量导入（multipart）
  *   - POST /system/blacklist/clearImportResult     清理 Session 导入结果（JSON body）
+ *   - POST /system/blacklist/hitLog/list           命中日志列表（表单参数，分页）
+ *   - POST /system/blacklist/hitLog/stats          命中日志统计（表单参数，同筛选条件）
+ *   - POST /system/blacklist/hitLog/export         命中日志导出（文件流，隐藏表单 POST 下载）
  *   - GET  /system/config/getConfig                读取通用黑名单开关配置（纯文本）
  *   - GET  /system/currency/getCurrencyNetworks    按币种查询网络候选
  *
@@ -32,6 +35,10 @@ import {
 import type {
   BlacklistAddParams,
   BlacklistEditParams,
+  BlacklistHitLogFilterParams,
+  BlacklistHitLogListParams,
+  BlacklistHitLogListResult,
+  BlacklistHitLogStats,
   BlacklistImportResult,
   BlacklistListParams,
   BlacklistListResult,
@@ -46,6 +53,10 @@ export const blacklistQueryKeys = {
   list: (params: BlacklistListParams) => ['blacklist', 'list', params] as const,
   universalEnabled: ['blacklist', 'universalEnabled'] as const,
   currencyNetworks: (currency: string) => ['blacklist', 'currencyNetworks', currency] as const,
+  hitLogList: (params: BlacklistHitLogListParams) =>
+    ['blacklist', 'hitLog', 'list', params] as const,
+  hitLogStats: (params: BlacklistHitLogFilterParams) =>
+    ['blacklist', 'hitLog', 'stats', params] as const,
 };
 
 /** 查询黑名单列表（POST 表单，分页） */
@@ -161,4 +172,72 @@ export function useCurrencyNetworks(currency: string) {
 /** 导入失败明细下载地址（浏览器直链，携带会话 Cookie） */
 export function getBlacklistImportErrorDownloadUrl(fileId: string) {
   return `${API_BASE_URL}/system/blacklist/downloadImportResult?fileId=${encodeURIComponent(fileId)}`;
+}
+
+/** 查询命中日志列表（POST 表单，分页） */
+export function useBlacklistHitLogList(params: BlacklistHitLogListParams) {
+  return useQuery({
+    queryKey: blacklistQueryKeys.hitLogList(params),
+    queryFn: () =>
+      apiFormPostCustom<BlacklistHitLogListResult>('/system/blacklist/hitLog/list', {
+        pageNum: params.pageNum,
+        pageSize: params.pageSize,
+        keyword: params.keyword || undefined,
+        btype: params.btype || undefined,
+        sceneCode: params.sceneCode || undefined,
+        hitSource: params.hitSource || undefined,
+      }),
+  });
+}
+
+/** 查询命中日志统计（命中总数 + 按业务场景分布，同列表筛选条件） */
+export function useBlacklistHitLogStats(params: BlacklistHitLogFilterParams) {
+  return useQuery({
+    queryKey: blacklistQueryKeys.hitLogStats(params),
+    queryFn: () =>
+      apiFormPost<BlacklistHitLogStats>('/system/blacklist/hitLog/stats', {
+        keyword: params.keyword || undefined,
+        btype: params.btype || undefined,
+        sceneCode: params.sceneCode || undefined,
+        hitSource: params.hitSource || undefined,
+      }),
+  });
+}
+
+/**
+ * 导出命中日志（当前筛选结果）。
+ * 后端直接输出 xlsx 文件流，沿用旧页隐藏表单 POST 提交由浏览器携带会话 Cookie 下载；
+ * 用隐藏 iframe 承接响应，避免异常响应把当前 SPA 页面导航走。
+ */
+export function exportBlacklistHitLog(params: BlacklistHitLogFilterParams) {
+  const iframeName = 'blacklist-hit-log-export-frame';
+  let iframe = document.querySelector<HTMLIFrameElement>(`iframe[name="${iframeName}"]`);
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.name = iframeName;
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+  }
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = `${API_BASE_URL}/system/blacklist/hitLog/export`;
+  form.target = iframeName;
+  form.style.display = 'none';
+  const fields: Array<[string, string | undefined]> = [
+    ['keyword', params.keyword],
+    ['btype', params.btype],
+    ['sceneCode', params.sceneCode],
+    ['hitSource', params.hitSource],
+  ];
+  fields.forEach(([name, value]) => {
+    if (!value) return;
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
 }

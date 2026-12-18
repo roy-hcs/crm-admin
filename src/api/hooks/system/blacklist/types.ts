@@ -94,3 +94,68 @@ export interface CurrencyNetworksResult {
   msg?: string;
   data?: string[];
 }
+
+/** 命中日志条目（对齐 SysBlacklistHitLog 及列表联查用户字段） */
+export interface BlacklistHitLogItem {
+  id: number;
+  /** 业务场景编码（CRM_REGISTER / KYC / WITHDRAW 等） */
+  sceneCode: string;
+  /** 命中类型：1-8，同黑名单 btype */
+  btype: number;
+  /** 命中值（国家/地区类型为 crm_country ID，展示用 countryName） */
+  hitValue?: string | null;
+  /** 命中的黑名单记录 ID */
+  blacklistId?: number | null;
+  /** 网络（钱包地址类型） */
+  network?: string | null;
+  /** 币种（钱包地址类型，空代表全部币种） */
+  currency?: string | null;
+  /** 关联用户 ID */
+  userId?: string | null;
+  /** 命中来源：1-黑名单列表 2-通用黑名单 */
+  hitSource?: number | null;
+  operIp?: string | null;
+  operLocation?: string | null;
+  browser?: string | null;
+  os?: string | null;
+  /** 命中时间（yyyy-MM-dd HH:mm:ss） */
+  hitTime?: string | null;
+  /** 关联用户姓（crm_user 联查） */
+  lastName?: string | null;
+  /** 关联用户名（crm_user 联查） */
+  name?: string | null;
+  /** 关联用户展示 ID（crm_user 联查） */
+  showId?: string | null;
+  /** 国家/地区名称（btype=2 时由 hitValue 解析） */
+  countryName?: string | null;
+}
+
+/** 命中日志筛选条件（列表 / 统计 / 导出共用） */
+export interface BlacklistHitLogFilterParams {
+  keyword?: string;
+  btype?: string;
+  sceneCode?: string;
+  hitSource?: string;
+}
+
+/** POST /system/blacklist/hitLog/list 入参 */
+export interface BlacklistHitLogListParams extends BlacklistHitLogFilterParams {
+  pageNum: number;
+  pageSize: number;
+}
+
+/** POST /system/blacklist/hitLog/list 返回（TableDataInfo） */
+export interface BlacklistHitLogListResult {
+  rows: BlacklistHitLogItem[];
+  total: number;
+  code?: number;
+  msg?: string;
+}
+
+/** POST /system/blacklist/hitLog/stats 返回 data */
+export interface BlacklistHitLogStats {
+  /** 命中总数（当前筛选条件） */
+  total: number;
+  /** 按业务场景编码统计的命中数 */
+  byScene: Record<string, number>;
+}

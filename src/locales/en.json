@@ -4239,6 +4239,58 @@
       "errNoFile": "Please select a file to upload first",
       "errReqFail": "Import request failed, please check the network connection",
       "importing": "Importing, please wait"
+    },
+    "hitLog": {
+      "panelTip": "View blacklist hits for registration, verification, account opening, payout account maintenance, and withdrawal requests.",
+      "tableTitle": "Blacklist Hit Log",
+      "count": "{{total}} hit records in total",
+      "hitType": "Hit Type",
+      "scene": "Business Scenario",
+      "hitSource": "Hit Source",
+      "allScenes": "All Scenarios",
+      "keywordPlaceholder": "Search hit value, user, rule, currency, network or IP",
+      "source": {
+        "1": "Blacklist",
+        "2": "Shared Blacklist"
+      },
+      "sceneName": {
+        "CRM_REGISTER": "CRM Registration Interception",
+        "CRM_LOGIN": "CRM Login Interception",
+        "PROXY_APPLICATION": "Proxy Application Interception",
+        "KYC": "KYC Interception",
+        "REAL_ACCOUNT_OPEN": "Real Account Opening Interception",
+        "ADD_RECEIVING": "Add Receiving Account Interception",
+        "EDIT_RECEIVING": "Edit Receiving Account Interception",
+        "WITHDRAW": "Withdrawal Interception",
+        "BACKEND_LOGIN": "Backend Login Interception"
+      },
+      "sceneSub": {
+        "CRM_REGISTER": "Block registration",
+        "CRM_LOGIN": "Block login",
+        "PROXY_APPLICATION": "Block proxy application",
+        "KYC": "Deny verification",
+        "REAL_ACCOUNT_OPEN": "Block account opening",
+        "ADD_RECEIVING": "Block adding account",
+        "EDIT_RECEIVING": "Block saving changes",
+        "WITHDRAW": "Deny withdrawal",
+        "BACKEND_LOGIN": "Block backend login"
+      },
+      "stats": {
+        "total": "Total Hits",
+        "totalSub": "Current filtered result"
+      },
+      "col": {
+        "time": "Hit Time",
+        "scene": "Business Scenario",
+        "type": "Hit Type",
+        "value": "Hit Value",
+        "user": "Related User",
+        "ip": "Oper IP",
+        "env": "Operating Environment"
+      },
+      "btn": {
+        "export": "Export Current Result"
+      }
     }
   },
   "blacklistHit": {

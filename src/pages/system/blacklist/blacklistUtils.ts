@@ -35,6 +35,38 @@ export const EMPTY_BLACKLIST_FILTER: BlacklistFilterValues = {
   source: BLACKLIST_FILTER_ALL,
 };
 
+/** 命中日志业务场景编码（顺序与旧页统计卡片一致） */
+export const BLACKLIST_HIT_SCENE_CODES = [
+  'CRM_REGISTER',
+  'CRM_LOGIN',
+  'PROXY_APPLICATION',
+  'KYC',
+  'REAL_ACCOUNT_OPEN',
+  'ADD_RECEIVING',
+  'EDIT_RECEIVING',
+  'WITHDRAW',
+  'BACKEND_LOGIN',
+] as const;
+
+/** 命中来源编码（1-黑名单列表 2-通用黑名单） */
+export const BLACKLIST_HIT_SOURCE_CODES = [1, 2] as const;
+
+/** 命中日志筛选值 */
+export type BlacklistHitLogFilterValues = {
+  keyword: string;
+  btype: string;
+  sceneCode: string;
+  hitSource: string;
+};
+
+/** 命中日志默认筛选值 */
+export const EMPTY_BLACKLIST_HIT_LOG_FILTER: BlacklistHitLogFilterValues = {
+  keyword: '',
+  btype: BLACKLIST_FILTER_ALL,
+  sceneCode: BLACKLIST_FILTER_ALL,
+  hitSource: BLACKLIST_FILTER_ALL,
+};
+
 /** 各名单类型允许的匹配方式（首项为默认），对齐 BlacklistTypeEnum */
 export const BLACKLIST_TYPE_METHODS: Record<number, number[]> = {
   1: [2, 1, 3],

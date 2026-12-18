@@ -4239,6 +4239,58 @@
       "errNoFile": "请先选择要上传的文件",
       "errReqFail": "导入请求失败，请检查网络连接",
       "importing": "正在导入中，请稍候"
+    },
+    "hitLog": {
+      "panelTip": "查看注册、认证、开户、收款账号维护及出金申请的黑名单命中记录。",
+      "tableTitle": "黑名单命中日志",
+      "count": "共 {{total}} 条命中记录",
+      "hitType": "命中类型",
+      "scene": "业务场景",
+      "hitSource": "命中来源",
+      "allScenes": "全部业务场景",
+      "keywordPlaceholder": "搜索命中值、用户、规则、币种、网络或IP",
+      "source": {
+        "1": "黑名单列表",
+        "2": "通用黑名单"
+      },
+      "sceneName": {
+        "CRM_REGISTER": "CRM 注册拦截",
+        "CRM_LOGIN": "CRM 登录拦截",
+        "PROXY_APPLICATION": "代理申请拦截",
+        "KYC": "KYC 拦截",
+        "REAL_ACCOUNT_OPEN": "真实开户拦截",
+        "ADD_RECEIVING": "添加收款账号拦截",
+        "EDIT_RECEIVING": "编辑收款账号拦截",
+        "WITHDRAW": "出金申请拦截",
+        "BACKEND_LOGIN": "后台账户登录拦截"
+      },
+      "sceneSub": {
+        "CRM_REGISTER": "禁止注册",
+        "CRM_LOGIN": "禁止登录",
+        "PROXY_APPLICATION": "禁止代理申请",
+        "KYC": "拒绝继续认证",
+        "REAL_ACCOUNT_OPEN": "禁止开立账户",
+        "ADD_RECEIVING": "禁止添加账号",
+        "EDIT_RECEIVING": "禁止保存修改",
+        "WITHDRAW": "拒绝出金申请",
+        "BACKEND_LOGIN": "禁止后台登录"
+      },
+      "stats": {
+        "total": "命中总数",
+        "totalSub": "当前筛选结果"
+      },
+      "col": {
+        "time": "命中时间",
+        "scene": "业务场景",
+        "type": "命中类型",
+        "value": "命中值",
+        "user": "关联用户",
+        "ip": "操作IP",
+        "env": "操作环境"
+      },
+      "btn": {
+        "export": "导出当前结果"
+      }
     }
   },
   "blacklistHit": {
