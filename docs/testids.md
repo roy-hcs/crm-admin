@@ -136,3 +136,23 @@ ${域}-${元素}-${类型}
   `crm-e2e/contracts/testids.json`**（那份由 crm-e2e 侧按 A4 裁定后生成，挂账见
   `docs/DECISION-LOG.md`）。
 - 动态列表项用模板拼接，清单里只记前缀。
+
+## 8. 订阅管理 testid
+
+| testid                            | 落点                              | 文件                    |
+| --------------------------------- | --------------------------------- | ----------------------- |
+| `subscription-page`               | 页面根节点                        | `SubscriptionPage.tsx`  |
+| `subscription-status-tag`         | 顶部订阅状态标签                  | `SubscriptionPage.tsx`  |
+| `subscription-empty`              | 无同步数据占位                    | `SubscriptionPage.tsx`  |
+| `subscription-error`              | 接口失败占位                      | `SubscriptionPage.tsx`  |
+| `subscription-plan-card`          | 套餐及状态卡片                    | `PlanStatusCard.tsx`    |
+| `subscription-quota-card`         | 配额卡片                          | `QuotaCard.tsx`         |
+| `subscription-quota-item`         | 配额项（动态，多项）              | `QuotaCard.tsx`         |
+| `subscription-capability-card`    | 已订阅功能卡片                    | `CapabilityCard.tsx`    |
+| `subscription-capability-tree`    | 功能树容器                        | `CapabilityCard.tsx`    |
+| `subscription-capability-node`    | 功能树节点（动态，多个）          | `CapabilityCard.tsx`    |
+| `subscription-capability-toggle`  | 功能树展开/收起按钮（动态，多个） | `CapabilityCard.tsx`    |
+| `subscription-activity-card`      | 用户活跃统计卡片                  | `UserActivityCard.tsx`  |
+| `subscription-activity-donut`     | 活跃占比环形图                    | `UserActivityCard.tsx`  |
+| `subscription-activity-histogram` | 最近登录/注册分布直方图 SVG       | `ActivityHistogram.tsx` |
+| `subscription-activity-tip`       | 直方图悬停提示                    | `ActivityHistogram.tsx` |

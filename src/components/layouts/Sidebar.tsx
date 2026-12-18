@@ -476,6 +476,11 @@ export function Sidebar({ open = true, cls }: SidebarProps) {
             },
           ],
         },
+        {
+          // 订阅管理：旧 RuoYi 侧菜单挂在「设置」下（/system/subscription）。
+          titleKey: 'sidebar.menu.subscriptionManagement',
+          path: '/system/subscription',
+        },
       ],
     },
     {

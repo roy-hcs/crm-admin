@@ -4551,6 +4551,7 @@
       "roleManagement": "角色管理",
       "menuManagement": "菜单管理",
       "blacklistManagement": "黑名单管理",
+      "subscriptionManagement": "订阅管理",
       "logManagement": "日志管理",
       "adminOperationLogs": "管理员操作日志",
       "adminLoginLogs": "管理员登录日志",
@@ -5047,5 +5048,54 @@
     "batchDelete": "批量删除",
     "deleteTips": "确认删除该财务安全问题吗？",
     "batchDeleteTips": "确认删除选中的 {{count}} 条财务安全问题吗？"
+  },
+  "subscriptionPage": {
+    "title": "订阅信息",
+    "unavailable": "订阅信息暂不可用",
+    "loadFail": "订阅信息加载失败",
+    "loading": "加载中...",
+    "noData": "暂无数据",
+    "expand": "展开",
+    "collapse": "收起",
+    "plan": {
+      "title": "套餐及状态",
+      "name": "当前套餐",
+      "expire": "套餐到期",
+      "remaining": "剩余天数",
+      "daysValue": "{{days}} 天"
+    },
+    "quota": {
+      "title": "配额"
+    },
+    "capability": {
+      "title": "已订阅功能",
+      "sourcePlan": "套餐内含",
+      "sourceCapability": "加购",
+      "expire": "到期"
+    },
+    "status": {
+      "active": "使用中",
+      "pending": "待生效",
+      "expired": "已过期",
+      "canceled": "已取消"
+    },
+    "activity": {
+      "title": "用户活跃统计",
+      "yesterday": "昨日",
+      "window": "活跃窗口期",
+      "windowValue": "近 {{days}} 天",
+      "active": "活跃人数",
+      "inactive": "非活跃人数",
+      "total": "总人数",
+      "rate": "活跃占比",
+      "distribution": "最近登录／注册分布",
+      "legendActive": "活跃",
+      "legendInactive": "非活跃",
+      "axisStart": "0天前",
+      "axisEnd": "364天前",
+      "tip": "{{date}}（{{days}}天前）：{{users}} 人 · {{status}}",
+      "noData": "暂无统计数据",
+      "donutAria": "总人数 {{total}}，活跃人数 {{active}}，非活跃人数 {{inactive}}"
+    }
   }
 }
